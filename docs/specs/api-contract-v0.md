@@ -1,0 +1,88 @@
+# API 계약 (v0)
+
+이 문서는 MVP 단계의 API 계약 초안입니다. 인증/인가와 저장소 선택(Supabase/Firebase)은 후속 결정에 따라 조정됩니다.
+
+## 공통
+- Base URL: `/api`
+- 인증: 추후 결정 (토큰 기반 권장)
+- 응답 형식: JSON
+- 에러: `{ "error": { "code": "...", "message": "..." } }`
+
+## 1) 사용자
+
+### GET /users
+- 설명: 사용자 목록 조회
+- Query: `q`, `role`, `team`, `status`, `page`, `limit`, `sort`
+- 응답: `{ data: User[], meta: { page, limit, total } }`
+
+### POST /users
+- 설명: 사용자 생성
+- Body: `{ name, role, team?, job_family?, level?, status?, join_date? }`
+- 응답: `{ data: User }`
+
+### GET /users/{id}
+- 설명: 사용자 상세
+
+### PATCH /users/{id}
+- 설명: 사용자 수정
+- Body: 부분 업데이트
+
+### POST /users/{id}/deactivate
+- 설명: 사용자 비활성화
+
+## 2) 설문 (Y축)
+
+### GET /surveys
+- 설명: 설문 템플릿 목록
+
+### POST /surveys
+- 설명: 설문 템플릿 생성
+
+### GET /surveys/{id}
+- 설명: 설문 상세 + 문항
+
+### POST /surveys/{id}/questions
+- 설명: 문항 추가
+
+### POST /surveys/{id}/responses
+- 설명: 설문 응답 제출
+- Body: `{ user_id, responses: [{ question_id, value }] }`
+- 서버 동작: Y 점수 계산 및 Matrix_Scores 갱신
+
+## 3) 스킬 (X축)
+
+### GET /skills/{user_id}
+- 설명: 사용자 스킬 평가 조회
+
+### POST /skills/{user_id}
+- 설명: 사용자 스킬 입력
+- Body: `{ source, summary?, items: [{ tag, proficiency }] }`
+- 서버 동작: X 점수 계산 및 Matrix_Scores 갱신
+
+## 4) 매트릭스 점수
+
+### GET /matrix
+- 설명: 전체 좌표 목록 (대시보드)
+- Query: `role`, `team`, `status`
+- 응답: `{ data: [{ user_id, name, role, x_score, y_score, stats? }] }`
+
+### GET /matrix/{user_id}
+- 설명: 특정 사용자 좌표 및 히스토리
+
+### POST /matrix/{user_id}/recompute
+- 설명: 재계산
+- Body: `{ reason? }`
+
+## 5) 관리자 감사 로그
+
+### GET /audit
+- 설명: 감사 로그 조회
+- Query: `actor_id`, `target_type`, `action`, `page`, `limit`
+
+## 정규화 규칙 (v0)
+- Y 점수: 9문항(1~5) 합산(9~45)을 0~100으로 선형 변환
+- X 점수: `items.proficiency` 평균을 1~10에서 0~100으로 선형 변환
+
+## 권한 메모
+- 관리자 엔드포인트: `/users`, `/surveys`, `/skills`, `/audit`
+- 대시보드 읽기: `/matrix`는 읽기 전용으로 공개 가능

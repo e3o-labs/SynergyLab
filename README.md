@@ -10,9 +10,10 @@ npm run dev
 ```
 
 ## Documentation
-- Concepts: `docs/concepts/skill-trait-matrix.md`
-- Concepts: `docs/concepts/team-building-matrix-plan.md`
-- Specs: `docs/specs/y-axis-spectrum.md`
+- Concepts: `docs/concepts/skill-trait-synergy.md`
+- Specs: `docs/specs/data-model.md`
+- Specs: `docs/specs/api-contract-v0.md`
+- Specs: `docs/specs/admin-features-plan.md`
 - Plans: `docs/plans/mvp-roadmap.md`
 
 ## Agent Governance
