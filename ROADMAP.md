@@ -1,19 +1,47 @@
 # ROADMAP
 
-This roadmap is based on the MVP plan in `docs/plans/mvp-roadmap.md`.
+이 로드맵은 `docs/plans/mvp-roadmap.md`와 통합 개념서(`docs/concepts/skill-trait-synergy.md`)를 기준으로 정리된 MVP 단계 계획입니다.
 
-## MVP outline
-1. Phase 1: Data modeling and backend
-2. Phase 2: Survey engine and input UI
-3. Phase 3: Galaxy Matrix dashboard visualization
-4. Phase 4: Team builder simulator
+## MVP Phase Plan
 
-## Current milestone (Phase 1)
-- Define MVP data model (Users, Trait_Surveys, Skill_Assessments, Matrix_Scores).
-- Decide backend for MVP (Supabase vs Firebase) and confirm auth scope.
-- Draft API contract for X/Y score write/read.
+### Phase 1: 데이터 모델 & 백엔드 기반
+- 백엔드 선정: Supabase(클라우드) 우선
+- 스키마 정의: Users, Teams, Team_Members, Trait_Surveys/Questions/Responses, Skill_Assessments/Items, Matrix_Scores/History, Team_Synergy_Scores/History, Admin_Audit_Log
+- API 계약 v0 정의 (사용자/설문/스킬/매트릭스/팀 시너지/감사 로그)
+- RLS/권한 정책 초안
 
-## Next checkpoint
-- Baseline seed data model written in `docs/specs/`.
-- API contract v0 drafted in `docs/specs/`.
-- Backend selection confirmed.
+**산출물**
+- `docs/specs/data-model.md`
+- `docs/specs/api-contract-v0.md`
+- Supabase 프로젝트(클라우드)
+
+### Phase 2: 입력 시스템 (설문 + 스킬)
+- Y축 설문 UI 및 응답 저장
+- X축 스킬 입력 UI 및 저장
+- 관리자 보정/승인 흐름
+
+**산출물**
+- 설문/스킬 입력 화면
+- 점수 계산/정규화 로직
+
+### Phase 3: 시각화 대시보드
+- 매트릭스(산점도) 렌더링
+- 사용자 선택 시 레이더 차트
+- 팀 구성 시너지 지표 표시(분면 균형/역할 분포/성향 분산)
+
+**산출물**
+- 대시보드 연결(/matrix)
+- 팀 시너지 계산 결과 표시
+
+### Phase 4: 관리자 & 팀 운영
+- 관리자 UI (CRUD, 감사 로그)
+- 팀 시나리오 저장/비교
+- 시너지 리포트(초기 버전)
+
+**산출물**
+- `/admin` 운영 콘솔
+- 팀 시너지 분석 리포트
+
+## 체크포인트
+- 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
+- 문서 최신화: `README.md`, `ROADMAP.md`, `CHANGELOG.md`

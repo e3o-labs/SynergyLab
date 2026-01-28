@@ -1,27 +1,27 @@
-# Regression Test Plan (Phase-based)
+# 회귀 테스트 계획 (Phase 기반)
 
-This plan defines phase-by-phase regression checks so we can validate core behavior after each change.
+이 계획은 변경 후 핵심 동작을 빠르게 확인하기 위한 단계별 회귀 체크리스트입니다.
 
-## Phase 1: Data & Scoring
-- Survey input -> Y score normalization
-- Skill input -> X score normalization
-- Matrix score persistence and history
+## Phase 1: 데이터 & 점수
+- 설문 입력 -> Y 점수 정규화
+- 스킬 입력 -> X 점수 정규화
+- 매트릭스 점수 저장 및 이력 기록
 
-## Phase 2: Dashboard
-- /matrix fetch renders scatter plot
-- User selection -> radar chart renders
-- Team add/remove -> stats update
+## Phase 2: 대시보드
+- /matrix 조회 -> 산점도 렌더링
+- 사용자 선택 -> 레이더 차트 표시
+- 팀 추가/제거 -> 통계 갱신
 
-## Phase 3: Team Synergy
-- Team composition change -> synergy score recompute
-- Quadrant balance indicator updates
-- Scenario comparison (if enabled)
+## Phase 3: 팀 시너지
+- 팀 구성 변경 -> 시너지 점수 재계산
+- 분면 균형 지표 업데이트
+- 시나리오 비교(옵션)
 
-## Phase 4: Admin
-- User CRUD
-- Audit log entries on admin actions
-- Score override + reason logged
+## Phase 4: 관리자
+- 사용자 CRUD
+- 관리자 행동에 대한 감사 로그 기록
+- 점수 보정 + 사유 기록
 
-## Smoke Checks
-- App boot (demo)
-- Admin route access control
+## 스모크 체크
+- 데모 앱 실행
+- 관리자 라우트 접근 제어

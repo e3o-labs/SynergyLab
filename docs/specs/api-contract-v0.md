@@ -73,7 +73,38 @@
 - 설명: 재계산
 - Body: `{ reason? }`
 
-## 5) 관리자 감사 로그
+## 5) 팀 및 시너지
+
+### GET /teams
+- 설명: 팀 목록 조회
+- Query: `status`, `q`, `page`, `limit`
+
+### POST /teams
+- 설명: 팀 생성
+- Body: `{ name, purpose?, status? }`
+
+### GET /teams/{id}
+- 설명: 팀 상세 (멤버 포함)
+
+### PATCH /teams/{id}
+- 설명: 팀 수정
+
+### POST /teams/{id}/members
+- 설명: 팀 멤버 추가
+- Body: `{ user_id, role_in_team? }`
+
+### POST /teams/{id}/members/remove
+- 설명: 팀 멤버 제거(비활성)
+- Body: `{ user_id, reason? }`
+
+### GET /teams/{id}/synergy
+- 설명: 팀 시너지 점수 및 지표 조회
+
+### POST /teams/{id}/synergy/recompute
+- 설명: 팀 시너지 재계산
+- Body: `{ reason? }`
+
+## 6) 관리자 감사 로그
 
 ### GET /audit
 - 설명: 감사 로그 조회
@@ -82,7 +113,8 @@
 ## 정규화 규칙 (v0)
 - Y 점수: 9문항(1~5) 합산(9~45)을 0~100으로 선형 변환
 - X 점수: `items.proficiency` 평균을 1~10에서 0~100으로 선형 변환
+- 팀 시너지 점수: 분면 균형, 역할 다양성, 성향 분산을 0~100으로 정규화 (세부 로직 별도 문서화)
 
 ## 권한 메모
-- 관리자 엔드포인트: `/users`, `/surveys`, `/skills`, `/audit`
+- 관리자 엔드포인트: `/users`, `/surveys`, `/skills`, `/teams`, `/audit`
 - 대시보드 읽기: `/matrix`는 읽기 전용으로 공개 가능
