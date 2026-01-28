@@ -49,6 +49,7 @@
 - API 테스트: HTTP 기반 스크립트(Newman/Node fetch 등)
 - RLS 테스트: 권한별 토큰을 사용한 API 호출 결과 비교
 - UI 테스트: Playwright 등 E2E 도구(선택)
+- 참고 스크립트: `scripts/smoke/rls-smoke.mjs` (Node 18+)
 
 ---
 
