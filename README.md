@@ -18,6 +18,7 @@ npm run dev
 - Specs: `docs/specs/access-control.md`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`
+- Plans: `docs/plans/test-automation-plan.md`
 
 ## Agent Governance
 - Policy: `.agent/agent.md`

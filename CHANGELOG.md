@@ -6,6 +6,7 @@
 - Added Phase 1 QA report and updated progress report (`docs/reports/qa-report-2026-01-28.md`, `docs/reports/progress-report-2026-01-28.md`).
 - Finalized access control scope and aligned RLS spec (`docs/specs/access-control.md`, `docs/specs/supabase-schema.sql`).
 - Added RLS policy update script for Access Control v1.0 (`docs/specs/rls-update-2026-01-28.sql`).
+- Added test automation plan and updated QA workflow automation timing (`docs/plans/test-automation-plan.md`, `.agent/workflows/qa_workflow.md`).
 
 ## 2026-01-27
 - Initialized agent governance framework (`.agent/agent.md`, `.agent/workflows/qa_workflow.md`).

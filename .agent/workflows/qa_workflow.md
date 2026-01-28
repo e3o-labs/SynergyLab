@@ -20,7 +20,9 @@ description: SynergyLab quality assurance workflow (Auditor -> QA -> Writer)
    npm test
    ```
    // Replace with real test command when available.
-3. **Plan Mode check**: Confirm state-changing work requires explicit user approval.
+3. **Automation cadence**: Run smoke tests per PR/commit, and full regression at phase gates.
+   - Reference: `docs/plans/test-automation-plan.md`
+4. **Plan Mode check**: Confirm state-changing work requires explicit user approval.
 
 # Phase 3: Documentation updates (Writer Persona)
 > **Role**: Update documentation to reflect changes from development.
