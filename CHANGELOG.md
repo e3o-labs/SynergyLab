@@ -3,6 +3,8 @@
 ## 2026-01-28
 - Added Supabase schema draft with RLS policies and auth/profile bootstrap trigger (`docs/specs/supabase-schema.sql`).
 - Updated short-term tasks to reflect Supabase setup, RLS scope, and CRUD implementation focus.
+- Added Phase 1 QA report and updated progress report (`docs/reports/qa-report-2026-01-28.md`, `docs/reports/progress-report-2026-01-28.md`).
+- Finalized access control scope and aligned RLS spec (`docs/specs/access-control.md`, `docs/specs/supabase-schema.sql`).
 
 ## 2026-01-27
 - Initialized agent governance framework (`.agent/agent.md`, `.agent/workflows/qa_workflow.md`).

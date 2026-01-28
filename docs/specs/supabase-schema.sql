@@ -244,6 +244,21 @@ as $$
   );
 $$;
 
+create or replace function public.is_team_member(team_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.team_members tm
+    where tm.user_id = auth.uid()
+      and tm.team_id = is_team_member.team_id
+      and tm.is_active = true
+  );
+$$;
+
 -- ----------------------------------------
 -- Auth trigger: auto-create profile row
 -- ----------------------------------------
@@ -306,7 +321,7 @@ with check (id = auth.uid() or public.is_admin());
 -- teams
 create policy "teams_select_authenticated"
 on public.teams for select to authenticated
-using (true);
+using (public.is_manager() or public.is_team_member(id));
 
 create policy "teams_write_manager"
 on public.teams for insert to authenticated
@@ -324,7 +339,7 @@ using (public.is_manager());
 -- team_members
 create policy "team_members_select_authenticated"
 on public.team_members for select to authenticated
-using (true);
+using (public.is_manager() or public.is_team_member(team_id));
 
 create policy "team_members_write_manager"
 on public.team_members for insert to authenticated
@@ -439,48 +454,22 @@ with check (
 -- matrix_scores
 create policy "matrix_scores_select_authenticated"
 on public.matrix_scores for select to authenticated
-using (true);
-
-create policy "matrix_scores_write_manager"
-on public.matrix_scores for insert to authenticated
-with check (public.is_manager());
-
-create policy "matrix_scores_update_manager"
-on public.matrix_scores for update to authenticated
-using (public.is_manager())
-with check (public.is_manager());
+using (user_id = auth.uid() or public.is_manager());
 
 -- matrix_score_history
 create policy "matrix_score_history_select_authenticated"
 on public.matrix_score_history for select to authenticated
-using (true);
-
-create policy "matrix_score_history_insert_manager"
-on public.matrix_score_history for insert to authenticated
-with check (public.is_manager());
+using (user_id = auth.uid() or public.is_manager());
 
 -- team_synergy_scores
 create policy "team_synergy_scores_select_authenticated"
 on public.team_synergy_scores for select to authenticated
-using (true);
-
-create policy "team_synergy_scores_write_manager"
-on public.team_synergy_scores for insert to authenticated
-with check (public.is_manager());
-
-create policy "team_synergy_scores_update_manager"
-on public.team_synergy_scores for update to authenticated
-using (public.is_manager())
-with check (public.is_manager());
+using (public.is_manager() or public.is_team_member(team_id));
 
 -- team_synergy_history
 create policy "team_synergy_history_select_authenticated"
 on public.team_synergy_history for select to authenticated
-using (true);
-
-create policy "team_synergy_history_insert_manager"
-on public.team_synergy_history for insert to authenticated
-with check (public.is_manager());
+using (public.is_manager() or public.is_team_member(team_id));
 
 -- admin_audit_log
 create policy "admin_audit_log_select_admin"
