@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-01-28
+- Added Supabase schema draft with RLS policies and auth/profile bootstrap trigger (`docs/specs/supabase-schema.sql`).
+- Updated short-term tasks to reflect Supabase setup, RLS scope, and CRUD implementation focus.
+
 ## 2026-01-27
 - Initialized agent governance framework (`.agent/agent.md`, `.agent/workflows/qa_workflow.md`).
 - Created standard docs structure under `docs/` and copied existing planning/spec files into it.

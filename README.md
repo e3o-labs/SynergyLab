@@ -14,6 +14,7 @@ npm run dev
 - Specs: `docs/specs/data-model.md`
 - Specs: `docs/specs/api-contract-v0.md`
 - Specs: `docs/specs/admin-features-plan.md`
+- Specs: `docs/specs/supabase-schema.sql`
 - Plans: `docs/plans/mvp-roadmap.md`
 
 ## Agent Governance

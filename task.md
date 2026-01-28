@@ -1,11 +1,12 @@
 # task
 
 ## now
-- Choose backend for MVP (Supabase vs Firebase).
-- Write MVP data model spec (tables + key fields) in `docs/specs/`.
-- Draft API contract v0 for X/Y score read/write in `docs/specs/`.
+- Create Supabase cloud project and apply schema (`docs/specs/supabase-schema.sql`).
+- Validate RLS policy scope and role definitions (Admin vs Manager).
+- Define team synergy score formula (weights/normalization).
+- Implement CRUD endpoints per `docs/specs/api-contract-v0.md`.
 
 ## next
+- Wire demo UI to API (replace mock data).
 - Implement survey input UI for Y-axis scoring.
 - Implement skill input UI for X-axis scoring.
-- Replace demo mock data with API data.
