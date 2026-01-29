@@ -17,6 +17,7 @@ npm run dev
 - Specs: `docs/specs/supabase-schema.sql`
 - Specs: `docs/specs/access-control.md`
 - Specs: `docs/specs/phase-2-input-spec.md`
+- Specs: `docs/specs/survey-seed-2026-01-29.sql`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`
 - Plans: `docs/plans/test-automation-plan.md`

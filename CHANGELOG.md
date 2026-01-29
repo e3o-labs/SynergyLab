@@ -1,6 +1,8 @@
 # CHANGELOG
 
 ## 2026-01-29
+- Applied survey seed data in Supabase (trait_surveys/trait_questions).
+- Added survey seed SQL and mapped survey IDs in demo input (`docs/specs/survey-seed-2026-01-29.sql`, `demo/src/SynergyLabDashboard.jsx`).
 - Refined Phase 2 scope to minimal delivery and dashboard display.
 - Added matrix data fetch fallback in demo input/dashboard (`demo/src/SynergyLabDashboard.jsx`).
 - Added Phase 2 plan and input system spec (`docs/plans/phase-2-plan.md`, `docs/specs/phase-2-input-spec.md`).

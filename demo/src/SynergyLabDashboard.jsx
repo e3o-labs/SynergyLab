@@ -40,60 +40,62 @@ const normalizeUser = (row) => ({
 
 const SURVEY_QUESTIONS = [
     {
-        id: 'q1',
+        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f01',
         text: '프로젝트에 새로운 라이브러리를 도입해야 할 때 기준은?',
         left: '레퍼런스가 많고 검증된 버전 선호',
         right: '베타라도 혁신 기능이 있으면 도입',
     },
     {
-        id: 'q2',
+        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f02',
         text: '반복 업무 처리 방식',
         left: '기존 절차 준수',
         right: '스크립트/툴로 자동화 선호',
     },
     {
-        id: 'q3',
+        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f03',
         text: '주말 기술 학습 주제',
         left: '현재 업무 심화',
         right: '트렌드/신규 언어 탐색',
     },
     {
-        id: 'q4',
+        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f04',
         text: '마감 임박 시 작은 버그 발견',
         left: '완벽 수정 후 출시',
         right: '핵심 동작 우선, 추후 핫픽스',
     },
     {
-        id: 'q5',
+        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f05',
         text: '레거시 코드 접근',
         left: '최대한 유지/래핑',
         right: '리스크 감수 리팩토링 선호',
     },
     {
-        id: 'q6',
+        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f06',
         text: '스펙이 모호할 때',
         left: '스펙 확정 후 개발',
         right: '빠르게 프로토타입 제작',
     },
     {
-        id: 'q7',
+        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f07',
         text: '팀 그라운드 룰',
         left: '엄격 준수',
         right: '상황에 맞춰 유연 적용',
     },
     {
-        id: 'q8',
+        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f08',
         text: '요구사항 급변',
         left: '일정 변경 요구',
         right: '변화 수용, 흥미 탐색',
     },
     {
-        id: 'q9',
+        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f09',
         text: '회의 중 기발한 아이디어',
         left: '가능성/리소스 먼저 검토',
         right: '아이디어 확장에 집중',
     },
 ];
+
+const DEFAULT_SURVEY_ID = '8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10';
 
 // --- 2. Helper Components ---
 
@@ -121,7 +123,7 @@ export default function SynergyLabDashboard() {
     const [people, setPeople] = useState(MOCK_DATA);
     const [selectedUser, setSelectedUser] = useState(null);
     const [team, setTeam] = useState([]);
-    const [surveyId, setSurveyId] = useState('');
+    const [surveyId, setSurveyId] = useState(DEFAULT_SURVEY_ID);
     const [userId, setUserId] = useState('');
     const [surveyValues, setSurveyValues] = useState(
         SURVEY_QUESTIONS.reduce((acc, q) => ({ ...acc, [q.id]: 3 }), {})

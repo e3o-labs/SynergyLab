@@ -37,6 +37,9 @@
 
 ## 4) API 연동 규칙 (v0)
 
+> 설문 템플릿/문항 시드는 `docs/specs/survey-seed-2026-01-29.sql` 기준
+
+
 ### 설문
 - `GET /surveys` 설문 템플릿 조회
 - `GET /surveys/{id}` 문항 상세 조회
