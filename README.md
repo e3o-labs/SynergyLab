@@ -16,9 +16,11 @@ npm run dev
 - Specs: `docs/specs/admin-features-plan.md`
 - Specs: `docs/specs/supabase-schema.sql`
 - Specs: `docs/specs/access-control.md`
+- Specs: `docs/specs/phase-2-input-spec.md`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`
 - Plans: `docs/plans/test-automation-plan.md`
+- Plans: `docs/plans/phase-2-plan.md`
 
 ## Agent Governance
 - Policy: `.agent/agent.md`

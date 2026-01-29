@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2026-01-29
+- Refined Phase 2 scope to minimal delivery and dashboard display.
+- Added matrix data fetch fallback in demo input/dashboard (`demo/src/SynergyLabDashboard.jsx`).
+- Added Phase 2 plan and input system spec (`docs/plans/phase-2-plan.md`, `docs/specs/phase-2-input-spec.md`).
+- Added QA plan alignment report (`docs/reports/qa-plan-2026-01-29.md`).
+- Implemented Phase 2 input UI and API scaffolds (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`).
+
 ## 2026-01-28
 - Added Supabase schema draft with RLS policies and auth/profile bootstrap trigger (`docs/specs/supabase-schema.sql`).
 - Updated short-term tasks to reflect Supabase setup, RLS scope, and CRUD implementation focus.
