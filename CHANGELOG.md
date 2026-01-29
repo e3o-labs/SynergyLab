@@ -1,6 +1,8 @@
 # CHANGELOG
 
 ## 2026-01-29
+- Removed mock fallback; demo now requires Supabase config.
+- Added Supabase env example and REST wiring for demo input (`demo/.env.example`, `demo/src/api/apiClient.js`).
 - Applied survey seed data in Supabase (trait_surveys/trait_questions).
 - Added survey seed SQL and mapped survey IDs in demo input (`docs/specs/survey-seed-2026-01-29.sql`, `demo/src/SynergyLabDashboard.jsx`).
 - Refined Phase 2 scope to minimal delivery and dashboard display.
@@ -8,6 +10,10 @@
 - Added Phase 2 plan and input system spec (`docs/plans/phase-2-plan.md`, `docs/specs/phase-2-input-spec.md`).
 - Added QA plan alignment report (`docs/reports/qa-plan-2026-01-29.md`).
 - Implemented Phase 2 input UI and API scaffolds (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`).
+- Allowed authenticated users to insert/update their own matrix scores (`docs/specs/rls-update-2026-01-28.sql`, `docs/specs/supabase-schema.sql`, `docs/specs/access-control.md`).
+- Recorded Phase 2 smoke test results (`docs/reports/qa-report-2026-01-29.md`).
+- Added LLM survey generation framework, sample set, and UI map template (`docs/specs/survey-llm-framework.md`, `docs/specs/survey-llm-generated-2026-01-29.json`, `docs/specs/survey-ui-map-template.json`).
+- Added LLM-derived survey seed and mapped UI display texts (`docs/specs/survey-seed-llm-2026-01-29.sql`, `docs/specs/survey-ui-map-8c2a2d7e-2026-01-29.json`).
 
 ## 2026-01-28
 - Added Supabase schema draft with RLS policies and auth/profile bootstrap trigger (`docs/specs/supabase-schema.sql`).

@@ -1,0 +1,41 @@
+{
+  "survey_id": "8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10",
+  "items": [
+    {
+      "question_id": "e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f01",
+      "display_text": "프로젝트에 새로운 라이브러리를 도입해야 할 때 기준은?"
+    },
+    {
+      "question_id": "e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f02",
+      "display_text": "반복 업무를 처리할 때 선호하는 방식은?"
+    },
+    {
+      "question_id": "e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f03",
+      "display_text": "업무 외 학습 주제를 고를 때 기준은?"
+    },
+    {
+      "question_id": "e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f04",
+      "display_text": "마감 직전 사소한 버그가 발견되었다면?"
+    },
+    {
+      "question_id": "e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f05",
+      "display_text": "레거시 코드를 개선해야 한다면?"
+    },
+    {
+      "question_id": "e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f06",
+      "display_text": "요구사항이 모호할 때 선호하는 접근은?"
+    },
+    {
+      "question_id": "e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f07",
+      "display_text": "팀의 프로세스나 규칙이 있을 때?"
+    },
+    {
+      "question_id": "e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f08",
+      "display_text": "요구사항이 급변할 때 반응은?"
+    },
+    {
+      "question_id": "e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f09",
+      "display_text": "회의 중 새로운 아이디어가 나오면?"
+    }
+  ]
+}

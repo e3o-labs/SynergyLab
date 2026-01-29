@@ -19,10 +19,13 @@
 - Y축 설문 UI 및 응답 저장
 - X축 스킬 입력 UI 및 저장
 - 관리자 보정/승인 흐름
+- LLM 설문 문항 생성 프레임워크
 
 **산출물**
 - 설문/스킬 입력 화면
 - 점수 계산/정규화 로직
+- `docs/specs/survey-llm-framework.md`
+- `docs/specs/survey-ui-map-template.json`
 
 ### Phase 3: 시각화 대시보드
 - 매트릭스(산점도) 렌더링

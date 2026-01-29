@@ -41,6 +41,18 @@ create policy "matrix_score_history_select_authenticated"
 on public.matrix_score_history for select to authenticated
 using (user_id = auth.uid() or public.is_manager());
 
+-- Allow users to write their own matrix scores
+drop policy if exists "matrix_scores_insert_own" on public.matrix_scores;
+create policy "matrix_scores_insert_own"
+on public.matrix_scores for insert to authenticated
+with check (user_id = auth.uid());
+
+drop policy if exists "matrix_scores_update_own" on public.matrix_scores;
+create policy "matrix_scores_update_own"
+on public.matrix_scores for update to authenticated
+using (user_id = auth.uid())
+with check (user_id = auth.uid());
+
 -- Restrict team synergy visibility to team members or manager
 drop policy if exists "team_synergy_scores_select_authenticated" on public.team_synergy_scores;
 create policy "team_synergy_scores_select_authenticated"

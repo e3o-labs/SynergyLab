@@ -456,6 +456,15 @@ create policy "matrix_scores_select_authenticated"
 on public.matrix_scores for select to authenticated
 using (user_id = auth.uid() or public.is_manager());
 
+create policy "matrix_scores_insert_own"
+on public.matrix_scores for insert to authenticated
+with check (user_id = auth.uid());
+
+create policy "matrix_scores_update_own"
+on public.matrix_scores for update to authenticated
+using (user_id = auth.uid())
+with check (user_id = auth.uid());
+
 -- matrix_score_history
 create policy "matrix_score_history_select_authenticated"
 on public.matrix_score_history for select to authenticated

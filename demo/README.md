@@ -1,5 +1,17 @@
 # React + Vite
 
+## Supabase 설정 (필수)
+
+`demo/.env` 파일을 만들고 아래 값을 입력하세요.
+
+```
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+```
+
+- Supabase 대시보드 → Settings → API에서 Project URL/Keys 확인
+- 로그인은 Supabase Auth 이메일/비밀번호 계정을 사용하세요.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

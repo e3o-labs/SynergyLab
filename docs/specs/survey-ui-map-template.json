@@ -1,0 +1,9 @@
+{
+  "survey_id": "uuid",
+  "items": [
+    {
+      "question_id": "uuid",
+      "display_text": "질문 문장"
+    }
+  ]
+}

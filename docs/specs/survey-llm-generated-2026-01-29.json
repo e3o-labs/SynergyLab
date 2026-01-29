@@ -1,0 +1,74 @@
+[
+  {
+    "category": "Tech",
+    "construct": "tech_adoption",
+    "intent": "기술 선택 시 안정 vs 혁신 성향 측정",
+    "display_text": "프로젝트에 새로운 라이브러리를 도입해야 할 때 기준은?",
+    "prompt_left": "검증된 레퍼런스 우선",
+    "prompt_right": "가치가 크면 신기능 우선"
+  },
+  {
+    "category": "Tech",
+    "construct": "automation_preference",
+    "intent": "반복 업무 처리 방식의 성향 측정",
+    "display_text": "반복 업무를 처리할 때 선호하는 방식은?",
+    "prompt_left": "정해진 절차를 유지",
+    "prompt_right": "자동화로 개선"
+  },
+  {
+    "category": "Tech",
+    "construct": "learning_focus",
+    "intent": "학습 방향성(현재 업무 심화 vs 신규 탐색) 측정",
+    "display_text": "업무 외 학습 주제를 고를 때 기준은?",
+    "prompt_left": "현재 업무 심화",
+    "prompt_right": "새 분야 탐색"
+  },
+  {
+    "category": "Risk",
+    "construct": "release_risk",
+    "intent": "출시 직전 이슈 대응 방식 측정",
+    "display_text": "마감 직전 사소한 버그가 발견되었다면?",
+    "prompt_left": "수정 후 출시",
+    "prompt_right": "핵심 기능 우선 출시"
+  },
+  {
+    "category": "Risk",
+    "construct": "refactor_risk",
+    "intent": "레거시 개선에 대한 위험 감수 성향 측정",
+    "display_text": "레거시 코드를 개선해야 한다면?",
+    "prompt_left": "현상 유지/보완",
+    "prompt_right": "리스크 감수 리팩토링"
+  },
+  {
+    "category": "Risk",
+    "construct": "prototyping_style",
+    "intent": "스펙 불확실 상황에서의 접근 방식 측정",
+    "display_text": "요구사항이 모호할 때 선호하는 접근은?",
+    "prompt_left": "요건 확정 후 진행",
+    "prompt_right": "빠른 프로토타입 제작"
+  },
+  {
+    "category": "Collab",
+    "construct": "rule_flexibility",
+    "intent": "팀 규칙 준수 vs 유연 적용 성향 측정",
+    "display_text": "팀의 프로세스나 규칙이 있을 때?",
+    "prompt_left": "규정 준수",
+    "prompt_right": "상황에 맞춰 유연 적용"
+  },
+  {
+    "category": "Collab",
+    "construct": "change_reaction",
+    "intent": "요구 변경에 대한 대응 성향 측정",
+    "display_text": "요구사항이 급변할 때 반응은?",
+    "prompt_left": "일정 재협의",
+    "prompt_right": "변화 수용"
+  },
+  {
+    "category": "Collab",
+    "construct": "ideation_focus",
+    "intent": "아이디어 확장 vs 현실 검토 성향 측정",
+    "display_text": "회의 중 새로운 아이디어가 나오면?",
+    "prompt_left": "가능성/리스크 검토 우선",
+    "prompt_right": "아이디어 확장 우선"
+  }
+]

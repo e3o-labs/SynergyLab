@@ -18,6 +18,11 @@ npm run dev
 - Specs: `docs/specs/access-control.md`
 - Specs: `docs/specs/phase-2-input-spec.md`
 - Specs: `docs/specs/survey-seed-2026-01-29.sql`
+- Specs: `docs/specs/survey-seed-llm-2026-01-29.sql`
+- Specs: `docs/specs/survey-llm-framework.md`
+- Specs: `docs/specs/survey-llm-generated-2026-01-29.json`
+- Specs: `docs/specs/survey-ui-map-template.json`
+- Specs: `docs/specs/survey-ui-map-8c2a2d7e-2026-01-29.json`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`
 - Plans: `docs/plans/test-automation-plan.md`

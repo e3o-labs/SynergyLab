@@ -37,7 +37,8 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - `trait_surveys`, `trait_questions`: admin 전용
 - `trait_responses`: 본인만 제출
 - `skill_assessments`, `skill_items`: 본인 또는 관리자
-- `matrix_scores`, `matrix_score_history`: **서비스 역할 전용**
+- `matrix_scores`: 본인만 등록/수정
+- `matrix_score_history`: **서비스 역할 전용**
 - `team_synergy_scores`, `team_synergy_history`: **서비스 역할 전용**
 - `admin_audit_log`: 관리자(시스템/운영)
 
@@ -47,7 +48,8 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - RLS 구현: `docs/specs/supabase-schema.sql`
 - 팀 멤버 판별: `public.is_team_member(team_id)` 함수 사용
 - 팀 매니저 판별: `public.is_team_manager(team_id)` 함수 사용
-- 계산 테이블 쓰기 제한은 **서비스 역할**로만 허용
+- 계산 테이블 쓰기 제한은 기본적으로 **서비스 역할**로만 허용
+- 단, `matrix_scores`는 **본인 점수 등록/수정**을 허용
 
 ---
 

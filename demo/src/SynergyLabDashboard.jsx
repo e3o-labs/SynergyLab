@@ -4,20 +4,18 @@ import {
     ReferenceLine, ReferenceArea, Cell, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
 } from 'recharts';
 import { User, Users, Shield, Compass, Zap, Activity, Info, Plus, X, FlaskConical } from 'lucide-react';
-import { postSurveyResponses, postSkills, getMatrix } from './api/apiClient.js';
+import {
+    postSurveyResponses,
+    postSkills,
+    getMatrix,
+    getMatrixScore,
+    upsertMatrixScores,
+    getProfile,
+} from './api/apiClient.js';
+import { supabase } from './api/supabaseClient.js';
 
-// --- 1. Mock Data Generation (샘플 데이터) ---
+// --- 1. Data Shape ---
 // 실제 DB에서 가져올 데이터 구조입니다.
-const MOCK_DATA = [
-    { id: 1, name: "김철수", role: "Backend", x: 88, y: 75, avatar: "👨‍💻", stats: { tech: 90, stability: 50, innovation: 85, comm: 60, docs: 40, speed: 80 } },
-    { id: 2, name: "이영희", role: "Frontend", x: 92, y: 30, avatar: "👩‍💻", stats: { tech: 95, stability: 90, innovation: 30, comm: 70, docs: 85, speed: 60 } },
-    { id: 3, name: "박민수", role: "PM", x: 65, y: 50, avatar: "🧑‍💼", stats: { tech: 50, stability: 70, innovation: 60, comm: 95, docs: 90, speed: 50 } },
-    { id: 4, name: "최지혜", role: "Designer", x: 75, y: 85, avatar: "👩‍🎨", stats: { tech: 70, stability: 30, innovation: 95, comm: 80, docs: 40, speed: 85 } },
-    { id: 5, name: "정준호", role: "DevOps", x: 80, y: 20, avatar: "👷", stats: { tech: 85, stability: 95, innovation: 20, comm: 50, docs: 80, speed: 70 } },
-    { id: 6, name: "강하늘", role: "Junior Dev", x: 30, y: 65, avatar: "🐣", stats: { tech: 40, stability: 40, innovation: 70, comm: 50, docs: 30, speed: 60 } },
-    { id: 7, name: "송우주", role: "Backend", x: 45, y: 25, avatar: "🔭", stats: { tech: 50, stability: 60, innovation: 30, comm: 40, docs: 60, speed: 40 } },
-    { id: 8, name: "한미래", role: "CTO", x: 98, y: 60, avatar: "🚀", stats: { tech: 99, stability: 80, innovation: 90, comm: 90, docs: 70, speed: 90 } },
-];
 
 const DEFAULT_STATS = {
     tech: 50,
@@ -30,8 +28,8 @@ const DEFAULT_STATS = {
 
 const normalizeUser = (row) => ({
     id: row.id ?? row.user_id,
-    name: row.name ?? 'Unknown',
-    role: row.role ?? 'Unknown',
+    name: row.name ?? row.profiles?.name ?? 'Unknown',
+    role: row.role ?? row.profiles?.role ?? 'Unknown',
     x: row.x ?? row.x_score ?? 0,
     y: row.y ?? row.y_score ?? 0,
     avatar: row.avatar ?? '👤',
@@ -120,7 +118,7 @@ const CustomTooltip = ({ active, payload }) => {
 // 메인 앱 컴포넌트
 export default function SynergyLabDashboard() {
     const [viewMode, setViewMode] = useState('dashboard');
-    const [people, setPeople] = useState(MOCK_DATA);
+    const [people, setPeople] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
     const [team, setTeam] = useState([]);
     const [surveyId, setSurveyId] = useState(DEFAULT_SURVEY_ID);
@@ -135,23 +133,57 @@ export default function SynergyLabDashboard() {
         { tag: 'SQL', proficiency: 5 },
     ]);
     const [skillStatus, setSkillStatus] = useState(null);
-    const [dataStatus, setDataStatus] = useState({ source: 'mock', error: null });
+    const [dataStatus, setDataStatus] = useState({ error: null, loading: false });
+    const [authEmail, setAuthEmail] = useState('');
+    const [authPassword, setAuthPassword] = useState('');
+    const [authUser, setAuthUser] = useState(null);
+    const [authStatus, setAuthStatus] = useState(null);
+    const hasSupabaseUrl = Boolean(import.meta.env.VITE_SUPABASE_URL);
+    const hasSupabaseAnon = Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY);
+    const isConfigured = hasSupabaseUrl && hasSupabaseAnon;
 
     useEffect(() => {
+        if (!supabase) return () => {};
+        let active = true;
+        const syncSession = async () => {
+            const { data } = await supabase.auth.getSession();
+            if (!active) return;
+            const session = data?.session ?? null;
+            setAuthUser(session?.user ?? null);
+            if (session?.user?.id) {
+                setUserId(session.user.id);
+            }
+        };
+        syncSession();
+        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+            setAuthUser(session?.user ?? null);
+            if (session?.user?.id) {
+                setUserId(session.user.id);
+            }
+        });
+        return () => {
+            active = false;
+            data?.subscription?.unsubscribe();
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!isConfigured) return;
         let cancelled = false;
         const loadMatrix = async () => {
             try {
+                setDataStatus({ error: null, loading: true });
                 const res = await getMatrix();
                 const list = Array.isArray(res?.data) ? res.data : res;
-                if (!Array.isArray(list) || list.length === 0) return;
-                const mapped = list.map(normalizeUser);
+                const mapped = Array.isArray(list) ? list.map(normalizeUser) : [];
                 if (!cancelled) {
                     setPeople(mapped);
-                    setDataStatus({ source: 'api', error: null });
+                    setDataStatus({ error: null, loading: false });
                 }
             } catch (err) {
                 if (!cancelled) {
-                    setDataStatus({ source: 'mock', error: err.message });
+                    setPeople([]);
+                    setDataStatus({ error: err.message, loading: false });
                 }
             }
         };
@@ -159,7 +191,7 @@ export default function SynergyLabDashboard() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [isConfigured]);
 
     // 팀에 멤버 추가/제거
     const toggleTeamMember = (user) => {
@@ -195,6 +227,31 @@ export default function SynergyLabDashboard() {
         return Math.round(Math.min(100, Math.max(0, normalized)));
     }, [skillItems]);
 
+    const handleSignIn = async () => {
+        if (!supabase) return;
+        setAuthStatus(null);
+        const { error } = await supabase.auth.signInWithPassword({
+            email: authEmail.trim(),
+            password: authPassword,
+        });
+        if (error) {
+            setAuthStatus({ type: 'error', message: error.message });
+            return;
+        }
+        setAuthStatus({ type: 'success', message: '로그인 완료' });
+    };
+
+    const handleSignOut = async () => {
+        if (!supabase) return;
+        setAuthStatus(null);
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+            setAuthStatus({ type: 'error', message: error.message });
+            return;
+        }
+        setAuthStatus({ type: 'success', message: '로그아웃 완료' });
+    };
+
     const handleSurveyChange = (questionId, value) => {
         setSurveyValues({ ...surveyValues, [questionId]: value });
     };
@@ -213,8 +270,12 @@ export default function SynergyLabDashboard() {
 
     const submitSurvey = async () => {
         setSurveyStatus(null);
-        if (!surveyId || !userId) {
-            setSurveyStatus({ type: 'error', message: '설문 ID와 사용자 ID를 입력하세요.' });
+        if (!authUser) {
+            setSurveyStatus({ type: 'error', message: '로그인이 필요합니다.' });
+            return;
+        }
+        if (!userId) {
+            setSurveyStatus({ type: 'error', message: '사용자 ID를 입력하세요.' });
             return;
         }
         const responses = SURVEY_QUESTIONS.map((q) => ({
@@ -227,7 +288,22 @@ export default function SynergyLabDashboard() {
             return;
         }
         try {
-            await postSurveyResponses({ surveyId, userId, responses });
+            await postSurveyResponses({ userId, responses });
+            const existing = await getMatrixScore(userId);
+            const xScore = existing?.x_score ?? 0;
+            await upsertMatrixScores({ userId, xScore, yScore: surveyScore });
+            const profile = await getProfile(userId);
+            setPeople((prev) => {
+                const next = [...prev];
+                const idx = next.findIndex((p) => p.id === userId);
+                const entry = normalizeUser({ ...profile, user_id: userId, x_score: xScore, y_score: surveyScore });
+                if (idx >= 0) {
+                    next[idx] = { ...next[idx], ...entry };
+                } else {
+                    next.push(entry);
+                }
+                return next;
+            });
             setSurveyStatus({ type: 'success', message: `제출 완료. Y 점수 ${surveyScore}점` });
         } catch (err) {
             setSurveyStatus({ type: 'error', message: `제출 실패: ${err.message}` });
@@ -236,6 +312,10 @@ export default function SynergyLabDashboard() {
 
     const submitSkills = async () => {
         setSkillStatus(null);
+        if (!authUser) {
+            setSkillStatus({ type: 'error', message: '로그인이 필요합니다.' });
+            return;
+        }
         if (!userId) {
             setSkillStatus({ type: 'error', message: '사용자 ID를 입력하세요.' });
             return;
@@ -254,6 +334,21 @@ export default function SynergyLabDashboard() {
         }
         try {
             await postSkills({ userId, source: 'self', items: trimmedItems });
+            const existing = await getMatrixScore(userId);
+            const yScore = existing?.y_score ?? 0;
+            await upsertMatrixScores({ userId, xScore: skillScore, yScore });
+            const profile = await getProfile(userId);
+            setPeople((prev) => {
+                const next = [...prev];
+                const idx = next.findIndex((p) => p.id === userId);
+                const entry = normalizeUser({ ...profile, user_id: userId, x_score: skillScore, y_score: yScore });
+                if (idx >= 0) {
+                    next[idx] = { ...next[idx], ...entry };
+                } else {
+                    next.push(entry);
+                }
+                return next;
+            });
             setSkillStatus({ type: 'success', message: `제출 완료. X 점수 ${skillScore}점` });
         } catch (err) {
             setSkillStatus({ type: 'error', message: `제출 실패: ${err.message}` });
@@ -270,6 +365,26 @@ export default function SynergyLabDashboard() {
         { subject: '혁신성', A: selectedUser.stats.innovation, fullMark: 100 },
     ] : [];
 
+    if (!isConfigured) {
+        return (
+            <div className="min-h-screen bg-slate-900 text-slate-100 font-sans p-6">
+                <div className="max-w-2xl mx-auto bg-slate-800 border border-slate-700 rounded-xl p-6">
+                    <h1 className="text-2xl font-bold mb-2 text-indigo-300">Supabase 설정 필요</h1>
+                    <p className="text-sm text-slate-300 mb-4">
+                        데모는 Supabase 데이터 기반으로만 동작합니다. `demo/.env`에 아래 값을 입력해주세요.
+                    </p>
+                    <pre className="bg-slate-900 border border-slate-700 rounded p-3 text-xs text-slate-200 whitespace-pre-wrap">
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+                    </pre>
+                    <p className="text-xs text-slate-400 mt-3">
+                        Supabase 대시보드 → Settings → API에서 Project URL/Keys 확인 가능
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="min-h-screen bg-slate-900 text-slate-100 font-sans p-6 overflow-hidden flex flex-col">
             {/* Header */}
@@ -281,7 +396,7 @@ export default function SynergyLabDashboard() {
                     <p className="text-slate-400 text-sm">Team Alchemy 기반 조직 역량 분석 솔루션 v1.0</p>
                     {dataStatus.error && (
                         <p className="text-xs text-amber-400 mt-1">
-                            API 미설정 또는 오류로 mock 데이터 표시 중입니다.
+                            Supabase 데이터 로딩 중 오류가 발생했습니다.
                         </p>
                     )}
                 </div>
@@ -303,6 +418,9 @@ export default function SynergyLabDashboard() {
                     <div className="text-right">
                         <p className="text-xs text-slate-400">전체 인원</p>
                         <p className="font-bold text-xl">{people.length}명</p>
+                        {dataStatus.loading && (
+                            <p className="text-[10px] text-slate-500 mt-1">데이터 불러오는 중...</p>
+                        )}
                     </div>
                     <div className="text-right">
                         <p className="text-xs text-slate-400">현재 팀 구성</p>
@@ -481,6 +599,54 @@ export default function SynergyLabDashboard() {
                         <p className="text-xs text-slate-400 mb-4">
                             본 설문은 팀 시너지 분석을 위한 참고 지표입니다. 개인 평가 목적이 아닙니다.
                         </p>
+                        <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-4 mb-4">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                                <label className="text-sm">
+                                    로그인 이메일
+                                    <input
+                                        value={authEmail}
+                                        onChange={(e) => setAuthEmail(e.target.value)}
+                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                        placeholder="you@example.com"
+                                        type="email"
+                                        autoComplete="email"
+                                    />
+                                </label>
+                                <label className="text-sm">
+                                    비밀번호
+                                    <input
+                                        value={authPassword}
+                                        onChange={(e) => setAuthPassword(e.target.value)}
+                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                        placeholder="••••••••"
+                                        type="password"
+                                        autoComplete="current-password"
+                                    />
+                                </label>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={handleSignIn}
+                                        className="px-3 py-2 bg-indigo-500 hover:bg-indigo-600 rounded text-sm font-semibold"
+                                    >
+                                        로그인
+                                    </button>
+                                    <button
+                                        onClick={handleSignOut}
+                                        className="px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold"
+                                    >
+                                        로그아웃
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="mt-3 text-xs text-slate-400">
+                                {authUser ? `로그인됨: ${authUser.email} / ${authUser.id}` : '로그인 필요: Supabase Auth 사용자로 로그인하세요.'}
+                            </div>
+                            {authStatus && (
+                                <p className={`mt-2 text-xs ${authStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
+                                    {authStatus.message}
+                                </p>
+                            )}
+                        </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <label className="text-sm">
                                 설문 템플릿 ID
