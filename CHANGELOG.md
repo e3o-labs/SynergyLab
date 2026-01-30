@@ -15,6 +15,10 @@
 - Added LLM survey generation framework, sample set, and UI map template (`docs/specs/survey-llm-framework.md`, `docs/specs/survey-llm-generated-2026-01-29.json`, `docs/specs/survey-ui-map-template.json`).
 - Added LLM-derived survey seed and mapped UI display texts (`docs/specs/survey-seed-llm-2026-01-29.sql`, `docs/specs/survey-ui-map-8c2a2d7e-2026-01-29.json`).
 
+## 2026-01-30
+- Updated progress report with Phase 2/3 status (`docs/reports/progress-report-2026-01-30.md`).
+- Refreshed roadmap status and task list (`ROADMAP.md`, `task.md`).
+
 ## 2026-01-28
 - Added Supabase schema draft with RLS policies and auth/profile bootstrap trigger (`docs/specs/supabase-schema.sql`).
 - Updated short-term tasks to reflect Supabase setup, RLS scope, and CRUD implementation focus.

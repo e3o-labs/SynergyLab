@@ -45,6 +45,12 @@
 - `/admin` 운영 콘솔
 - 팀 시너지 분석 리포트
 
+## Status (2026-01-30)
+- Phase 1: 스키마/권한/기본 백엔드 기반 구축 완료.
+- Phase 2: 설문/스킬 입력 → 저장 → 표시 스모크 통과, 관리자 보정/승인 흐름은 미착수.
+- Phase 3: 매트릭스/레이더/팀 시뮬레이터 UI 완료, 팀 시너지 지표 연동은 진행중.
+- Phase 4: 시작 전.
+
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
 - 문서 최신화: `README.md`, `ROADMAP.md`, `CHANGELOG.md`

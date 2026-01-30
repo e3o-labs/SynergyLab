@@ -1,12 +1,16 @@
 # task
 
-## now
-- Create Supabase cloud project and apply schema (`docs/specs/supabase-schema.sql`).
-- Validate RLS policy scope and role definitions (Admin vs Manager).
-- Define team synergy score formula (weights/normalization).
-- Implement CRUD endpoints per `docs/specs/api-contract-v0.md`.
+## now (2026-01-30 기준)
+- 관리자 보정/승인 흐름 정의 및 최소 구현
+- 팀 시너지 지표 계산 로직(가중치/정규화) 정의 및 연동
+- 회귀 테스트 계획에 따른 최소 테스트 실행 기록
 
 ## next
-- Wire demo UI to API (replace mock data).
-- Implement survey input UI for Y-axis scoring.
-- Implement skill input UI for X-axis scoring.
+- 관리자 UI(CRUD/감사 로그) 기초 화면 구성
+- 팀 시너지 리포트(초기 버전) 정의
+- API 계약 v0 기준 CRUD 구현 정리
+
+## done (2026-01-30)
+- 설문/스킬 입력 → 저장 → 표시 스모크 통과
+- Supabase Auth 로그인 연동 및 RLS 본인 쓰기 허용
+- LLM 설문 문항 생성 프레임워크/시드/매핑 템플릿 정리
