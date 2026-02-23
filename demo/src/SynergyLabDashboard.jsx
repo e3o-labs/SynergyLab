@@ -33,15 +33,34 @@ const clampPercent = (value) => {
     return Math.max(0, Math.min(100, Math.round(value)));
 };
 
-const normalizeUser = (row) => ({
-    id: row.id ?? row.user_id,
-    name: row.name ?? row.profiles?.name ?? 'Unknown',
-    role: row.role ?? row.profiles?.role ?? 'Unknown',
-    x: row.x ?? row.x_score ?? 0,
-    y: row.y ?? row.y_score ?? 0,
-    avatar: row.avatar ?? '👤',
-    stats: row.stats ?? DEFAULT_STATS,
-});
+const buildStatsFromScores = (xScore, yScore) => {
+    const x = clampPercent(Number(xScore ?? 0));
+    const y = clampPercent(Number(yScore ?? 0));
+    const traitBalance = clampPercent(100 - Math.abs(y - 50) * 2);
+    return {
+        tech: x,
+        speed: clampPercent(x * 0.85 + y * 0.15),
+        comm: traitBalance,
+        docs: clampPercent(x * 0.6 + (100 - y) * 0.4),
+        stability: clampPercent((100 - y) * 0.7 + x * 0.3),
+        innovation: clampPercent(y * 0.7 + x * 0.3),
+    };
+};
+
+const normalizeUser = (row) => {
+    const x = row.x ?? row.x_score ?? 0;
+    const y = row.y ?? row.y_score ?? 0;
+    const baseStats = buildStatsFromScores(x, y);
+    return {
+        id: row.id ?? row.user_id,
+        name: row.name ?? row.profiles?.name ?? 'Unknown',
+        role: row.role ?? row.profiles?.role ?? 'Unknown',
+        x,
+        y,
+        avatar: row.avatar ?? '👤',
+        stats: row.stats ? { ...baseStats, ...row.stats } : baseStats,
+    };
+};
 
 const SURVEY_QUESTIONS = [
     {
@@ -149,6 +168,7 @@ export default function SynergyLabDashboard() {
     const [authEmail, setAuthEmail] = useState('');
     const [authPassword, setAuthPassword] = useState('');
     const [authUser, setAuthUser] = useState(null);
+    const [authRole, setAuthRole] = useState(null);
     const [authStatus, setAuthStatus] = useState(null);
     const hasSupabaseUrl = Boolean(import.meta.env.VITE_SUPABASE_URL);
     const hasSupabaseAnon = Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY);
@@ -164,6 +184,7 @@ export default function SynergyLabDashboard() {
             setAuthUser(session?.user ?? null);
             if (session?.user?.id) {
                 setUserId(session.user.id);
+                setAdminTargetId(session.user.id);
             }
         };
         syncSession();
@@ -171,6 +192,7 @@ export default function SynergyLabDashboard() {
             setAuthUser(session?.user ?? null);
             if (session?.user?.id) {
                 setUserId(session.user.id);
+                setAdminTargetId(session.user.id);
             }
         });
         return () => {
@@ -180,10 +202,30 @@ export default function SynergyLabDashboard() {
     }, []);
 
     useEffect(() => {
-        if (!adminTargetId && userId) {
-            setAdminTargetId(userId);
-        }
-    }, [adminTargetId, userId]);
+        let cancelled = false;
+        const loadRole = async () => {
+            if (!authUser?.id) {
+                setAuthRole(null);
+                return;
+            }
+            try {
+                const profile = await getProfile(authUser.id);
+                if (!cancelled) {
+                    setAuthRole(profile?.app_role ?? 'user');
+                }
+            } catch {
+                if (!cancelled) {
+                    setAuthRole('user');
+                }
+            }
+        };
+        loadRole();
+        return () => {
+            cancelled = true;
+        };
+    }, [authUser?.id]);
+
+    const canUseAdminActions = authRole === 'manager' || authRole === 'admin';
 
     useEffect(() => {
         if (!isConfigured) return;
@@ -210,6 +252,11 @@ export default function SynergyLabDashboard() {
             cancelled = true;
         };
     }, [isConfigured]);
+
+    const activeSelectedUser = useMemo(() => {
+        if (!selectedUser) return null;
+        return people.find((p) => p.id === selectedUser.id) ?? selectedUser;
+    }, [people, selectedUser]);
 
     // 팀에 멤버 추가/제거
     const toggleTeamMember = (user) => {
@@ -449,19 +496,24 @@ export default function SynergyLabDashboard() {
     };
 
     const applyLocalMatrixUpdate = (targetId, xScore, yScore) => {
+        const stats = buildStatsFromScores(xScore, yScore);
         setPeople((prev) => prev.map((p) => (
-            p.id === targetId ? { ...p, x: xScore, y: yScore } : p
+            p.id === targetId ? { ...p, x: xScore, y: yScore, stats } : p
         )));
         setTeam((prev) => prev.map((p) => (
-            p.id === targetId ? { ...p, x: xScore, y: yScore } : p
+            p.id === targetId ? { ...p, x: xScore, y: yScore, stats } : p
         )));
         setSelectedUser((prev) => (
-            prev && prev.id === targetId ? { ...prev, x: xScore, y: yScore } : prev
+            prev && prev.id === targetId ? { ...prev, x: xScore, y: yScore, stats } : prev
         ));
     };
 
     const submitAdminOverride = async () => {
         setAdminStatus(null);
+        if (!canUseAdminActions) {
+            setAdminStatus({ type: 'error', message: '관리자 권한이 필요합니다.' });
+            return;
+        }
         if (!authUser) {
             setAdminStatus({ type: 'error', message: '로그인이 필요합니다.' });
             return;
@@ -500,6 +552,10 @@ export default function SynergyLabDashboard() {
 
     const submitAdminApprove = async () => {
         setAdminStatus(null);
+        if (!canUseAdminActions) {
+            setAdminStatus({ type: 'error', message: '관리자 권한이 필요합니다.' });
+            return;
+        }
         if (!authUser) {
             setAdminStatus({ type: 'error', message: '로그인이 필요합니다.' });
             return;
@@ -520,13 +576,13 @@ export default function SynergyLabDashboard() {
     };
 
     // 레이더 차트 데이터 변환
-    const radarData = selectedUser ? [
-        { subject: '기술력', A: selectedUser.stats.tech, fullMark: 100 },
-        { subject: '속도', A: selectedUser.stats.speed, fullMark: 100 },
-        { subject: '소통', A: selectedUser.stats.comm, fullMark: 100 },
-        { subject: '문서화', A: selectedUser.stats.docs, fullMark: 100 },
-        { subject: '안정성', A: selectedUser.stats.stability, fullMark: 100 },
-        { subject: '혁신성', A: selectedUser.stats.innovation, fullMark: 100 },
+    const radarData = activeSelectedUser ? [
+        { subject: '기술력', A: activeSelectedUser.stats.tech, fullMark: 100 },
+        { subject: '속도', A: activeSelectedUser.stats.speed, fullMark: 100 },
+        { subject: '소통', A: activeSelectedUser.stats.comm, fullMark: 100 },
+        { subject: '문서화', A: activeSelectedUser.stats.docs, fullMark: 100 },
+        { subject: '안정성', A: activeSelectedUser.stats.stability, fullMark: 100 },
+        { subject: '혁신성', A: activeSelectedUser.stats.innovation, fullMark: 100 },
     ] : [];
 
     if (!isConfigured) {
@@ -630,7 +686,7 @@ VITE_SUPABASE_ANON_KEY=
                                         <Cell
                                             key={`cell-${index}`}
                                             fill={entry.role === 'Backend' ? '#6366f1' : entry.role === 'Frontend' ? '#ec4899' : '#10b981'}
-                                            stroke={selectedUser?.id === entry.id ? '#fff' : 'none'}
+                                            stroke={activeSelectedUser?.id === entry.id ? '#fff' : 'none'}
                                             strokeWidth={2}
                                             className="cursor-pointer transition-all duration-300 hover:opacity-80"
                                         />
@@ -649,19 +705,19 @@ VITE_SUPABASE_ANON_KEY=
                         <h2 className="font-bold text-lg mb-4 flex items-center gap-2 text-slate-200">
                             <User className="w-5 h-5" /> 구성원 상세 분석
                         </h2>
-                        {selectedUser ? (
+                        {activeSelectedUser ? (
                             <div className="animate-fade-in">
                                 <div className="flex items-center gap-4 mb-4">
-                                    <div className="text-4xl">{selectedUser.avatar}</div>
+                                    <div className="text-4xl">{activeSelectedUser.avatar}</div>
                                     <div>
-                                        <h3 className="text-xl font-bold text-white">{selectedUser.name}</h3>
-                                        <span className="text-sm bg-indigo-900 text-indigo-200 px-2 py-1 rounded">{selectedUser.role}</span>
+                                        <h3 className="text-xl font-bold text-white">{activeSelectedUser.name}</h3>
+                                        <span className="text-sm bg-indigo-900 text-indigo-200 px-2 py-1 rounded">{activeSelectedUser.role}</span>
                                     </div>
                                     <button
-                                        onClick={() => toggleTeamMember(selectedUser)}
-                                        className={`ml-auto px-3 py-1 rounded text-sm font-bold flex items-center gap-1 ${team.find(m => m.id === selectedUser.id) ? 'bg-red-500 hover:bg-red-600' : 'bg-emerald-500 hover:bg-emerald-600'}`}
+                                        onClick={() => toggleTeamMember(activeSelectedUser)}
+                                        className={`ml-auto px-3 py-1 rounded text-sm font-bold flex items-center gap-1 ${team.find(m => m.id === activeSelectedUser.id) ? 'bg-red-500 hover:bg-red-600' : 'bg-emerald-500 hover:bg-emerald-600'}`}
                                     >
-                                        {team.find(m => m.id === selectedUser.id) ? <><X size={14} /> 제외</> : <><Plus size={14} /> 팀 추가</>}
+                                        {team.find(m => m.id === activeSelectedUser.id) ? <><X size={14} /> 제외</> : <><Plus size={14} /> 팀 추가</>}
                                     </button>
                                 </div>
 
@@ -671,7 +727,7 @@ VITE_SUPABASE_ANON_KEY=
                                             <PolarGrid stroke="#475569" />
                                             <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 10 }} />
                                             <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                                            <Radar name={selectedUser.name} dataKey="A" stroke="#818cf8" fill="#818cf8" fillOpacity={0.6} />
+                                            <Radar name={activeSelectedUser.name} dataKey="A" stroke="#818cf8" fill="#818cf8" fillOpacity={0.6} />
                                             <Tooltip contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155' }} />
                                         </RadarChart>
                                     </ResponsiveContainer>
@@ -851,7 +907,9 @@ VITE_SUPABASE_ANON_KEY=
                                 </div>
                             </div>
                             <div className="mt-3 text-xs text-slate-400">
-                                {authUser ? `로그인됨: ${authUser.email} / ${authUser.id}` : '로그인 필요: Supabase Auth 사용자로 로그인하세요.'}
+                                {authUser
+                                    ? `로그인됨: ${authUser.email} / ${authUser.id} / role=${authRole ?? 'loading'}`
+                                    : '로그인 필요: Supabase Auth 사용자로 로그인하세요.'}
                             </div>
                             {authStatus && (
                                 <p className={`mt-2 text-xs ${authStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
@@ -971,75 +1029,77 @@ VITE_SUPABASE_ANON_KEY=
                         </div>
                     </section>
 
-                    <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                        <h3 className="font-bold text-lg mb-2">관리자 보정/승인</h3>
-                        <p className="text-xs text-slate-400 mb-4">
-                            manager/admin 계정만 보정/승인이 가능합니다. 보정은 사유 필수입니다.
-                        </p>
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-                            <label className="text-sm md:col-span-2">
-                                대상 사용자 ID
-                                <input
-                                    value={adminTargetId}
-                                    onChange={(e) => setAdminTargetId(e.target.value)}
-                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                    placeholder="예: 9f73..."
-                                />
-                            </label>
-                            <label className="text-sm">
-                                X 점수
-                                <input
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    value={adminXScore}
-                                    onChange={(e) => setAdminXScore(e.target.value)}
-                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                    placeholder="0-100"
-                                />
-                            </label>
-                            <label className="text-sm">
-                                Y 점수
-                                <input
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    value={adminYScore}
-                                    onChange={(e) => setAdminYScore(e.target.value)}
-                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                    placeholder="0-100"
-                                />
-                            </label>
-                        </div>
-                        <label className="text-sm block mt-3">
-                            보정/승인 사유 (보정 필수)
-                            <input
-                                value={adminReason}
-                                onChange={(e) => setAdminReason(e.target.value)}
-                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                placeholder="예: 입력 오류 수정"
-                            />
-                        </label>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                            <button
-                                onClick={submitAdminOverride}
-                                className="px-4 py-2 bg-rose-500 hover:bg-rose-600 rounded text-sm font-semibold"
-                            >
-                                보정 적용
-                            </button>
-                            <button
-                                onClick={submitAdminApprove}
-                                className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold"
-                            >
-                                승인 기록
-                            </button>
-                        </div>
-                        {adminStatus && (
-                            <p className={`mt-3 text-sm ${adminStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
-                                {adminStatus.message}
+                    {canUseAdminActions && (
+                        <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+                            <h3 className="font-bold text-lg mb-2">관리자 보정/승인</h3>
+                            <p className="text-xs text-slate-400 mb-4">
+                                manager/admin 계정만 보정/승인이 가능합니다. 보정은 사유 필수입니다.
                             </p>
-                        )}
-                    </section>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                                <label className="text-sm md:col-span-2">
+                                    대상 사용자 ID
+                                    <input
+                                        value={adminTargetId}
+                                        onChange={(e) => setAdminTargetId(e.target.value)}
+                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                        placeholder="예: 9f73..."
+                                    />
+                                </label>
+                                <label className="text-sm">
+                                    X 점수
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        value={adminXScore}
+                                        onChange={(e) => setAdminXScore(e.target.value)}
+                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                        placeholder="0-100"
+                                    />
+                                </label>
+                                <label className="text-sm">
+                                    Y 점수
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        value={adminYScore}
+                                        onChange={(e) => setAdminYScore(e.target.value)}
+                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                        placeholder="0-100"
+                                    />
+                                </label>
+                            </div>
+                            <label className="text-sm block mt-3">
+                                보정/승인 사유 (보정 필수)
+                                <input
+                                    value={adminReason}
+                                    onChange={(e) => setAdminReason(e.target.value)}
+                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                    placeholder="예: 입력 오류 수정"
+                                />
+                            </label>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                <button
+                                    onClick={submitAdminOverride}
+                                    className="px-4 py-2 bg-rose-500 hover:bg-rose-600 rounded text-sm font-semibold"
+                                >
+                                    보정 적용
+                                </button>
+                                <button
+                                    onClick={submitAdminApprove}
+                                    className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold"
+                                >
+                                    승인 기록
+                                </button>
+                            </div>
+                            {adminStatus && (
+                                <p className={`mt-3 text-sm ${adminStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
+                                    {adminStatus.message}
+                                </p>
+                            )}
+                        </section>
+                    )}
                 </main>
             )}
         </div>

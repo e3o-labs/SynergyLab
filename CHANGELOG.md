@@ -5,6 +5,9 @@
 - Updated QA result and task status after smoke execution (`docs/reports/qa-report-2026-01-30.md`, `task.md`).
 - Added local env ignore rules to prevent secret files from being committed (`.gitignore`).
 - Verified demo UI smoke baseline via build and preview HTTP response (`demo`, `docs/reports/qa-report-2026-01-30.md`).
+- Hid admin override panel for non-manager accounts and added role-based guard in handlers (`demo/src/SynergyLabDashboard.jsx`).
+- Fixed lint issue by moving admin target initialization out of effect body (`demo/src/SynergyLabDashboard.jsx`).
+- Fixed member detail panel to reflect updated user data by deriving radar stats from X/Y and resolving selected user from latest matrix state (`demo/src/SynergyLabDashboard.jsx`).
 
 ## 2026-01-29
 - Removed mock fallback; demo now requires Supabase config.
