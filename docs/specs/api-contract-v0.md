@@ -73,6 +73,16 @@
 - 설명: 재계산
 - Body: `{ reason? }`
 
+### POST /matrix/{user_id}/override
+- 설명: 관리자 보정(점수 직접 수정)
+- Body: `{ x_score, y_score, reason }`
+- 서버 동작: `matrix_score_history` + `admin_audit_log` 기록 후 `matrix_scores` 갱신
+
+### POST /matrix/{user_id}/approve
+- 설명: 관리자 승인(점수 변경 없음)
+- Body: `{ reason? }`
+- 서버 동작: `admin_audit_log` action=`approve` 기록
+
 ## 5) 팀 및 시너지
 
 ### GET /teams
@@ -99,6 +109,8 @@
 
 ### GET /teams/{id}/synergy
 - 설명: 팀 시너지 점수 및 지표 조회
+- 응답: `{ score_total, balance_index, role_diversity, psychological_safety_proxy }`
+- 계산 규칙: `docs/specs/team-synergy-metrics.md`
 
 ### POST /teams/{id}/synergy/recompute
 - 설명: 팀 시너지 재계산
@@ -118,3 +130,4 @@
 ## 권한 메모
 - 관리자 엔드포인트: `/users`, `/surveys`, `/skills`, `/teams`, `/audit`
 - 대시보드 읽기: `/matrix`는 읽기 전용으로 공개 가능
+- 관리자 보정/승인은 RPC 또는 서비스 계층에서만 허용

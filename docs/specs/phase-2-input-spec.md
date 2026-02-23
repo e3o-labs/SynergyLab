@@ -26,12 +26,24 @@
 
 > 초기 운영은 Supabase 대시보드 기준으로 수행하며, 전용 UI는 후속 단계로 둔다.
 
+### 2-3. 보정/승인 흐름 (MVP)
+1. **보정(override)**: 관리자/매니저가 X/Y 점수를 수정
+   - 사유 필수
+   - `matrix_score_history` 기록 + `admin_audit_log` 기록
+   - 실제 점수 반영은 RPC `apply_matrix_override`로 수행
+2. **승인(approve)**: 점수 변경 없이 승인 로그만 기록
+   - `admin_audit_log`에 action=`approve`로 기록
+   - RPC `apply_matrix_approve`로 수행
+
 ---
 
 ## 3) 데이터 매핑
 - 설문 응답 → `trait_responses`
+- 설문 보정 입력 → `trait_responses.source=manager`
 - 스킬 입력 → `skill_assessments`, `skill_items`
+- 스킬 보정 입력 → `skill_assessments.source=manager` + `summary`에 사유
 - 점수 결과 → `matrix_scores`, `matrix_score_history`
+ - 보정 시 `matrix_score_history`에 reason 기록
 
 ---
 
@@ -73,6 +85,7 @@
 - Y 점수: 합산(9~45) → 0~100 선형 정규화
 - X 점수: 숙련도 평균(1~10) → 0~100 선형 정규화
 - 점수 변경 시 `matrix_score_history` 기록
+- 관리자 보정은 RPC에서만 수행하며, 사유 필수
 
 ---
 
@@ -80,6 +93,8 @@
 - 로그인 사용자만 접근 가능
 - 점수 테이블 쓰기는 **서비스 역할 전용**
 - 사용자 입력은 본인 또는 관리자/매니저만 가능
+- 관리자 보정은 `apply_matrix_override` RPC를 통해 수행
+- 관리자 승인은 `apply_matrix_approve` RPC를 통해 수행
 
 ---
 

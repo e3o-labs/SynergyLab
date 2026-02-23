@@ -35,10 +35,10 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 ### 3-2. 쓰기(INSERT/UPDATE/DELETE)
 - `teams`, `team_members`: 관리자(또는 팀 매니저)
 - `trait_surveys`, `trait_questions`: admin 전용
-- `trait_responses`: 본인만 제출
-- `skill_assessments`, `skill_items`: 본인 또는 관리자
-- `matrix_scores`: 본인만 등록/수정
-- `matrix_score_history`: **서비스 역할 전용**
+- `trait_responses`: 본인 제출, 관리자 보정 입력 허용 (`source=manager`)
+- `skill_assessments`, `skill_items`: 본인 또는 관리자 (`source=self/manager`)
+- `matrix_scores`: 본인만 등록/수정, 관리자 보정은 **RPC 함수**로만 허용
+- `matrix_score_history`: **서비스 역할 전용** (단, 보정 RPC 내부에서 기록)
 - `team_synergy_scores`, `team_synergy_history`: **서비스 역할 전용**
 - `admin_audit_log`: 관리자(시스템/운영)
 
@@ -50,6 +50,8 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - 팀 매니저 판별: `public.is_team_manager(team_id)` 함수 사용
 - 계산 테이블 쓰기 제한은 기본적으로 **서비스 역할**로만 허용
 - 단, `matrix_scores`는 **본인 점수 등록/수정**을 허용
+- 관리자 보정은 `public.apply_matrix_override(...)` RPC 사용 (감사 로그 + 히스토리 기록)
+- 관리자 승인은 `public.apply_matrix_approve(...)` RPC 사용 (감사 로그 기록)
 
 ---
 

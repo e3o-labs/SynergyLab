@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-02-23
+- Executed RLS smoke test and verified pass for manager override/approve and manager-sourced inputs (`scripts/smoke/rls-smoke.mjs`).
+- Updated QA result and task status after smoke execution (`docs/reports/qa-report-2026-01-30.md`, `task.md`).
+- Added local env ignore rules to prevent secret files from being committed (`.gitignore`).
+- Verified demo UI smoke baseline via build and preview HTTP response (`demo`, `docs/reports/qa-report-2026-01-30.md`).
+
 ## 2026-01-29
 - Removed mock fallback; demo now requires Supabase config.
 - Added Supabase env example and REST wiring for demo input (`demo/.env.example`, `demo/src/api/apiClient.js`).
@@ -18,6 +24,19 @@
 ## 2026-01-30
 - Updated progress report with Phase 2/3 status (`docs/reports/progress-report-2026-01-30.md`).
 - Refreshed roadmap status and task list (`ROADMAP.md`, `task.md`).
+- Defined admin correction/approval flow with RPC + RLS updates and spec alignment (`docs/specs/supabase-schema.sql`, `docs/specs/rls-update-2026-01-30.sql`, `docs/specs/access-control.md`, `docs/specs/phase-2-input-spec.md`, `docs/specs/api-contract-v0.md`, `docs/specs/data-model.md`, `docs/specs/admin-features-plan.md`).
+- Added team synergy metrics spec and demo 계산/표시 (`docs/specs/team-synergy-metrics.md`, `demo/src/SynergyLabDashboard.jsx`).
+- Added synergy metrics spec to README docs list (`README.md`).
+- Added admin override/approve panel in demo input (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`).
+- Recorded QA report for admin override + synergy metrics (`docs/reports/qa-report-2026-01-30.md`).
+- Extended RLS smoke test to cover manager override/approve + manager inputs (`scripts/smoke/rls-smoke.mjs`).
+- Updated smoke test loader to reuse `demo/.env` (`scripts/smoke/rls-smoke.mjs`, `scripts/smoke/README.md`).
+- Added smoke env template and local loader for required test credentials (`scripts/smoke/.env.example`, `scripts/smoke/rls-smoke.mjs`, `scripts/smoke/README.md`).
+- Added Post-MVP plan for self/manager input split and display policy (`docs/plans/mvp-roadmap.md`).
+- Refined Next planning items for input separation and display policy (`ROADMAP.md`).
+- Added next task item for evaluation input separation/design (`task.md`).
+- Added evaluation input/display policy spec template (`docs/specs/evaluation-input-policy.md`, `README.md`).
+- Filled default display policy (self only) and weight baseline (60/40) (`docs/specs/evaluation-input-policy.md`).
 
 ## 2026-01-28
 - Added Supabase schema draft with RLS policies and auth/profile bootstrap trigger (`docs/specs/supabase-schema.sql`).

@@ -70,6 +70,7 @@
 - user_id (string, FK -> Users.id)
 - question_id (string, FK -> Trait_Questions.id)
 - value (number, required; 1~5)
+- source (string, required; self/manager)
 - responded_at (datetime, required)
 
 ### 7) Skill_Assessments
@@ -156,4 +157,4 @@ X/Y 좌표 및 계산 결과 (현재값)
 - Y 점수: 설문(1~5) 합산 후 0~100 정규화
 - X 점수: 스킬 항목 평균 또는 가중 평균 후 0~100 정규화
 - 팀 시너지 점수: 팀 내 **분면 균형, 역할 다양성, 성향 분산** 등을 조합해 0~100 정규화
-- 정규화 스펙은 API 계약 문서에 명시
+- 정규화 스펙: `docs/specs/team-synergy-metrics.md`

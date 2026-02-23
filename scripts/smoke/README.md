@@ -18,6 +18,11 @@ TEST_MANAGER_PASSWORD=...
 SMOKE_CLEANUP=true
 ```
 
+Notes:
+- `SUPABASE_URL` and `SUPABASE_ANON_KEY` are auto-loaded from `demo/.env` when absent.
+- `SUPABASE_SERVICE_ROLE_KEY` and test account vars can be set in `scripts/smoke/.env`.
+- Start by copying `scripts/smoke/.env.example` to `scripts/smoke/.env` and filling values.
+
 ## Run
 ```
 node scripts/smoke/rls-smoke.mjs

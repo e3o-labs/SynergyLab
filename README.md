@@ -23,6 +23,8 @@ npm run dev
 - Specs: `docs/specs/survey-llm-generated-2026-01-29.json`
 - Specs: `docs/specs/survey-ui-map-template.json`
 - Specs: `docs/specs/survey-ui-map-8c2a2d7e-2026-01-29.json`
+- Specs: `docs/specs/team-synergy-metrics.md`
+- Specs: `docs/specs/evaluation-input-policy.md`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`
 - Plans: `docs/plans/test-automation-plan.md`

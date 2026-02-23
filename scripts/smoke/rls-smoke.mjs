@@ -1,5 +1,38 @@
 #!/usr/bin/env node
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+function loadEnvFile(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const idx = line.indexOf('=');
+    if (idx <= 0) continue;
+    const key = line.slice(0, idx).trim();
+    const value = line.slice(idx + 1).trim().replace(/^"(.*)"$/, '$1');
+    if (!process.env[key]) {
+      process.env[key] = value;
+    }
+  }
+}
+
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(scriptDir, '..', '..');
+loadEnvFile(path.join(scriptDir, '.env'));
+loadEnvFile(path.join(repoRoot, '.env'));
+loadEnvFile(path.join(repoRoot, 'demo', '.env'));
+
+if (!process.env.SUPABASE_URL && process.env.VITE_SUPABASE_URL) {
+  process.env.SUPABASE_URL = process.env.VITE_SUPABASE_URL;
+}
+if (!process.env.SUPABASE_ANON_KEY && process.env.VITE_SUPABASE_ANON_KEY) {
+  process.env.SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY;
+}
+
 const required = [
   'SUPABASE_URL',
   'SUPABASE_ANON_KEY',
@@ -63,6 +96,13 @@ async function request(method, url, { headers, body } = {}) {
     throw err;
   }
   return data;
+}
+
+async function requestWithToken(method, path, token, body) {
+  return request(method, `${restBase}/${path}`, {
+    headers: { apikey: anonKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body,
+  });
 }
 
 async function adminCreateUser(email, password) {
@@ -143,11 +183,27 @@ async function getWithToken(token, path) {
   });
 }
 
+async function expectForbidden(promise, message) {
+  try {
+    await promise;
+  } catch (err) {
+    if (err.status === 401 || err.status === 403) return;
+    throw err;
+  }
+  throw new Error(message);
+}
+
 async function cleanupData(ids) {
   if (!cleanup) return;
   const teamIds = ids.teamIds.join(',');
   const userIds = ids.userIds.join(',');
 
+  await request('DELETE', `${restBase}/trait_responses?user_id=in.(${userIds})`, {
+    headers: serviceHeaders,
+  });
+  await request('DELETE', `${restBase}/skill_assessments?user_id=in.(${userIds})`, {
+    headers: serviceHeaders,
+  });
   await request('DELETE', `${restBase}/team_synergy_scores?team_id=in.(${teamIds})`, {
     headers: serviceHeaders,
   });
@@ -193,6 +249,68 @@ async function main() {
   await insertMatrixHistory(managerId, 78, 90, 'smoke');
   await upsertTeamSynergy(teamA.id, 55);
   await upsertTeamSynergy(teamB.id, 66);
+
+  const sampleQuestions = await getWithToken(
+    managerAuth.access_token,
+    'trait_questions?select=id&limit=1'
+  );
+  const sampleQuestionId = sampleQuestions?.[0]?.id;
+  assert(sampleQuestionId, 'Failed to fetch trait question id.');
+
+  await requestWithToken('POST', 'trait_responses', managerAuth.access_token, {
+    user_id: userId,
+    question_id: sampleQuestionId,
+    value: 3,
+    source: 'manager',
+  });
+
+  await requestWithToken('POST', 'skill_assessments', managerAuth.access_token, {
+    user_id: userId,
+    source: 'manager',
+    summary: 'smoke manager override',
+  });
+
+  await expectForbidden(
+    requestWithToken('POST', 'trait_responses', userAuth.access_token, {
+      user_id: userId,
+      question_id: sampleQuestionId,
+      value: 3,
+      source: 'manager',
+    }),
+    'User should not insert manager-sourced trait responses.'
+  );
+
+  await expectForbidden(
+    requestWithToken('POST', 'skill_assessments', userAuth.access_token, {
+      user_id: userId,
+      source: 'manager',
+      summary: 'should fail',
+    }),
+    'User should not insert manager-sourced skill assessments.'
+  );
+
+  await requestWithToken('POST', 'rpc/apply_matrix_override', managerAuth.access_token, {
+    target_user_id: userId,
+    new_x_score: 22,
+    new_y_score: 44,
+    reason: 'smoke override',
+  });
+
+  const overrideCheck = await getWithToken(
+    managerAuth.access_token,
+    `matrix_scores?select=x_score,y_score&user_id=eq.${userId}`
+  );
+  assert(
+    overrideCheck.length === 1
+      && Number(overrideCheck[0].x_score) === 22
+      && Number(overrideCheck[0].y_score) === 44,
+    'apply_matrix_override should update matrix_scores.'
+  );
+
+  await requestWithToken('POST', 'rpc/apply_matrix_approve', managerAuth.access_token, {
+    target_user_id: userId,
+    reason: 'smoke approve',
+  });
 
   const userTeams = await getWithToken(
     userAuth.access_token,

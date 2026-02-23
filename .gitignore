@@ -1,0 +1,4 @@
+# Local environment files
+.env
+demo/.env
+scripts/smoke/.env

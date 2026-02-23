@@ -11,6 +11,8 @@ import {
     getMatrixScore,
     upsertMatrixScores,
     getProfile,
+    postMatrixOverride,
+    postMatrixApprove,
 } from './api/apiClient.js';
 import { supabase } from './api/supabaseClient.js';
 
@@ -24,6 +26,11 @@ const DEFAULT_STATS = {
     comm: 50,
     docs: 50,
     speed: 50,
+};
+
+const clampPercent = (value) => {
+    if (Number.isNaN(value) || value === null || value === undefined) return 0;
+    return Math.max(0, Math.min(100, Math.round(value)));
 };
 
 const normalizeUser = (row) => ({
@@ -133,6 +140,11 @@ export default function SynergyLabDashboard() {
         { tag: 'SQL', proficiency: 5 },
     ]);
     const [skillStatus, setSkillStatus] = useState(null);
+    const [adminTargetId, setAdminTargetId] = useState('');
+    const [adminXScore, setAdminXScore] = useState('');
+    const [adminYScore, setAdminYScore] = useState('');
+    const [adminReason, setAdminReason] = useState('');
+    const [adminStatus, setAdminStatus] = useState(null);
     const [dataStatus, setDataStatus] = useState({ error: null, loading: false });
     const [authEmail, setAuthEmail] = useState('');
     const [authPassword, setAuthPassword] = useState('');
@@ -166,6 +178,12 @@ export default function SynergyLabDashboard() {
             data?.subscription?.unsubscribe();
         };
     }, []);
+
+    useEffect(() => {
+        if (!adminTargetId && userId) {
+            setAdminTargetId(userId);
+        }
+    }, [adminTargetId, userId]);
 
     useEffect(() => {
         if (!isConfigured) return;
@@ -213,6 +231,81 @@ export default function SynergyLabDashboard() {
             count: team.length
         };
     }, [team]);
+
+    const teamSynergy = useMemo(() => {
+        const count = team.length;
+        if (count === 0) {
+            return {
+                scoreTotal: 0,
+                balanceIndex: 0,
+                roleDiversity: 0,
+                psychSafety: 0,
+                quadrant: { q1: 0, q2: 0, q3: 0, q4: 0 },
+            };
+        }
+
+        const quadrant = { q1: 0, q2: 0, q3: 0, q4: 0 };
+        const roleCounts = {};
+        const yValues = [];
+
+        team.forEach((member) => {
+            const x = Number(member.x || 0);
+            const y = Number(member.y || 0);
+            if (x >= 50 && y >= 50) quadrant.q1 += 1;
+            else if (x < 50 && y >= 50) quadrant.q2 += 1;
+            else if (x < 50 && y < 50) quadrant.q3 += 1;
+            else quadrant.q4 += 1;
+
+            const role = (member.role || 'Unknown').trim() || 'Unknown';
+            roleCounts[role] = (roleCounts[role] || 0) + 1;
+            yValues.push(y);
+        });
+
+        const ideal = count / 4;
+        const variance = (['q1', 'q2', 'q3', 'q4'].reduce((acc, key) => {
+            const diff = quadrant[key] - ideal;
+            return acc + diff * diff;
+        }, 0)) / 4;
+        const maxVariance = (3 / 16) * count * count;
+        const balanceIndex = count < 2 || maxVariance === 0
+            ? 0
+            : clampPercent(100 * (1 - variance / maxVariance));
+
+        const roleKeys = Object.keys(roleCounts);
+        const roleDiversity = count < 2 || roleKeys.length === 0
+            ? 0
+            : (() => {
+                const simpson = 1 - roleKeys.reduce((acc, role) => {
+                    const p = roleCounts[role] / count;
+                    return acc + p * p;
+                }, 0);
+                const maxSimpson = 1 - (1 / count);
+                return maxSimpson > 0 ? clampPercent(100 * (simpson / maxSimpson)) : 0;
+            })();
+
+        const meanY = yValues.reduce((acc, value) => acc + value, 0) / count;
+        const varianceY = yValues.reduce((acc, value) => acc + Math.pow(value - meanY, 2), 0) / count;
+        const stdDevY = Math.sqrt(varianceY);
+        const psychSafety = clampPercent(100 * (1 - Math.min(1, stdDevY / 50)));
+
+        const scoreTotal = clampPercent(
+            (balanceIndex * 0.4) + (roleDiversity * 0.3) + (psychSafety * 0.3)
+        );
+
+        return {
+            scoreTotal,
+            balanceIndex,
+            roleDiversity,
+            psychSafety,
+            quadrant,
+        };
+    }, [team]);
+
+    const synergyTone = teamSynergy.scoreTotal >= 70
+        ? 'text-emerald-400'
+        : teamSynergy.scoreTotal >= 40
+            ? 'text-amber-400'
+            : 'text-rose-400';
 
     const surveyScore = useMemo(() => {
         const sum = SURVEY_QUESTIONS.reduce((acc, q) => acc + Number(surveyValues[q.id] || 0), 0);
@@ -352,6 +445,77 @@ export default function SynergyLabDashboard() {
             setSkillStatus({ type: 'success', message: `제출 완료. X 점수 ${skillScore}점` });
         } catch (err) {
             setSkillStatus({ type: 'error', message: `제출 실패: ${err.message}` });
+        }
+    };
+
+    const applyLocalMatrixUpdate = (targetId, xScore, yScore) => {
+        setPeople((prev) => prev.map((p) => (
+            p.id === targetId ? { ...p, x: xScore, y: yScore } : p
+        )));
+        setTeam((prev) => prev.map((p) => (
+            p.id === targetId ? { ...p, x: xScore, y: yScore } : p
+        )));
+        setSelectedUser((prev) => (
+            prev && prev.id === targetId ? { ...prev, x: xScore, y: yScore } : prev
+        ));
+    };
+
+    const submitAdminOverride = async () => {
+        setAdminStatus(null);
+        if (!authUser) {
+            setAdminStatus({ type: 'error', message: '로그인이 필요합니다.' });
+            return;
+        }
+        if (!adminTargetId) {
+            setAdminStatus({ type: 'error', message: '대상 사용자 ID를 입력하세요.' });
+            return;
+        }
+        if (adminXScore === '' || adminYScore === '') {
+            setAdminStatus({ type: 'error', message: 'X/Y 점수를 입력하세요.' });
+            return;
+        }
+        const xScore = Number(adminXScore);
+        const yScore = Number(adminYScore);
+        if (Number.isNaN(xScore) || Number.isNaN(yScore) || xScore < 0 || xScore > 100 || yScore < 0 || yScore > 100) {
+            setAdminStatus({ type: 'error', message: 'X/Y 점수는 0~100 범위로 입력하세요.' });
+            return;
+        }
+        if (!adminReason.trim()) {
+            setAdminStatus({ type: 'error', message: '보정 사유를 입력하세요.' });
+            return;
+        }
+        try {
+            await postMatrixOverride({
+                userId: adminTargetId,
+                xScore,
+                yScore,
+                reason: adminReason.trim(),
+            });
+            applyLocalMatrixUpdate(adminTargetId, xScore, yScore);
+            setAdminStatus({ type: 'success', message: '보정 완료. 감사 로그가 기록되었습니다.' });
+        } catch (err) {
+            setAdminStatus({ type: 'error', message: `보정 실패: ${err.message}` });
+        }
+    };
+
+    const submitAdminApprove = async () => {
+        setAdminStatus(null);
+        if (!authUser) {
+            setAdminStatus({ type: 'error', message: '로그인이 필요합니다.' });
+            return;
+        }
+        if (!adminTargetId) {
+            setAdminStatus({ type: 'error', message: '대상 사용자 ID를 입력하세요.' });
+            return;
+        }
+        try {
+            await postMatrixApprove({
+                userId: adminTargetId,
+                reason: adminReason.trim() || null,
+            });
+            setAdminStatus({ type: 'success', message: '승인 로그가 기록되었습니다.' });
+        } catch (err) {
+            setAdminStatus({ type: 'error', message: `승인 실패: ${err.message}` });
         }
     };
 
@@ -573,14 +737,62 @@ VITE_SUPABASE_ANON_KEY=
                                 ></div>
                             </div>
 
+                            <div className="mt-4 border-t border-slate-700/70 pt-4">
+                                <div className="flex justify-between mb-2">
+                                    <span className="text-sm text-slate-400">팀 시너지 점수</span>
+                                    <span className={`font-bold ${synergyTone}`}>{teamSynergy.scoreTotal}점</span>
+                                </div>
+                                <div className="w-full bg-slate-700 h-2 rounded-full mb-3">
+                                    <div
+                                        className={`h-2 rounded-full ${teamSynergy.scoreTotal >= 70 ? 'bg-emerald-500' : teamSynergy.scoreTotal >= 40 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                                        style={{ width: `${teamSynergy.scoreTotal}%` }}
+                                    ></div>
+                                </div>
+
+                                <div className="space-y-2 text-[11px] text-slate-400">
+                                    <div className="flex items-center justify-between">
+                                        <span>분면 균형</span>
+                                        <span className="text-slate-200">{teamSynergy.balanceIndex}점</span>
+                                    </div>
+                                    <div className="w-full bg-slate-800 h-1.5 rounded-full">
+                                        <div className="bg-indigo-500 h-1.5 rounded-full" style={{ width: `${teamSynergy.balanceIndex}%` }}></div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between">
+                                        <span>역할 다양성</span>
+                                        <span className="text-slate-200">{teamSynergy.roleDiversity}점</span>
+                                    </div>
+                                    <div className="w-full bg-slate-800 h-1.5 rounded-full">
+                                        <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${teamSynergy.roleDiversity}%` }}></div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between">
+                                        <span>심리적 안전(추정)</span>
+                                        <span className="text-slate-200">{teamSynergy.psychSafety}점</span>
+                                    </div>
+                                    <div className="w-full bg-slate-800 h-1.5 rounded-full">
+                                        <div className="bg-amber-500 h-1.5 rounded-full" style={{ width: `${teamSynergy.psychSafety}%` }}></div>
+                                    </div>
+                                </div>
+                            </div>
+
                             {/* AI Insight */}
                             <div className="mt-4 p-3 bg-indigo-900/30 border border-indigo-500/30 rounded text-xs text-indigo-200 flex gap-2">
                                 <Zap className="w-4 h-4 shrink-0" />
                                 <p>
-                                    {team.length === 0 ? "팀을 구성하면 AI 분석이 제공됩니다." :
-                                        teamStats.avgY > 70 ? "경고: 진취 성향이 매우 높습니다. 마감 준수와 안정성 확보를 위해 '전략가(Guardian)' 유형을 1명 이상 추가하세요." :
-                                            teamStats.avgY < 30 ? "안정적인 운영에 최적화된 팀입니다. 혁신적인 시도가 필요하다면 '개척자(Pioneer)' 유형을 추가하세요." :
-                                                "매우 균형 잡힌 팀입니다. 신규 프로젝트와 유지보수 모두 적합합니다."}
+                                    {team.length === 0
+                                        ? "팀을 구성하면 AI 분석이 제공됩니다."
+                                        : teamSynergy.balanceIndex < 40
+                                            ? "분면 편중이 큽니다. 다른 분면 유형을 1명 이상 추가해 균형을 맞추세요."
+                                            : teamSynergy.roleDiversity < 40
+                                                ? "역할 다양성이 낮습니다. 다른 직무/역할을 보강해 리스크를 낮추세요."
+                                                : teamSynergy.psychSafety < 40
+                                                    ? "성향 분산이 커 협업 마찰 위험이 있습니다. 커뮤니케이션 규칙을 명확히 하세요."
+                                                    : teamStats.avgY > 70
+                                                        ? "진취 성향이 높습니다. 안정성 확보를 위해 '전략가(Guardian)' 유형을 보강하세요."
+                                                        : teamStats.avgY < 30
+                                                            ? "안정적인 운영에 최적화된 팀입니다. 혁신이 필요하면 '개척자(Pioneer)'를 추가하세요."
+                                                            : "매우 균형 잡힌 팀입니다. 신규 프로젝트와 유지보수 모두 적합합니다."}
                                 </p>
                             </div>
 
@@ -757,6 +969,76 @@ VITE_SUPABASE_ANON_KEY=
                                 </p>
                             )}
                         </div>
+                    </section>
+
+                    <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+                        <h3 className="font-bold text-lg mb-2">관리자 보정/승인</h3>
+                        <p className="text-xs text-slate-400 mb-4">
+                            manager/admin 계정만 보정/승인이 가능합니다. 보정은 사유 필수입니다.
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                            <label className="text-sm md:col-span-2">
+                                대상 사용자 ID
+                                <input
+                                    value={adminTargetId}
+                                    onChange={(e) => setAdminTargetId(e.target.value)}
+                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                    placeholder="예: 9f73..."
+                                />
+                            </label>
+                            <label className="text-sm">
+                                X 점수
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    value={adminXScore}
+                                    onChange={(e) => setAdminXScore(e.target.value)}
+                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                    placeholder="0-100"
+                                />
+                            </label>
+                            <label className="text-sm">
+                                Y 점수
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    value={adminYScore}
+                                    onChange={(e) => setAdminYScore(e.target.value)}
+                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                    placeholder="0-100"
+                                />
+                            </label>
+                        </div>
+                        <label className="text-sm block mt-3">
+                            보정/승인 사유 (보정 필수)
+                            <input
+                                value={adminReason}
+                                onChange={(e) => setAdminReason(e.target.value)}
+                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                placeholder="예: 입력 오류 수정"
+                            />
+                        </label>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            <button
+                                onClick={submitAdminOverride}
+                                className="px-4 py-2 bg-rose-500 hover:bg-rose-600 rounded text-sm font-semibold"
+                            >
+                                보정 적용
+                            </button>
+                            <button
+                                onClick={submitAdminApprove}
+                                className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold"
+                            >
+                                승인 기록
+                            </button>
+                        </div>
+                        {adminStatus && (
+                            <p className={`mt-3 text-sm ${adminStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
+                                {adminStatus.message}
+                            </p>
+                        )}
                     </section>
                 </main>
             )}

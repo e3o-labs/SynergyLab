@@ -43,7 +43,7 @@ async function request(method, path, body, extraHeaders) {
 }
 
 export async function getProfile(userId) {
-  const rows = await request('GET', `/profiles?select=id,name,role&id=eq.${userId}`);
+  const rows = await request('GET', `/profiles?select=id,name,role,app_role&id=eq.${userId}`);
   return Array.isArray(rows) && rows.length ? rows[0] : null;
 }
 
@@ -93,4 +93,20 @@ export async function postSkills({ userId, source, summary, items }) {
       proficiency: item.proficiency,
     }))
   );
+}
+
+export async function postMatrixOverride({ userId, xScore, yScore, reason }) {
+  return request('POST', '/rpc/apply_matrix_override', {
+    target_user_id: userId,
+    new_x_score: xScore,
+    new_y_score: yScore,
+    reason,
+  });
+}
+
+export async function postMatrixApprove({ userId, reason }) {
+  return request('POST', '/rpc/apply_matrix_approve', {
+    target_user_id: userId,
+    reason,
+  });
 }
