@@ -5,6 +5,20 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 const restBase = SUPABASE_URL ? `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1` : '';
 
+function formatErrorMessage(text, status) {
+  if (!text) return `HTTP ${status}`;
+  try {
+    const parsed = JSON.parse(text);
+    if (typeof parsed === 'string') return parsed;
+    if (parsed?.error?.message) return parsed.error.message;
+    if (parsed?.message) return parsed.message;
+    if (parsed?.details) return `${parsed.message || '요청 실패'} (${parsed.details})`;
+    return JSON.stringify(parsed);
+  } catch {
+    return text;
+  }
+}
+
 async function baseHeaders(extra) {
   if (!SUPABASE_ANON_KEY) {
     throw new Error('Supabase keys are not configured.');
@@ -31,7 +45,7 @@ async function request(method, path, body, extraHeaders) {
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(text || `HTTP ${res.status}`);
+    throw new Error(formatErrorMessage(text, res.status));
   }
   const text = await res.text();
   if (!text) return null;
