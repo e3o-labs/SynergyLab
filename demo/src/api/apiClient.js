@@ -110,3 +110,81 @@ export async function postMatrixApprove({ userId, reason }) {
     reason,
   });
 }
+
+export async function getProfiles() {
+  return request(
+    'GET',
+    '/profiles?select=id,name,role,team,job_family,level,status,join_date,app_role,created_at&order=created_at.desc'
+  );
+}
+
+export async function updateProfile(userId, payload) {
+  return request(
+    'PATCH',
+    `/profiles?id=eq.${encodeURIComponent(userId)}`,
+    payload,
+    { Prefer: 'return=representation' }
+  );
+}
+
+export async function getTeams() {
+  return request(
+    'GET',
+    '/teams?select=id,name,purpose,status,created_at,updated_at&order=created_at.desc'
+  );
+}
+
+export async function createTeam(payload) {
+  return request('POST', '/teams', payload, { Prefer: 'return=representation' });
+}
+
+export async function updateTeam(teamId, payload) {
+  return request(
+    'PATCH',
+    `/teams?id=eq.${encodeURIComponent(teamId)}`,
+    payload,
+    { Prefer: 'return=representation' }
+  );
+}
+
+export async function getTeamMembers(teamId) {
+  return request(
+    'GET',
+    `/team_members?select=id,team_id,user_id,role_in_team,is_active,joined_at,removed_at,profiles(id,name,role,app_role)&team_id=eq.${encodeURIComponent(teamId)}&is_active=eq.true&order=joined_at.asc`
+  );
+}
+
+export async function upsertTeamMember({ teamId, userId, roleInTeam }) {
+  return request(
+    'POST',
+    '/team_members?on_conflict=team_id,user_id',
+    {
+      team_id: teamId,
+      user_id: userId,
+      role_in_team: roleInTeam || null,
+      is_active: true,
+      joined_at: new Date().toISOString(),
+      removed_at: null,
+    },
+    { Prefer: 'resolution=merge-duplicates,return=representation' }
+  );
+}
+
+export async function deactivateTeamMember({ teamId, userId }) {
+  return request(
+    'PATCH',
+    `/team_members?team_id=eq.${encodeURIComponent(teamId)}&user_id=eq.${encodeURIComponent(userId)}`,
+    {
+      is_active: false,
+      removed_at: new Date().toISOString(),
+    },
+    { Prefer: 'return=representation' }
+  );
+}
+
+export async function getAdminAuditLogs(limit = 50) {
+  return request(
+    'GET',
+    `/admin_audit_log?select=id,created_at,actor_id,action,target_type,target_id,reason,before_json,after_json&order=created_at.desc&limit=${Number(limit)}`
+  );
+}

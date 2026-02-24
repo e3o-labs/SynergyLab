@@ -3,7 +3,21 @@ import {
     ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     ReferenceLine, ReferenceArea, Cell, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
 } from 'recharts';
-import { User, Users, Shield, Compass, Zap, Activity, Info, Plus, X, FlaskConical } from 'lucide-react';
+import {
+    User,
+    Users,
+    Shield,
+    Compass,
+    Zap,
+    Activity,
+    Info,
+    Plus,
+    X,
+    FlaskConical,
+    Settings2,
+    RefreshCcw,
+    ClipboardList,
+} from 'lucide-react';
 import {
     postSurveyResponses,
     postSkills,
@@ -13,6 +27,15 @@ import {
     getProfile,
     postMatrixOverride,
     postMatrixApprove,
+    getProfiles,
+    updateProfile,
+    getTeams,
+    createTeam,
+    updateTeam,
+    getTeamMembers,
+    upsertTeamMember,
+    deactivateTeamMember,
+    getAdminAuditLogs,
 } from './api/apiClient.js';
 import { supabase } from './api/supabaseClient.js';
 
@@ -120,6 +143,9 @@ const SURVEY_QUESTIONS = [
 ];
 
 const DEFAULT_SURVEY_ID = '8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10';
+const USER_STATUS_OPTIONS = ['active', 'inactive', 'leave'];
+const APP_ROLE_OPTIONS = ['user', 'manager', 'admin'];
+const TEAM_STATUS_OPTIONS = ['active', 'inactive', 'archived'];
 
 // --- 2. Helper Components ---
 
@@ -170,6 +196,34 @@ export default function SynergyLabDashboard() {
     const [authUser, setAuthUser] = useState(null);
     const [authRole, setAuthRole] = useState(null);
     const [authStatus, setAuthStatus] = useState(null);
+    const [adminUsers, setAdminUsers] = useState([]);
+    const [adminUsersLoading, setAdminUsersLoading] = useState(false);
+    const [adminUsersError, setAdminUsersError] = useState(null);
+    const [adminSelectedUserId, setAdminSelectedUserId] = useState('');
+    const [adminUserDraft, setAdminUserDraft] = useState({
+        name: '',
+        role: '',
+        team: '',
+        job_family: '',
+        level: '',
+        status: 'active',
+        app_role: 'user',
+    });
+    const [adminUserStatus, setAdminUserStatus] = useState(null);
+    const [adminTeams, setAdminTeams] = useState([]);
+    const [adminTeamsLoading, setAdminTeamsLoading] = useState(false);
+    const [adminTeamsError, setAdminTeamsError] = useState(null);
+    const [adminTeamStatus, setAdminTeamStatus] = useState(null);
+    const [adminSelectedTeamId, setAdminSelectedTeamId] = useState('');
+    const [adminTeamDraft, setAdminTeamDraft] = useState({ name: '', purpose: '', status: 'active' });
+    const [adminTeamMemberUserId, setAdminTeamMemberUserId] = useState('');
+    const [adminTeamMemberRole, setAdminTeamMemberRole] = useState('member');
+    const [adminTeamMembers, setAdminTeamMembers] = useState([]);
+    const [adminTeamMembersLoading, setAdminTeamMembersLoading] = useState(false);
+    const [adminTeamMembersError, setAdminTeamMembersError] = useState(null);
+    const [adminAuditLogs, setAdminAuditLogs] = useState([]);
+    const [adminAuditLoading, setAdminAuditLoading] = useState(false);
+    const [adminAuditError, setAdminAuditError] = useState(null);
     const hasSupabaseUrl = Boolean(import.meta.env.VITE_SUPABASE_URL);
     const hasSupabaseAnon = Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY);
     const isConfigured = hasSupabaseUrl && hasSupabaseAnon;
@@ -226,6 +280,7 @@ export default function SynergyLabDashboard() {
     }, [authUser?.id]);
 
     const canUseAdminActions = authRole === 'manager' || authRole === 'admin';
+    const isAdmin = authRole === 'admin';
 
     useEffect(() => {
         if (!isConfigured) return;
@@ -257,6 +312,299 @@ export default function SynergyLabDashboard() {
         if (!selectedUser) return null;
         return people.find((p) => p.id === selectedUser.id) ?? selectedUser;
     }, [people, selectedUser]);
+
+    const normalizeRows = (res) => {
+        if (Array.isArray(res?.data)) return res.data;
+        return Array.isArray(res) ? res : [];
+    };
+
+    const buildAdminUserDraft = (row) => ({
+        name: row?.name ?? '',
+        role: row?.role ?? '',
+        team: row?.team ?? '',
+        job_family: row?.job_family ?? '',
+        level: row?.level ?? '',
+        status: USER_STATUS_OPTIONS.includes(row?.status) ? row.status : 'active',
+        app_role: APP_ROLE_OPTIONS.includes(row?.app_role) ? row.app_role : 'user',
+    });
+
+    const buildAdminTeamDraft = (row) => ({
+        name: row?.name ?? '',
+        purpose: row?.purpose ?? '',
+        status: TEAM_STATUS_OPTIONS.includes(row?.status) ? row.status : 'active',
+    });
+
+    const loadAdminUsers = async () => {
+        if (!isAdmin) return;
+        setAdminUsersLoading(true);
+        setAdminUsersError(null);
+        try {
+            const rows = normalizeRows(await getProfiles());
+            setAdminUsers(rows);
+            if (rows.length === 0) {
+                setAdminSelectedUserId('');
+                setAdminUserDraft(buildAdminUserDraft(null));
+                return;
+            }
+            const target = rows.find((row) => row.id === adminSelectedUserId) ?? rows[0];
+            setAdminSelectedUserId(target.id);
+            setAdminUserDraft(buildAdminUserDraft(target));
+        } catch (err) {
+            setAdminUsersError(err.message);
+        } finally {
+            setAdminUsersLoading(false);
+        }
+    };
+
+    const loadAdminTeamMembers = async (teamId) => {
+        if (!isAdmin) return;
+        if (!teamId) {
+            setAdminTeamMembers([]);
+            setAdminTeamMembersError(null);
+            return;
+        }
+        setAdminTeamMembersLoading(true);
+        setAdminTeamMembersError(null);
+        try {
+            const rows = normalizeRows(await getTeamMembers(teamId));
+            setAdminTeamMembers(rows);
+        } catch (err) {
+            setAdminTeamMembersError(err.message);
+        } finally {
+            setAdminTeamMembersLoading(false);
+        }
+    };
+
+    const loadAdminTeams = async () => {
+        if (!isAdmin) return;
+        setAdminTeamsLoading(true);
+        setAdminTeamsError(null);
+        try {
+            const rows = normalizeRows(await getTeams());
+            setAdminTeams(rows);
+            if (rows.length === 0) {
+                setAdminSelectedTeamId('');
+                setAdminTeamDraft(buildAdminTeamDraft(null));
+                setAdminTeamMembers([]);
+                return;
+            }
+            const target = rows.find((row) => row.id === adminSelectedTeamId) ?? rows[0];
+            setAdminSelectedTeamId(target.id);
+            setAdminTeamDraft(buildAdminTeamDraft(target));
+            await loadAdminTeamMembers(target.id);
+        } catch (err) {
+            setAdminTeamsError(err.message);
+        } finally {
+            setAdminTeamsLoading(false);
+        }
+    };
+
+    const loadAdminAudit = async () => {
+        if (!isAdmin) return;
+        setAdminAuditLoading(true);
+        setAdminAuditError(null);
+        try {
+            const rows = normalizeRows(await getAdminAuditLogs(40));
+            setAdminAuditLogs(rows);
+        } catch (err) {
+            setAdminAuditError(err.message);
+        } finally {
+            setAdminAuditLoading(false);
+        }
+    };
+
+    const refreshAdminConsole = async () => {
+        if (!isAdmin) return;
+        await Promise.all([loadAdminUsers(), loadAdminTeams(), loadAdminAudit()]);
+    };
+
+    const selectAdminUser = (row) => {
+        setAdminSelectedUserId(row.id);
+        setAdminUserDraft(buildAdminUserDraft(row));
+        setAdminUserStatus(null);
+    };
+
+    const saveAdminUser = async () => {
+        setAdminUserStatus(null);
+        if (!isAdmin) {
+            setAdminUserStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!adminSelectedUserId) {
+            setAdminUserStatus({ type: 'error', message: '수정할 사용자를 선택하세요.' });
+            return;
+        }
+        if (!adminUserDraft.name.trim()) {
+            setAdminUserStatus({ type: 'error', message: '이름은 필수입니다.' });
+            return;
+        }
+        try {
+            const rows = await updateProfile(adminSelectedUserId, {
+                name: adminUserDraft.name.trim(),
+                role: adminUserDraft.role.trim() || 'Unassigned',
+                team: adminUserDraft.team.trim() || null,
+                job_family: adminUserDraft.job_family.trim() || null,
+                level: adminUserDraft.level.trim() || null,
+                status: adminUserDraft.status,
+                app_role: adminUserDraft.app_role,
+            });
+            const updated = normalizeRows(rows)[0];
+            if (updated) {
+                setAdminUsers((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)));
+                setAdminUserDraft(buildAdminUserDraft(updated));
+                setPeople((prev) => prev.map((person) => (
+                    person.id === updated.id
+                        ? { ...person, name: updated.name, role: updated.role }
+                        : person
+                )));
+            }
+            setAdminUserStatus({ type: 'success', message: '사용자 정보가 저장되었습니다.' });
+            await loadAdminAudit();
+        } catch (err) {
+            setAdminUserStatus({ type: 'error', message: `저장 실패: ${err.message}` });
+        }
+    };
+
+    const deactivateSelectedUser = async () => {
+        setAdminUserStatus(null);
+        if (!isAdmin) {
+            setAdminUserStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!adminSelectedUserId) {
+            setAdminUserStatus({ type: 'error', message: '대상 사용자를 선택하세요.' });
+            return;
+        }
+        try {
+            const rows = await updateProfile(adminSelectedUserId, { status: 'inactive' });
+            const updated = normalizeRows(rows)[0];
+            if (updated) {
+                setAdminUsers((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)));
+                setAdminUserDraft(buildAdminUserDraft(updated));
+            }
+            setAdminUserStatus({ type: 'success', message: '사용자를 inactive로 변경했습니다.' });
+            await loadAdminAudit();
+        } catch (err) {
+            setAdminUserStatus({ type: 'error', message: `상태 변경 실패: ${err.message}` });
+        }
+    };
+
+    const selectAdminTeam = async (row) => {
+        setAdminSelectedTeamId(row.id);
+        setAdminTeamDraft(buildAdminTeamDraft(row));
+        setAdminTeamStatus(null);
+        await loadAdminTeamMembers(row.id);
+    };
+
+    const submitCreateTeam = async () => {
+        setAdminTeamStatus(null);
+        if (!isAdmin) {
+            setAdminTeamStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!adminTeamDraft.name.trim()) {
+            setAdminTeamStatus({ type: 'error', message: '팀 이름은 필수입니다.' });
+            return;
+        }
+        try {
+            await createTeam({
+                name: adminTeamDraft.name.trim(),
+                purpose: adminTeamDraft.purpose.trim() || null,
+                status: adminTeamDraft.status,
+            });
+            setAdminTeamStatus({ type: 'success', message: '팀이 생성되었습니다.' });
+            await Promise.all([loadAdminTeams(), loadAdminAudit()]);
+        } catch (err) {
+            setAdminTeamStatus({ type: 'error', message: `팀 생성 실패: ${err.message}` });
+        }
+    };
+
+    const saveSelectedTeam = async () => {
+        setAdminTeamStatus(null);
+        if (!isAdmin) {
+            setAdminTeamStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!adminSelectedTeamId) {
+            setAdminTeamStatus({ type: 'error', message: '수정할 팀을 선택하세요.' });
+            return;
+        }
+        if (!adminTeamDraft.name.trim()) {
+            setAdminTeamStatus({ type: 'error', message: '팀 이름은 필수입니다.' });
+            return;
+        }
+        try {
+            const rows = await updateTeam(adminSelectedTeamId, {
+                name: adminTeamDraft.name.trim(),
+                purpose: adminTeamDraft.purpose.trim() || null,
+                status: adminTeamDraft.status,
+            });
+            const updated = normalizeRows(rows)[0];
+            if (updated) {
+                setAdminTeams((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)));
+                setAdminTeamDraft(buildAdminTeamDraft(updated));
+            }
+            setAdminTeamStatus({ type: 'success', message: '팀 정보가 저장되었습니다.' });
+            await loadAdminAudit();
+        } catch (err) {
+            setAdminTeamStatus({ type: 'error', message: `팀 저장 실패: ${err.message}` });
+        }
+    };
+
+    const addSelectedMemberToTeam = async () => {
+        setAdminTeamStatus(null);
+        if (!isAdmin) {
+            setAdminTeamStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!adminSelectedTeamId) {
+            setAdminTeamStatus({ type: 'error', message: '대상 팀을 선택하세요.' });
+            return;
+        }
+        if (!adminTeamMemberUserId) {
+            setAdminTeamStatus({ type: 'error', message: '팀에 추가할 사용자를 선택하세요.' });
+            return;
+        }
+        try {
+            await upsertTeamMember({
+                teamId: adminSelectedTeamId,
+                userId: adminTeamMemberUserId,
+                roleInTeam: adminTeamMemberRole.trim() || null,
+            });
+            setAdminTeamStatus({ type: 'success', message: '팀 멤버가 반영되었습니다.' });
+            await Promise.all([loadAdminTeamMembers(adminSelectedTeamId), loadAdminAudit()]);
+        } catch (err) {
+            setAdminTeamStatus({ type: 'error', message: `팀 멤버 반영 실패: ${err.message}` });
+        }
+    };
+
+    const removeMemberFromTeam = async (memberUserId) => {
+        setAdminTeamStatus(null);
+        if (!isAdmin) {
+            setAdminTeamStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!adminSelectedTeamId) {
+            setAdminTeamStatus({ type: 'error', message: '대상 팀을 선택하세요.' });
+            return;
+        }
+        try {
+            await deactivateTeamMember({
+                teamId: adminSelectedTeamId,
+                userId: memberUserId,
+            });
+            setAdminTeamStatus({ type: 'success', message: '팀 멤버를 비활성화했습니다.' });
+            await Promise.all([loadAdminTeamMembers(adminSelectedTeamId), loadAdminAudit()]);
+        } catch (err) {
+            setAdminTeamStatus({ type: 'error', message: `팀 멤버 제외 실패: ${err.message}` });
+        }
+    };
+
+    const openAdminView = async () => {
+        setViewMode('admin');
+        if (!isAdmin) return;
+        await refreshAdminConsole();
+    };
 
     // 팀에 멤버 추가/제거
     const toggleTeamMember = (user) => {
@@ -634,6 +982,14 @@ VITE_SUPABASE_ANON_KEY=
                         >
                             입력
                         </button>
+                        {isAdmin && (
+                            <button
+                                onClick={openAdminView}
+                                className={`px-3 py-1 text-sm rounded ${viewMode === 'admin' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}`}
+                            >
+                                운영
+                            </button>
+                        )}
                     </div>
                     <div className="text-right">
                         <p className="text-xs text-slate-400">전체 인원</p>
@@ -1099,6 +1455,365 @@ VITE_SUPABASE_ANON_KEY=
                                 </p>
                             )}
                         </section>
+                    )}
+                </main>
+            )}
+
+            {viewMode === 'admin' && (
+                <main className="flex-1 flex flex-col gap-6 overflow-y-auto pr-1">
+                    {!isAdmin && (
+                        <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+                            <h2 className="font-bold text-lg mb-2 flex items-center gap-2">
+                                <Settings2 className="w-5 h-5 text-amber-400" /> 운영 콘솔
+                            </h2>
+                            <p className="text-sm text-rose-300">
+                                admin 권한이 있어야 접근할 수 있습니다.
+                            </p>
+                        </section>
+                    )}
+
+                    {isAdmin && (
+                        <>
+                            <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="font-bold text-lg flex items-center gap-2">
+                                        <Settings2 className="w-5 h-5 text-amber-400" /> 사용자 관리
+                                    </h2>
+                                    <button
+                                        onClick={loadAdminUsers}
+                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 flex items-center gap-1"
+                                    >
+                                        <RefreshCcw size={14} /> 새로고침
+                                    </button>
+                                </div>
+                                {adminUsersError && (
+                                    <p className="text-xs text-rose-300 mb-3">사용자 조회 실패: {adminUsersError}</p>
+                                )}
+                                <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4">
+                                    <div className="bg-slate-900/70 border border-slate-700 rounded-lg p-2 max-h-[360px] overflow-y-auto">
+                                        {adminUsersLoading ? (
+                                            <p className="text-xs text-slate-400 p-2">불러오는 중...</p>
+                                        ) : adminUsers.length === 0 ? (
+                                            <p className="text-xs text-slate-400 p-2">사용자가 없습니다.</p>
+                                        ) : (
+                                            adminUsers.map((row) => (
+                                                <button
+                                                    key={row.id}
+                                                    onClick={() => selectAdminUser(row)}
+                                                    className={`w-full text-left rounded px-2 py-2 mb-1 border ${adminSelectedUserId === row.id ? 'bg-indigo-600/20 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+                                                >
+                                                    <p className="text-sm font-semibold text-slate-100">{row.name}</p>
+                                                    <p className="text-[11px] text-slate-400">{row.role || 'Unassigned'} / {row.app_role}</p>
+                                                    <p className="text-[11px] text-slate-500 truncate">{row.id}</p>
+                                                </button>
+                                            ))
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-3">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                            <label className="text-sm">
+                                                이름
+                                                <input
+                                                    value={adminUserDraft.name}
+                                                    onChange={(e) => setAdminUserDraft((prev) => ({ ...prev, name: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                    placeholder="이름"
+                                                />
+                                            </label>
+                                            <label className="text-sm">
+                                                직무 역할
+                                                <input
+                                                    value={adminUserDraft.role}
+                                                    onChange={(e) => setAdminUserDraft((prev) => ({ ...prev, role: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                    placeholder="Frontend / Backend ..."
+                                                />
+                                            </label>
+                                            <label className="text-sm">
+                                                팀
+                                                <input
+                                                    value={adminUserDraft.team}
+                                                    onChange={(e) => setAdminUserDraft((prev) => ({ ...prev, team: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                    placeholder="팀명"
+                                                />
+                                            </label>
+                                            <label className="text-sm">
+                                                직군(job_family)
+                                                <input
+                                                    value={adminUserDraft.job_family}
+                                                    onChange={(e) => setAdminUserDraft((prev) => ({ ...prev, job_family: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                    placeholder="Engineering"
+                                                />
+                                            </label>
+                                            <label className="text-sm">
+                                                레벨
+                                                <input
+                                                    value={adminUserDraft.level}
+                                                    onChange={(e) => setAdminUserDraft((prev) => ({ ...prev, level: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                    placeholder="L3"
+                                                />
+                                            </label>
+                                            <label className="text-sm">
+                                                상태
+                                                <select
+                                                    value={adminUserDraft.status}
+                                                    onChange={(e) => setAdminUserDraft((prev) => ({ ...prev, status: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                >
+                                                    {USER_STATUS_OPTIONS.map((status) => (
+                                                        <option key={status} value={status}>{status}</option>
+                                                    ))}
+                                                </select>
+                                            </label>
+                                            <label className="text-sm md:col-span-2">
+                                                앱 권한(app_role)
+                                                <select
+                                                    value={adminUserDraft.app_role}
+                                                    onChange={(e) => setAdminUserDraft((prev) => ({ ...prev, app_role: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                >
+                                                    {APP_ROLE_OPTIONS.map((role) => (
+                                                        <option key={role} value={role}>{role}</option>
+                                                    ))}
+                                                </select>
+                                            </label>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2">
+                                            <button
+                                                onClick={saveAdminUser}
+                                                className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded text-sm font-semibold"
+                                            >
+                                                사용자 저장
+                                            </button>
+                                            <button
+                                                onClick={deactivateSelectedUser}
+                                                className="px-4 py-2 bg-rose-500 hover:bg-rose-600 rounded text-sm font-semibold"
+                                            >
+                                                inactive 처리
+                                            </button>
+                                        </div>
+                                        {adminUserStatus && (
+                                            <p className={`text-sm ${adminUserStatus.type === 'error' ? 'text-rose-300' : 'text-emerald-300'}`}>
+                                                {adminUserStatus.message}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="font-bold text-lg flex items-center gap-2">
+                                        <Users className="w-5 h-5 text-emerald-400" /> 팀 운영
+                                    </h2>
+                                    <button
+                                        onClick={loadAdminTeams}
+                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 flex items-center gap-1"
+                                    >
+                                        <RefreshCcw size={14} /> 새로고침
+                                    </button>
+                                </div>
+                                {adminTeamsError && (
+                                    <p className="text-xs text-rose-300 mb-3">팀 조회 실패: {adminTeamsError}</p>
+                                )}
+                                <div className="grid grid-cols-1 xl:grid-cols-[260px_1fr] gap-4">
+                                    <div className="bg-slate-900/70 border border-slate-700 rounded-lg p-2 max-h-[360px] overflow-y-auto">
+                                        {adminTeamsLoading ? (
+                                            <p className="text-xs text-slate-400 p-2">불러오는 중...</p>
+                                        ) : adminTeams.length === 0 ? (
+                                            <p className="text-xs text-slate-400 p-2">팀이 없습니다.</p>
+                                        ) : (
+                                            adminTeams.map((row) => (
+                                                <button
+                                                    key={row.id}
+                                                    onClick={() => selectAdminTeam(row)}
+                                                    className={`w-full text-left rounded px-2 py-2 mb-1 border ${adminSelectedTeamId === row.id ? 'bg-emerald-600/20 border-emerald-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+                                                >
+                                                    <p className="text-sm font-semibold text-slate-100">{row.name}</p>
+                                                    <p className="text-[11px] text-slate-400">{row.status}</p>
+                                                    <p className="text-[11px] text-slate-500 truncate">{row.id}</p>
+                                                </button>
+                                            ))
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-3">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                            <label className="text-sm">
+                                                팀 이름
+                                                <input
+                                                    value={adminTeamDraft.name}
+                                                    onChange={(e) => setAdminTeamDraft((prev) => ({ ...prev, name: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                    placeholder="예: Growth Team"
+                                                />
+                                            </label>
+                                            <label className="text-sm">
+                                                상태
+                                                <select
+                                                    value={adminTeamDraft.status}
+                                                    onChange={(e) => setAdminTeamDraft((prev) => ({ ...prev, status: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                >
+                                                    {TEAM_STATUS_OPTIONS.map((status) => (
+                                                        <option key={status} value={status}>{status}</option>
+                                                    ))}
+                                                </select>
+                                            </label>
+                                            <label className="text-sm md:col-span-2">
+                                                목적
+                                                <input
+                                                    value={adminTeamDraft.purpose}
+                                                    onChange={(e) => setAdminTeamDraft((prev) => ({ ...prev, purpose: e.target.value }))}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                    placeholder="팀 목적"
+                                                />
+                                            </label>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2">
+                                            <button
+                                                onClick={submitCreateTeam}
+                                                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 rounded text-sm font-semibold"
+                                            >
+                                                팀 생성
+                                            </button>
+                                            <button
+                                                onClick={saveSelectedTeam}
+                                                className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded text-sm font-semibold"
+                                            >
+                                                팀 저장
+                                            </button>
+                                        </div>
+
+                                        <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                                            <p className="text-sm font-semibold mb-2">팀 멤버 관리</p>
+                                            <div className="grid grid-cols-1 md:grid-cols-[1fr_160px_auto] gap-2 items-end">
+                                                <label className="text-xs">
+                                                    사용자 선택
+                                                    <select
+                                                        value={adminTeamMemberUserId}
+                                                        onChange={(e) => setAdminTeamMemberUserId(e.target.value)}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
+                                                    >
+                                                        <option value="">사용자 선택</option>
+                                                        {adminUsers.map((row) => (
+                                                            <option key={row.id} value={row.id}>
+                                                                {row.name} ({row.role || 'Unassigned'})
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </label>
+                                                <label className="text-xs">
+                                                    팀 역할
+                                                    <input
+                                                        value={adminTeamMemberRole}
+                                                        onChange={(e) => setAdminTeamMemberRole(e.target.value)}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
+                                                        placeholder="member / manager"
+                                                    />
+                                                </label>
+                                                <button
+                                                    onClick={addSelectedMemberToTeam}
+                                                    className="h-10 px-3 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold"
+                                                >
+                                                    멤버 반영
+                                                </button>
+                                            </div>
+                                            {adminTeamMembersError && (
+                                                <p className="text-xs text-rose-300 mt-2">{adminTeamMembersError}</p>
+                                            )}
+                                            <div className="mt-3 space-y-2 max-h-40 overflow-y-auto pr-1">
+                                                {adminTeamMembersLoading ? (
+                                                    <p className="text-xs text-slate-400">멤버 조회 중...</p>
+                                                ) : adminTeamMembers.length === 0 ? (
+                                                    <p className="text-xs text-slate-400">활성 멤버가 없습니다.</p>
+                                                ) : (
+                                                    adminTeamMembers.map((member) => (
+                                                        <div key={member.id} className="flex items-center justify-between bg-slate-800 border border-slate-700 rounded px-2 py-2">
+                                                            <div>
+                                                                <p className="text-sm text-slate-100">{member.profiles?.name ?? member.user_id}</p>
+                                                                <p className="text-[11px] text-slate-400">{member.role_in_team || 'member'}</p>
+                                                            </div>
+                                                            <button
+                                                                onClick={() => removeMemberFromTeam(member.user_id)}
+                                                                className="text-xs px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600"
+                                                            >
+                                                                제외
+                                                            </button>
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </div>
+                                        </div>
+                                        {adminTeamStatus && (
+                                            <p className={`text-sm ${adminTeamStatus.type === 'error' ? 'text-rose-300' : 'text-emerald-300'}`}>
+                                                {adminTeamStatus.message}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="font-bold text-lg flex items-center gap-2">
+                                        <ClipboardList className="w-5 h-5 text-indigo-300" /> 감사 로그
+                                    </h2>
+                                    <button
+                                        onClick={loadAdminAudit}
+                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 flex items-center gap-1"
+                                    >
+                                        <RefreshCcw size={14} /> 새로고침
+                                    </button>
+                                </div>
+                                {adminAuditError && (
+                                    <p className="text-xs text-rose-300 mb-3">감사 로그 조회 실패: {adminAuditError}</p>
+                                )}
+                                <div className="overflow-x-auto border border-slate-700 rounded-lg">
+                                    <table className="w-full text-xs">
+                                        <thead className="bg-slate-900 text-slate-300">
+                                            <tr>
+                                                <th className="text-left px-3 py-2">시각</th>
+                                                <th className="text-left px-3 py-2">액션</th>
+                                                <th className="text-left px-3 py-2">대상</th>
+                                                <th className="text-left px-3 py-2">사유</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {adminAuditLoading ? (
+                                                <tr>
+                                                    <td colSpan="4" className="px-3 py-3 text-slate-400">불러오는 중...</td>
+                                                </tr>
+                                            ) : adminAuditLogs.length === 0 ? (
+                                                <tr>
+                                                    <td colSpan="4" className="px-3 py-3 text-slate-400">로그가 없습니다.</td>
+                                                </tr>
+                                            ) : (
+                                                adminAuditLogs.map((log) => (
+                                                    <tr key={log.id} className="border-t border-slate-700">
+                                                        <td className="px-3 py-2 text-slate-300">
+                                                            {new Date(log.created_at).toLocaleString('ko-KR')}
+                                                        </td>
+                                                        <td className="px-3 py-2">
+                                                            <span className="px-2 py-0.5 rounded bg-slate-700 text-slate-100">{log.action}</span>
+                                                        </td>
+                                                        <td className="px-3 py-2 text-slate-300">
+                                                            {log.target_type}:{' '}
+                                                            <span className="text-slate-400">{log.target_id}</span>
+                                                        </td>
+                                                        <td className="px-3 py-2 text-slate-300">{log.reason || '-'}</td>
+                                                    </tr>
+                                                ))
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                        </>
                     )}
                 </main>
             )}

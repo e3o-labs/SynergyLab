@@ -8,6 +8,7 @@
 - Hid admin override panel for non-manager accounts and added role-based guard in handlers (`demo/src/SynergyLabDashboard.jsx`).
 - Fixed lint issue by moving admin target initialization out of effect body (`demo/src/SynergyLabDashboard.jsx`).
 - Fixed member detail panel to reflect updated user data by deriving radar stats from X/Y and resolving selected user from latest matrix state (`demo/src/SynergyLabDashboard.jsx`).
+- Added admin console baseline with user management, team operations, and audit log viewer plus supporting API client methods (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`).
 
 ## 2026-01-29
 - Removed mock fallback; demo now requires Supabase config.
