@@ -199,6 +199,9 @@ export default function SynergyLabDashboard() {
     const [adminUsers, setAdminUsers] = useState([]);
     const [adminUsersLoading, setAdminUsersLoading] = useState(false);
     const [adminUsersError, setAdminUsersError] = useState(null);
+    const [adminUserQuery, setAdminUserQuery] = useState('');
+    const [adminUserSaving, setAdminUserSaving] = useState(false);
+    const [adminUserDeactivating, setAdminUserDeactivating] = useState(false);
     const [adminSelectedUserId, setAdminSelectedUserId] = useState('');
     const [adminUserDraft, setAdminUserDraft] = useState({
         name: '',
@@ -213,6 +216,9 @@ export default function SynergyLabDashboard() {
     const [adminTeams, setAdminTeams] = useState([]);
     const [adminTeamsLoading, setAdminTeamsLoading] = useState(false);
     const [adminTeamsError, setAdminTeamsError] = useState(null);
+    const [adminTeamQuery, setAdminTeamQuery] = useState('');
+    const [adminTeamCreating, setAdminTeamCreating] = useState(false);
+    const [adminTeamSaving, setAdminTeamSaving] = useState(false);
     const [adminTeamStatus, setAdminTeamStatus] = useState(null);
     const [adminSelectedTeamId, setAdminSelectedTeamId] = useState('');
     const [adminTeamDraft, setAdminTeamDraft] = useState({ name: '', purpose: '', status: 'active' });
@@ -221,9 +227,12 @@ export default function SynergyLabDashboard() {
     const [adminTeamMembers, setAdminTeamMembers] = useState([]);
     const [adminTeamMembersLoading, setAdminTeamMembersLoading] = useState(false);
     const [adminTeamMembersError, setAdminTeamMembersError] = useState(null);
+    const [adminTeamMemberSubmitting, setAdminTeamMemberSubmitting] = useState(false);
+    const [adminTeamMemberRemovingId, setAdminTeamMemberRemovingId] = useState('');
     const [adminAuditLogs, setAdminAuditLogs] = useState([]);
     const [adminAuditLoading, setAdminAuditLoading] = useState(false);
     const [adminAuditError, setAdminAuditError] = useState(null);
+    const [adminAuditQuery, setAdminAuditQuery] = useState('');
     const hasSupabaseUrl = Boolean(import.meta.env.VITE_SUPABASE_URL);
     const hasSupabaseAnon = Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY);
     const isConfigured = hasSupabaseUrl && hasSupabaseAnon;
@@ -334,6 +343,56 @@ export default function SynergyLabDashboard() {
         status: TEAM_STATUS_OPTIONS.includes(row?.status) ? row.status : 'active',
     });
 
+    const filteredAdminUsers = useMemo(() => {
+        const query = adminUserQuery.trim().toLowerCase();
+        if (!query) return adminUsers;
+        return adminUsers.filter((row) => {
+            const haystacks = [
+                row.name,
+                row.role,
+                row.team,
+                row.app_role,
+                row.id,
+            ]
+                .filter(Boolean)
+                .map((value) => String(value).toLowerCase());
+            return haystacks.some((value) => value.includes(query));
+        });
+    }, [adminUsers, adminUserQuery]);
+
+    const filteredAdminTeams = useMemo(() => {
+        const query = adminTeamQuery.trim().toLowerCase();
+        if (!query) return adminTeams;
+        return adminTeams.filter((row) => {
+            const haystacks = [
+                row.name,
+                row.status,
+                row.purpose,
+                row.id,
+            ]
+                .filter(Boolean)
+                .map((value) => String(value).toLowerCase());
+            return haystacks.some((value) => value.includes(query));
+        });
+    }, [adminTeams, adminTeamQuery]);
+
+    const filteredAdminAuditLogs = useMemo(() => {
+        const query = adminAuditQuery.trim().toLowerCase();
+        if (!query) return adminAuditLogs;
+        return adminAuditLogs.filter((log) => {
+            const haystacks = [
+                log.action,
+                log.target_type,
+                log.target_id,
+                log.reason,
+                log.actor_id,
+            ]
+                .filter(Boolean)
+                .map((value) => String(value).toLowerCase());
+            return haystacks.some((value) => value.includes(query));
+        });
+    }, [adminAuditLogs, adminAuditQuery]);
+
     const loadAdminUsers = async () => {
         if (!isAdmin) return;
         setAdminUsersLoading(true);
@@ -438,6 +497,7 @@ export default function SynergyLabDashboard() {
             setAdminUserStatus({ type: 'error', message: '이름은 필수입니다.' });
             return;
         }
+        setAdminUserSaving(true);
         try {
             const rows = await updateProfile(adminSelectedUserId, {
                 name: adminUserDraft.name.trim(),
@@ -462,6 +522,8 @@ export default function SynergyLabDashboard() {
             await loadAdminAudit();
         } catch (err) {
             setAdminUserStatus({ type: 'error', message: `저장 실패: ${err.message}` });
+        } finally {
+            setAdminUserSaving(false);
         }
     };
 
@@ -475,6 +537,9 @@ export default function SynergyLabDashboard() {
             setAdminUserStatus({ type: 'error', message: '대상 사용자를 선택하세요.' });
             return;
         }
+        const confirmed = window.confirm('선택한 사용자를 inactive로 변경하시겠습니까?');
+        if (!confirmed) return;
+        setAdminUserDeactivating(true);
         try {
             const rows = await updateProfile(adminSelectedUserId, { status: 'inactive' });
             const updated = normalizeRows(rows)[0];
@@ -486,6 +551,8 @@ export default function SynergyLabDashboard() {
             await loadAdminAudit();
         } catch (err) {
             setAdminUserStatus({ type: 'error', message: `상태 변경 실패: ${err.message}` });
+        } finally {
+            setAdminUserDeactivating(false);
         }
     };
 
@@ -506,6 +573,7 @@ export default function SynergyLabDashboard() {
             setAdminTeamStatus({ type: 'error', message: '팀 이름은 필수입니다.' });
             return;
         }
+        setAdminTeamCreating(true);
         try {
             await createTeam({
                 name: adminTeamDraft.name.trim(),
@@ -516,6 +584,8 @@ export default function SynergyLabDashboard() {
             await Promise.all([loadAdminTeams(), loadAdminAudit()]);
         } catch (err) {
             setAdminTeamStatus({ type: 'error', message: `팀 생성 실패: ${err.message}` });
+        } finally {
+            setAdminTeamCreating(false);
         }
     };
 
@@ -533,6 +603,7 @@ export default function SynergyLabDashboard() {
             setAdminTeamStatus({ type: 'error', message: '팀 이름은 필수입니다.' });
             return;
         }
+        setAdminTeamSaving(true);
         try {
             const rows = await updateTeam(adminSelectedTeamId, {
                 name: adminTeamDraft.name.trim(),
@@ -548,6 +619,8 @@ export default function SynergyLabDashboard() {
             await loadAdminAudit();
         } catch (err) {
             setAdminTeamStatus({ type: 'error', message: `팀 저장 실패: ${err.message}` });
+        } finally {
+            setAdminTeamSaving(false);
         }
     };
 
@@ -565,6 +638,7 @@ export default function SynergyLabDashboard() {
             setAdminTeamStatus({ type: 'error', message: '팀에 추가할 사용자를 선택하세요.' });
             return;
         }
+        setAdminTeamMemberSubmitting(true);
         try {
             await upsertTeamMember({
                 teamId: adminSelectedTeamId,
@@ -575,6 +649,8 @@ export default function SynergyLabDashboard() {
             await Promise.all([loadAdminTeamMembers(adminSelectedTeamId), loadAdminAudit()]);
         } catch (err) {
             setAdminTeamStatus({ type: 'error', message: `팀 멤버 반영 실패: ${err.message}` });
+        } finally {
+            setAdminTeamMemberSubmitting(false);
         }
     };
 
@@ -588,6 +664,9 @@ export default function SynergyLabDashboard() {
             setAdminTeamStatus({ type: 'error', message: '대상 팀을 선택하세요.' });
             return;
         }
+        const confirmed = window.confirm('선택한 팀 멤버를 제외하시겠습니까?');
+        if (!confirmed) return;
+        setAdminTeamMemberRemovingId(memberUserId);
         try {
             await deactivateTeamMember({
                 teamId: adminSelectedTeamId,
@@ -597,6 +676,8 @@ export default function SynergyLabDashboard() {
             await Promise.all([loadAdminTeamMembers(adminSelectedTeamId), loadAdminAudit()]);
         } catch (err) {
             setAdminTeamStatus({ type: 'error', message: `팀 멤버 제외 실패: ${err.message}` });
+        } finally {
+            setAdminTeamMemberRemovingId('');
         }
     };
 
@@ -1481,7 +1562,8 @@ VITE_SUPABASE_ANON_KEY=
                                     </h2>
                                     <button
                                         onClick={loadAdminUsers}
-                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 flex items-center gap-1"
+                                        disabled={adminUsersLoading}
+                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                     >
                                         <RefreshCcw size={14} /> 새로고침
                                     </button>
@@ -1491,12 +1573,22 @@ VITE_SUPABASE_ANON_KEY=
                                 )}
                                 <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4">
                                     <div className="bg-slate-900/70 border border-slate-700 rounded-lg p-2 max-h-[360px] overflow-y-auto">
+                                        <label className="block p-2">
+                                            <input
+                                                value={adminUserQuery}
+                                                onChange={(e) => setAdminUserQuery(e.target.value)}
+                                                className="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs"
+                                                placeholder="사용자 검색 (이름/역할/팀/권한)"
+                                            />
+                                        </label>
                                         {adminUsersLoading ? (
                                             <p className="text-xs text-slate-400 p-2">불러오는 중...</p>
                                         ) : adminUsers.length === 0 ? (
                                             <p className="text-xs text-slate-400 p-2">사용자가 없습니다.</p>
+                                        ) : filteredAdminUsers.length === 0 ? (
+                                            <p className="text-xs text-slate-400 p-2">검색 결과가 없습니다.</p>
                                         ) : (
-                                            adminUsers.map((row) => (
+                                            filteredAdminUsers.map((row) => (
                                                 <button
                                                     key={row.id}
                                                     onClick={() => selectAdminUser(row)}
@@ -1585,15 +1677,17 @@ VITE_SUPABASE_ANON_KEY=
                                         <div className="flex flex-wrap gap-2">
                                             <button
                                                 onClick={saveAdminUser}
-                                                className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded text-sm font-semibold"
+                                                disabled={adminUserSaving || adminUserDeactivating}
+                                                className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold"
                                             >
-                                                사용자 저장
+                                                {adminUserSaving ? '저장 중...' : '사용자 저장'}
                                             </button>
                                             <button
                                                 onClick={deactivateSelectedUser}
-                                                className="px-4 py-2 bg-rose-500 hover:bg-rose-600 rounded text-sm font-semibold"
+                                                disabled={adminUserSaving || adminUserDeactivating}
+                                                className="px-4 py-2 bg-rose-500 hover:bg-rose-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold"
                                             >
-                                                inactive 처리
+                                                {adminUserDeactivating ? '처리 중...' : 'inactive 처리'}
                                             </button>
                                         </div>
                                         {adminUserStatus && (
@@ -1612,7 +1706,8 @@ VITE_SUPABASE_ANON_KEY=
                                     </h2>
                                     <button
                                         onClick={loadAdminTeams}
-                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 flex items-center gap-1"
+                                        disabled={adminTeamsLoading}
+                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                     >
                                         <RefreshCcw size={14} /> 새로고침
                                     </button>
@@ -1622,12 +1717,22 @@ VITE_SUPABASE_ANON_KEY=
                                 )}
                                 <div className="grid grid-cols-1 xl:grid-cols-[260px_1fr] gap-4">
                                     <div className="bg-slate-900/70 border border-slate-700 rounded-lg p-2 max-h-[360px] overflow-y-auto">
+                                        <label className="block p-2">
+                                            <input
+                                                value={adminTeamQuery}
+                                                onChange={(e) => setAdminTeamQuery(e.target.value)}
+                                                className="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs"
+                                                placeholder="팀 검색 (이름/상태/목적)"
+                                            />
+                                        </label>
                                         {adminTeamsLoading ? (
                                             <p className="text-xs text-slate-400 p-2">불러오는 중...</p>
                                         ) : adminTeams.length === 0 ? (
                                             <p className="text-xs text-slate-400 p-2">팀이 없습니다.</p>
+                                        ) : filteredAdminTeams.length === 0 ? (
+                                            <p className="text-xs text-slate-400 p-2">검색 결과가 없습니다.</p>
                                         ) : (
-                                            adminTeams.map((row) => (
+                                            filteredAdminTeams.map((row) => (
                                                 <button
                                                     key={row.id}
                                                     onClick={() => selectAdminTeam(row)}
@@ -1677,15 +1782,17 @@ VITE_SUPABASE_ANON_KEY=
                                         <div className="flex flex-wrap gap-2">
                                             <button
                                                 onClick={submitCreateTeam}
-                                                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 rounded text-sm font-semibold"
+                                                disabled={adminTeamCreating || adminTeamSaving || adminTeamMemberSubmitting}
+                                                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold"
                                             >
-                                                팀 생성
+                                                {adminTeamCreating ? '생성 중...' : '팀 생성'}
                                             </button>
                                             <button
                                                 onClick={saveSelectedTeam}
-                                                className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded text-sm font-semibold"
+                                                disabled={adminTeamCreating || adminTeamSaving || adminTeamMemberSubmitting}
+                                                className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold"
                                             >
-                                                팀 저장
+                                                {adminTeamSaving ? '저장 중...' : '팀 저장'}
                                             </button>
                                         </div>
 
@@ -1718,9 +1825,10 @@ VITE_SUPABASE_ANON_KEY=
                                                 </label>
                                                 <button
                                                     onClick={addSelectedMemberToTeam}
-                                                    className="h-10 px-3 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold"
+                                                    disabled={adminTeamMemberSubmitting || adminTeamMemberRemovingId !== ''}
+                                                    className="h-10 px-3 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold"
                                                 >
-                                                    멤버 반영
+                                                    {adminTeamMemberSubmitting ? '반영 중...' : '멤버 반영'}
                                                 </button>
                                             </div>
                                             {adminTeamMembersError && (
@@ -1740,9 +1848,10 @@ VITE_SUPABASE_ANON_KEY=
                                                             </div>
                                                             <button
                                                                 onClick={() => removeMemberFromTeam(member.user_id)}
-                                                                className="text-xs px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600"
+                                                                disabled={adminTeamMemberRemovingId === member.user_id}
+                                                                className="text-xs px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600 disabled:opacity-50 disabled:cursor-not-allowed"
                                                             >
-                                                                제외
+                                                                {adminTeamMemberRemovingId === member.user_id ? '제외 중...' : '제외'}
                                                             </button>
                                                         </div>
                                                     ))
@@ -1765,7 +1874,8 @@ VITE_SUPABASE_ANON_KEY=
                                     </h2>
                                     <button
                                         onClick={loadAdminAudit}
-                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 flex items-center gap-1"
+                                        disabled={adminAuditLoading}
+                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                     >
                                         <RefreshCcw size={14} /> 새로고침
                                     </button>
@@ -1773,6 +1883,14 @@ VITE_SUPABASE_ANON_KEY=
                                 {adminAuditError && (
                                     <p className="text-xs text-rose-300 mb-3">감사 로그 조회 실패: {adminAuditError}</p>
                                 )}
+                                <label className="block mb-3">
+                                    <input
+                                        value={adminAuditQuery}
+                                        onChange={(e) => setAdminAuditQuery(e.target.value)}
+                                        className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs"
+                                        placeholder="감사 로그 검색 (action/target/reason/actor)"
+                                    />
+                                </label>
                                 <div className="overflow-x-auto border border-slate-700 rounded-lg">
                                     <table className="w-full text-xs">
                                         <thead className="bg-slate-900 text-slate-300">
@@ -1792,8 +1910,12 @@ VITE_SUPABASE_ANON_KEY=
                                                 <tr>
                                                     <td colSpan="4" className="px-3 py-3 text-slate-400">로그가 없습니다.</td>
                                                 </tr>
+                                            ) : filteredAdminAuditLogs.length === 0 ? (
+                                                <tr>
+                                                    <td colSpan="4" className="px-3 py-3 text-slate-400">검색 결과가 없습니다.</td>
+                                                </tr>
                                             ) : (
-                                                adminAuditLogs.map((log) => (
+                                                filteredAdminAuditLogs.map((log) => (
                                                     <tr key={log.id} className="border-t border-slate-700">
                                                         <td className="px-3 py-2 text-slate-300">
                                                             {new Date(log.created_at).toLocaleString('ko-KR')}
