@@ -16,6 +16,7 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - `user`: 일반 사용자
 - `manager`: 전역 관리자(팀/멤버 관리 가능)
 - `admin`: 관리자 전체 권한 + 감사 로그 조회 가능
+- `registrar`(옵션): 대상 카드 등록/초대 요청 담당 (도입 시 별도 정책 확정 필요)
 
 ---
 
@@ -31,6 +32,7 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - `matrix_scores`, `matrix_score_history`: 본인 또는 관리자
 - `team_synergy_scores`, `team_synergy_history`: 팀 멤버 또는 관리자
 - `admin_audit_log`: admin 전용
+- `member_cards`, `member_trait_responses`, `member_skill_assessments`, `member_skill_items`, `member_card_link_history`: 관리자(초기)
 
 ### 3-2. 쓰기(INSERT/UPDATE/DELETE)
 - `teams`, `team_members`: 관리자(또는 팀 매니저)
@@ -41,6 +43,10 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - `matrix_score_history`: **서비스 역할 전용** (단, 보정 RPC 내부에서 기록)
 - `team_synergy_scores`, `team_synergy_history`: **서비스 역할 전용**
 - `admin_audit_log`: 관리자(시스템/운영)
+- `member_cards`: 관리자 등록/수정 (초기), 카드-계정 연결은 RPC 기반
+- `member_trait_responses`: 관리자 입력 허용 (초기)
+- `member_skill_assessments`, `member_skill_items`: 관리자 입력 허용 (초기)
+- `member_card_link_history`: 링크 RPC/운영 추적 전용
 
 ---
 
@@ -52,6 +58,8 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - 단, `matrix_scores`는 **본인 점수 등록/수정**을 허용
 - 관리자 보정은 `public.apply_matrix_override(...)` RPC 사용 (감사 로그 + 히스토리 기록)
 - 관리자 승인은 `public.apply_matrix_approve(...)` RPC 사용 (감사 로그 기록)
+- 카드-계정 연결은 `public.link_member_card_to_user(...)` RPC 사용 (링크 이력 + 감사 로그 기록)
+- Member Card 확장 SQL: `docs/specs/member-card-update-2026-02-24.sql`
 
 ---
 

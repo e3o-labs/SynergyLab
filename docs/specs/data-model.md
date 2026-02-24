@@ -141,6 +141,56 @@ X/Y 좌표 및 계산 결과 (현재값)
 - reason (string, optional)
 - created_at (datetime, required)
 
+### 14) Member_Cards
+계정 미연결 대상을 관리하기 위한 카드 엔터티
+- id (string, PK)
+- display_name (string, required)
+- email (string, optional)
+- phone (string, optional)
+- external_ref (string, optional)
+- organization (string, optional)
+- status (string, required; draft/active/linked/archived)
+- linked_user_id (string, optional, FK -> Users.id)
+- created_by (string, optional, FK -> Users.id)
+- created_at (datetime, required)
+- updated_at (datetime, required)
+
+### 15) Member_Trait_Responses
+카드 기반 성향 응답
+- id (string, PK)
+- member_card_id (string, FK -> Member_Cards.id)
+- question_id (string, FK -> Trait_Questions.id)
+- value (number, required; 1~5)
+- source (string, required; self/manager)
+- recorded_by (string, optional, FK -> Users.id)
+- responded_at (datetime, required)
+
+### 16) Member_Skill_Assessments / Member_Skill_Items
+카드 기반 스킬 입력
+- Member_Skill_Assessments
+  - id (string, PK)
+  - member_card_id (string, FK -> Member_Cards.id)
+  - source (string, required; self/manager)
+  - summary (string, optional)
+  - recorded_by (string, optional, FK -> Users.id)
+  - created_at (datetime)
+  - updated_at (datetime)
+- Member_Skill_Items
+  - id (string, PK)
+  - assessment_id (string, FK -> Member_Skill_Assessments.id)
+  - tag (string, required)
+  - proficiency (number, required; 1~10)
+
+### 17) Member_Card_Link_History
+카드-계정 연결 이력
+- id (string, PK)
+- member_card_id (string, FK -> Member_Cards.id)
+- previous_user_id (string, optional, FK -> Users.id)
+- linked_user_id (string, FK -> Users.id)
+- linked_by (string, FK -> Users.id)
+- reason (string, optional)
+- linked_at (datetime, required)
+
 ## 관계 요약
 - Users 1:N Trait_Responses
 - Trait_Surveys 1:N Trait_Questions
@@ -152,6 +202,9 @@ X/Y 좌표 및 계산 결과 (현재값)
 - Teams 1:1 Team_Synergy_Scores (current)
 - Teams 1:N Team_Synergy_History
 - Admin_Audit_Log: 모든 주요 변경 기록
+- Member_Cards 1:N Member_Trait_Responses
+- Member_Cards 1:N Member_Skill_Assessments -> Member_Skill_Assessments 1:N Member_Skill_Items
+- Member_Cards 1:N Member_Card_Link_History
 
 ## 계산 메모
 - Y 점수: 설문(1~5) 합산 후 0~100 정규화
