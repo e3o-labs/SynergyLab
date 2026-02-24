@@ -30,6 +30,41 @@
 ### POST /users/{id}/deactivate
 - 설명: 사용자 비활성화
 
+## 1-1) 멤버 카드 (비계정 대상)
+
+### GET /member-cards
+- 설명: 멤버 카드 목록 조회
+- Query: `q`, `status`, `linked`, `page`, `limit`
+- 응답: `{ data: MemberCard[], meta: { page, limit, total } }`
+
+### POST /member-cards
+- 설명: 멤버 카드 생성
+- Body: `{ display_name, email?, phone?, external_ref?, organization?, status? }`
+- 응답: `{ data: MemberCard }`
+
+### PATCH /member-cards/{id}
+- 설명: 멤버 카드 수정
+- Body: 부분 업데이트
+
+### POST /member-cards/{id}/link
+- 설명: 카드-계정 연결
+- Body: `{ user_id, reason? }`
+- 서버 동작: `member_card_link_history` + `admin_audit_log` 기록
+
+### GET /member-cards/{id}/responses
+- 설명: 카드 기반 성향 응답 조회
+
+### POST /member-cards/{id}/responses
+- 설명: 카드 기반 성향 응답 입력
+- Body: `{ responses: [{ question_id, value }], source? }`
+
+### GET /member-cards/{id}/skills
+- 설명: 카드 기반 스킬 평가 조회
+
+### POST /member-cards/{id}/skills
+- 설명: 카드 기반 스킬 입력
+- Body: `{ source, summary?, items: [{ tag, proficiency }] }`
+
 ## 2) 설문 (Y축)
 
 ### GET /surveys
@@ -131,3 +166,4 @@
 - 관리자 엔드포인트: `/users`, `/surveys`, `/skills`, `/teams`, `/audit`
 - 대시보드 읽기: `/matrix`는 읽기 전용으로 공개 가능
 - 관리자 보정/승인은 RPC 또는 서비스 계층에서만 허용
+- 멤버 카드 엔드포인트는 초기 `manager/admin` 전용으로 운영
