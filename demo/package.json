@@ -7,7 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "qa:fast": "npm run lint && npm run build",
+    "qa:rls": "node ../scripts/smoke/rls-smoke.mjs",
+    "qa:admin": "node ../scripts/smoke/admin-console-smoke.mjs",
+    "qa:smoke": "npm run qa:fast && npm run qa:rls && npm run qa:admin",
+    "qa:gate": "npm run qa:smoke"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
