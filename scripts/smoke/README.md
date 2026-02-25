@@ -26,6 +26,12 @@ Notes:
 ## Run
 ```
 node scripts/smoke/rls-smoke.mjs
+node scripts/smoke/admin-console-smoke.mjs
+```
+
+Recommended (from repo root):
+```
+npm --prefix demo run qa:smoke
 ```
 
 ## Notes

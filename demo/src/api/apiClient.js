@@ -5,6 +5,20 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 const restBase = SUPABASE_URL ? `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1` : '';
 
+function formatErrorMessage(text, status) {
+  if (!text) return `HTTP ${status}`;
+  try {
+    const parsed = JSON.parse(text);
+    if (typeof parsed === 'string') return parsed;
+    if (parsed?.error?.message) return parsed.error.message;
+    if (parsed?.message) return parsed.message;
+    if (parsed?.details) return `${parsed.message || '요청 실패'} (${parsed.details})`;
+    return JSON.stringify(parsed);
+  } catch {
+    return text;
+  }
+}
+
 async function baseHeaders(extra) {
   if (!SUPABASE_ANON_KEY) {
     throw new Error('Supabase keys are not configured.');
@@ -31,7 +45,7 @@ async function request(method, path, body, extraHeaders) {
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(text || `HTTP ${res.status}`);
+    throw new Error(formatErrorMessage(text, res.status));
   }
   const text = await res.text();
   if (!text) return null;
@@ -186,5 +200,88 @@ export async function getAdminAuditLogs(limit = 50) {
   return request(
     'GET',
     `/admin_audit_log?select=id,created_at,actor_id,action,target_type,target_id,reason,before_json,after_json&order=created_at.desc&limit=${Number(limit)}`
+  );
+}
+
+export async function getMemberCards(limit = 100) {
+  return request(
+    'GET',
+    `/member_cards?select=id,display_name,email,phone,external_ref,organization,status,linked_user_id,created_by,created_at,updated_at&order=created_at.desc&limit=${Number(limit)}`
+  );
+}
+
+export async function createMemberCard(payload) {
+  return request('POST', '/member_cards', payload, { Prefer: 'return=representation' });
+}
+
+export async function updateMemberCard(cardId, payload) {
+  return request(
+    'PATCH',
+    `/member_cards?id=eq.${encodeURIComponent(cardId)}`,
+    payload,
+    { Prefer: 'return=representation' }
+  );
+}
+
+export async function linkMemberCardToUser({ cardId, userId, reason }) {
+  return request('POST', '/rpc/link_member_card_to_user', {
+    target_card_id: cardId,
+    target_user_id: userId,
+    reason: reason || null,
+  });
+}
+
+export async function getMemberCardTraitResponses(cardId, limit = 200) {
+  return request(
+    'GET',
+    `/member_trait_responses?select=id,member_card_id,question_id,value,source,recorded_by,responded_at&member_card_id=eq.${encodeURIComponent(cardId)}&order=responded_at.desc&limit=${Number(limit)}`
+  );
+}
+
+export async function postMemberCardTraitResponses({ cardId, responses, source = 'manager', recordedBy = null }) {
+  return request(
+    'POST',
+    '/member_trait_responses',
+    responses.map((r) => ({
+      member_card_id: cardId,
+      question_id: r.question_id,
+      value: r.value,
+      source,
+      recorded_by: recordedBy,
+    }))
+  );
+}
+
+export async function getMemberCardSkillAssessments(cardId, limit = 50) {
+  return request(
+    'GET',
+    `/member_skill_assessments?select=id,member_card_id,source,summary,recorded_by,created_at,updated_at&member_card_id=eq.${encodeURIComponent(cardId)}&order=created_at.desc&limit=${Number(limit)}`
+  );
+}
+
+export async function postMemberCardSkills({ cardId, source, summary, items, recordedBy = null }) {
+  const assessmentRows = await request(
+    'POST',
+    '/member_skill_assessments',
+    {
+      member_card_id: cardId,
+      source,
+      summary: summary || null,
+      recorded_by: recordedBy,
+    },
+    { Prefer: 'return=representation' }
+  );
+  const assessmentId = Array.isArray(assessmentRows) && assessmentRows.length ? assessmentRows[0].id : null;
+  if (!assessmentId) {
+    throw new Error('Failed to create member skill assessment.');
+  }
+  return request(
+    'POST',
+    '/member_skill_items',
+    items.map((item) => ({
+      assessment_id: assessmentId,
+      tag: item.tag,
+      proficiency: item.proficiency,
+    }))
   );
 }
