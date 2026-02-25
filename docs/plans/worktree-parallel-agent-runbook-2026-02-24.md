@@ -38,16 +38,34 @@
 5. 문서 동기화:
    - `task.md`, `CHANGELOG.md`
    - 관련 spec/report 파일
+6. Git 쓰기 작업(`add/commit/merge`)은 동일 저장소에서 동시에 1개만 실행한다.
 
 ---
 
-## 4) 에이전트 시작 절차
-1. 해당 worktree로 이동
-   - 예: `Set-Location .worktrees/wg2-foundation`
-2. 상태 확인
+## 4) 워크트리 안전 규칙 (필수)
+1. 새 작업은 항상 `main` 최신 동기화 후 `새 브랜치 + 새 worktree`로 시작한다.
+2. 같은 브랜치를 두 개 이상의 worktree에서 동시에 checkout 하지 않는다.
+3. 머지 완료된 worktree는 재사용하지 않고 종료 후 제거한다.
+4. 루트와 worktree에서 동시에 `git add/commit/merge`를 실행하지 않는다.
+5. 각 세션 시작/종료에 `git status -sb`로 clean 상태를 확인한다.
+6. `git reset --hard`, `git checkout --` 같은 파괴 명령은 승인 없이는 사용하지 않는다.
+
+---
+
+## 5) 세션 시작 절차 (안전 부트)
+1. 루트 저장소 상태 동기화
+   - `git fetch origin`
+   - `git switch main`
+   - `git pull --ff-only`
+2. worktree 상태 확인
+   - `git worktree list`
    - `git status -sb`
+3. 작업 대상 worktree 진입
+   - 예: `Set-Location .worktrees/wg2-foundation`
+4. 브랜치/상태 확인
    - `git branch --show-current`
-3. 세션 동기화 문서 확인
+   - `git status -sb`
+5. 세션 문서 동기화
    - `.agent/agent.md`
    - `README.md`
    - `ROADMAP.md`
@@ -56,7 +74,7 @@
 
 ---
 
-## 5) 병합 순서
+## 6) 병합 순서
 1. `feat-wg2-foundation-schema` -> `int-member-card`
 2. `feat-wg2-api-subject-model` -> `int-member-card`
 3. `feat-wg1-admin-ui-card-flow` -> `int-member-card`
@@ -65,9 +83,29 @@
 
 ---
 
-## 6) 통합 체크리스트
+## 7) 통합 체크리스트
 - [ ] 신규 스키마가 기존 API/화면을 깨지 않음
 - [ ] 기존 로그인 사용자 경로 정상 동작
 - [ ] 카드 기반(비계정) 경로는 플래그 OFF 시 비노출
 - [ ] 감사로그/권한 시나리오 테스트 통과
 - [ ] QA 리포트 작성 완료
+
+---
+
+## 8) 세션 종료/정리 절차
+1. 작업 worktree에서 상태 확인
+   - `git status -sb`
+2. 병합/반영이 끝난 worktree 정리
+   - `git worktree remove .worktrees/<name>`
+   - `git worktree prune`
+3. 루트 `main`에서 최종 확인
+   - `git status -sb`
+   - `git log --oneline --decorate --max-count=5`
+
+---
+
+## 9) 장애 대응 (자주 발생)
+- `index.lock`/`ORIG_HEAD.lock` 권한 오류 발생 시:
+1. 동시에 실행 중인 다른 Git 쓰기 작업이 없는지 확인
+2. 현재 작업을 중단하고 단일 터미널에서 재시도
+3. 반복되면 권한 상승 모드로 동일 명령 1회 재실행
