@@ -29,6 +29,8 @@ npm run dev
 - Plans: `docs/plans/progress-framework.md`
 - Plans: `docs/plans/test-automation-plan.md`
 - Plans: `docs/plans/phase-2-plan.md`
+- Plans: `docs/plans/automation-execution-plan-2026-02-24.md`
+- Plans: `docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`
 
 ## Agent Governance
 - Policy: `.agent/agent.md`
