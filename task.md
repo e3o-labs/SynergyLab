@@ -15,6 +15,7 @@
 - [Release/P1] `LICENSE` / `SECURITY.md` / `CONTRIBUTING.md` 공개 메타 문서 작성
 
 ## done (2026-01-30~2026-02-25)
+- 다음 세션 안전 재개용 핸드오프 문서 작성 (`docs/reports/next-session-handoff-2026-02-25.md`)
 - 워크트리 안전 운영 규칙/시작·종료 절차를 런북에 고정 (`docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`)
 - `int-member-card` 통합 브랜치 작업을 `main`에 병합하고 통합 QA 통과 (`npm --prefix demo run qa:smoke`, 2026-02-25)
 - [WG-0/P0] QA 명령 표준화 + admin 콘솔 스모크 자동화 추가 (`demo/package.json`, `scripts/smoke/admin-console-smoke.mjs`)
