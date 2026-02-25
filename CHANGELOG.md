@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2026-02-25
+- Merged `int-member-card` into `main` and integrated WG-0/1/2 outputs in a single release line.
+- Added QA gate command set and admin console smoke automation (`demo/package.json`, `scripts/smoke/admin-console-smoke.mjs`, `scripts/smoke/README.md`).
+- Expanded admin console UX safety (검색/필터, 위험 액션 확인, 로딩 가드) and improved API error message formatting (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`).
+- Added member card foundation specs and additive SQL/RLS/RPC draft (`docs/specs/member-card-foundation.md`, `docs/specs/member-card-update-2026-02-24.sql`, `docs/specs/data-model.md`, `docs/specs/access-control.md`, `docs/specs/api-contract-v0.md`).
+- Re-ran integrated QA on `main` and confirmed `npm --prefix demo run qa:smoke` PASS (lint/build/RLS/admin smoke). 
+
 ## 2026-02-24
 - Reviewed handoff/governance docs and re-synced project state (`docs/reports/session-handoff-2026-02-24.md`, `.agent/agent.md`, `README.md`, `ROADMAP.md`, `task.md`).
 - Re-ran QA baseline and confirmed pass for lint/build/RLS smoke and preview HTTP response (`npm --prefix demo run lint`, `npm --prefix demo run build`, `node scripts/smoke/rls-smoke.mjs`, preview HTTP 200).

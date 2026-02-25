@@ -1,21 +1,22 @@
 # task
 
-## now (2026-02-24 기준)
-- [WG-0/P0] 자동화 기반 정비 (QA 명령 표준화, admin 스모크 추가, 실행 문서 갱신)
-- [WG-1/P0] 관리자 UI 고도화 (사용자/팀 CRUD 상세 검증, 오류 UX 보강)
-- [WG-2/P1] API 계약 v0 CRUD 정합성 보강 (사용자 생성/비활성 플로우, 감사로그 조회 필터)
-- [WG-2/P1] 등록자-관리자 권한 경계 및 계정 생성 정책 확정 (초대/승인 기반)
-- [운영] worktree 병렬 런북 기준으로 전문가 에이전트 분산 실행
-
-## next
+## now (2026-02-25 기준)
 - [WG-2/P1] 비계정 대상 데이터 등록 모델 도입 (`pre_users` 스테이징 + 계정 매핑 RPC)
-- [WG-2/P1] 등록자/관리자/일반 사용자 권한 시나리오 스모크 자동화
+- [WG-2/P1] 등록자/관리자/일반 사용자 권한 경계 확정 + 시나리오 스모크 자동화
 - [WG-3/P1] 팀 시너지 리포트(초기 버전) 정의 및 운영 콘솔 연계 범위 확정
 - [WG-4/P2] CI 게이트 적용 (PR 스모크, main/Phase 게이트 회귀, 실패 시 머지 차단)
-- 번들 크기 경고 해소 (코드 스플리팅/청크 전략)
-- 평가 데이터 분리/표시 정책 상세 설계(자기/관리자 입력, 가중치, 표시 옵션)
+- [성능/P2] 번들 크기 경고 해소 (코드 스플리팅/청크 전략)
 
-## done (2026-01-30~2026-02-24)
+## next
+- [WG-3/P1] 팀 시너지 리포트 v1 산출물 템플릿 작성 (`docs/specs/team-synergy-metrics.md` 연계)
+- [WG-4/P2] CI 워크플로 파일 초안 작성 (`qa:smoke` 기준)
+- [정책/P2] 평가 데이터 분리/표시 정책 상세 설계(자기/관리자 입력, 가중치, 표시 옵션)
+
+## done (2026-01-30~2026-02-25)
+- `int-member-card` 통합 브랜치 작업을 `main`에 병합하고 통합 QA 통과 (`npm --prefix demo run qa:smoke`, 2026-02-25)
+- [WG-0/P0] QA 명령 표준화 + admin 콘솔 스모크 자동화 추가 (`demo/package.json`, `scripts/smoke/admin-console-smoke.mjs`)
+- [WG-1/P0] 관리자 UI 고도화 1차(검색/필터, 위험 액션 확인, 로딩 가드, 오류 UX 개선)
+- [WG-2/P1] 멤버 카드 기반 스키마/권한/RPC/API 스캐폴드 반영 (`docs/specs/member-card-*`, `demo/src/api/apiClient.js`)
 - 병렬 개발용 worktree/브랜치 초기화 + 런북 작성 (`.worktrees/*`, `docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`)
 - 등록자 계정 생성/관리자 비계정 데이터 등록 요구 검토 리포트 작성 (`docs/reports/review-registration-admin-data-entry-2026-02-24.md`)
 - 우선순위 작업 그룹 기반 자동화 실행 계획 수립 (`docs/plans/automation-execution-plan-2026-02-24.md`)
