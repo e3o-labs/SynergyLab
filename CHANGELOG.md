@@ -6,6 +6,7 @@
 - Expanded admin console UX safety (검색/필터, 위험 액션 확인, 로딩 가드) and improved API error message formatting (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`).
 - Added member card foundation specs and additive SQL/RLS/RPC draft (`docs/specs/member-card-foundation.md`, `docs/specs/member-card-update-2026-02-24.sql`, `docs/specs/data-model.md`, `docs/specs/access-control.md`, `docs/specs/api-contract-v0.md`).
 - Re-ran integrated QA on `main` and confirmed `npm --prefix demo run qa:smoke` PASS (lint/build/RLS/admin smoke). 
+- Added MVP-gated public release process and linked it from roadmap/task/readme (`docs/plans/public-release-process.md`, `ROADMAP.md`, `task.md`, `README.md`).
 
 ## 2026-02-24
 - Reviewed handoff/governance docs and re-synced project state (`docs/reports/session-handoff-2026-02-24.md`, `.agent/agent.md`, `README.md`, `ROADMAP.md`, `task.md`).

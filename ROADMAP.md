@@ -54,6 +54,7 @@
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
 - 문서 최신화: `README.md`, `ROADMAP.md`, `CHANGELOG.md`
+- 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
 
 ## Next (2026-02-25 우선순위)
 - WG-2: `pre_users` 스테이징 모델 도입 및 계정 매핑 흐름 확정(등록자/관리자 권한 경계 포함)
@@ -62,3 +63,4 @@
 - WG-4: CI 게이트 적용(PR 스모크, main/Phase 회귀, 실패 시 머지 차단)
 - 성능: 번들 크기 경고 해소를 위한 코드 스플리팅/청크 전략 적용
 - 정책: 평가 데이터 분리/표시 정책 상세화(`self`/`manager` 입력 공존, 가중치/표시 옵션)
+- 공개: MVP 게이트 충족 전까지 저장소 Private 유지, 충족 시 공개 프로세스 실행
