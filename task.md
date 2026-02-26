@@ -15,6 +15,7 @@
 - [Release/P1] `LICENSE` / `SECURITY.md` / `CONTRIBUTING.md` 공개 메타 문서 작성
 
 ## done (2026-01-30~2026-02-26)
+- [운영/P0] 다음 세션 실행계획/핸드오프/시작 프롬프트 문서 생성 (`docs/plans/next-session-execution-plan-2026-02-26.md`, `docs/reports/next-session-handoff-2026-02-26.md`, `docs/reports/next-session-prompt-2026-02-26.md`)
 - [WG-4/P2] GitHub Actions QA Gate 초안 반영 (PR/push + fast QA + smoke QA) (`.github/workflows/qa-gate.yml`)
 - [WG-2/P1] pre-user 스키마 자동 점검/적용 스크립트 추가 (`scripts/smoke/ensure-pre-user-schema.mjs`, `demo/package.json`)
 - [WG-3/P1] 팀 시너지 리포트 v1 산출물 템플릿/경고 규칙/운영 콘솔 연계 범위 정의 (`docs/specs/team-synergy-metrics.md`)

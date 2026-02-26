@@ -9,6 +9,7 @@
 - Expanded team synergy metrics spec with report v1 output template, warning rules, and admin-console linkage scope (`docs/specs/team-synergy-metrics.md`, `ROADMAP.md`, `task.md`).
 - Added pre-user schema automation script and wired `qa:rls` to auto-check/apply SQL when DB URL is configured (`scripts/smoke/ensure-pre-user-schema.mjs`, `docs/specs/pre-user-update-2026-02-26.sql`, `demo/package.json`, `scripts/smoke/README.md`, `scripts/smoke/.env.example`).
 - Added GitHub Actions QA gate workflow for PR/push automation (fast QA + conditional smoke QA) (`.github/workflows/qa-gate.yml`, `README.md`, `ROADMAP.md`, `task.md`).
+- Added next-session execution artifacts (execution plan, handoff, start prompts) for immediate continuation (`docs/plans/next-session-execution-plan-2026-02-26.md`, `docs/reports/next-session-handoff-2026-02-26.md`, `docs/reports/next-session-prompt-2026-02-26.md`).
 
 ## 2026-02-25
 - Merged `int-member-card` into `main` and integrated WG-0/1/2 outputs in a single release line.
