@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 function loadEnvFile(filePath) {
@@ -194,12 +195,44 @@ async function getWithService(path) {
   });
 }
 
+async function ensurePreUserSchemaReady() {
+  try {
+    await getWithService('pre_users?select=id&limit=1');
+  } catch (err) {
+    const code = err?.body?.code;
+    if (code === 'PGRST205') {
+      throw new Error(
+        'Missing pre-user schema on Supabase. Apply docs/specs/pre-user-update-2026-02-26.sql and reload schema cache before rerunning.'
+      );
+    }
+    throw err;
+  }
+}
+
 async function expectForbidden(promise, message) {
   try {
     await promise;
   } catch (err) {
     if (err.status === 401 || err.status === 403) return;
     throw err;
+  }
+  throw new Error(message);
+}
+
+async function expectErrorContains(promise, expectedSubstrings, message) {
+  const expected = Array.isArray(expectedSubstrings)
+    ? expectedSubstrings
+    : [expectedSubstrings];
+  try {
+    await promise;
+  } catch (err) {
+    const rawBody = typeof err.body === 'string'
+      ? err.body
+      : JSON.stringify(err.body || {});
+    const mergedError = `${err.message || ''} ${rawBody}`.toLowerCase();
+    const matched = expected.some((token) => mergedError.includes(String(token).toLowerCase()));
+    if (matched) return;
+    throw new Error(`${message} (unexpected error: ${mergedError})`);
   }
   throw new Error(message);
 }
@@ -240,9 +273,15 @@ async function cleanupData(ids) {
   }
 
   if (ids.runId) {
-    await request('DELETE', `${restBase}/pre_users?external_ref=like.*${ids.runId}*`, {
-      headers: serviceHeaders,
-    });
+    try {
+      await request('DELETE', `${restBase}/pre_users?external_ref=like.*${ids.runId}*`, {
+        headers: serviceHeaders,
+      });
+    } catch (err) {
+      if (err?.body?.code !== 'PGRST205') {
+        throw err;
+      }
+    }
   }
 }
 
@@ -282,6 +321,7 @@ async function main() {
 
     await upsertProfileRole(userId, 'user');
     await upsertProfileRole(managerId, 'manager');
+    await ensurePreUserSchemaReady();
 
     const teamA = await createTeam(`smoke_team_a_${runId}`);
     const teamB = await createTeam(`smoke_team_b_${runId}`);
@@ -427,6 +467,36 @@ async function main() {
       target_user_id: userId,
       reason: 'smoke mapping',
     });
+
+    await expectErrorContains(
+      requestWithToken('POST', 'rpc/map_pre_user_to_account', managerAuth.access_token, {
+        target_pre_user_id: managerPreUserId,
+        target_user_id: managerId,
+        reason: 'should fail already mapped',
+      }),
+      'pre user already mapped',
+      'Manager should not map an already mapped pre-user.'
+    );
+
+    await expectErrorContains(
+      requestWithToken('POST', 'rpc/map_pre_user_to_account', managerAuth.access_token, {
+        target_pre_user_id: randomUUID(),
+        target_user_id: userId,
+        reason: 'should fail missing pre-user',
+      }),
+      'pre user not found',
+      'Manager should get not-found error for unknown pre-user id.'
+    );
+
+    await expectErrorContains(
+      requestWithToken('POST', 'rpc/map_pre_user_to_account', managerAuth.access_token, {
+        target_pre_user_id: registrarPreUserId,
+        target_user_id: randomUUID(),
+        reason: 'should fail missing target user',
+      }),
+      'target user not found',
+      'Manager should get not-found error for unknown target user id.'
+    );
 
     const mappedPreUser = await getWithToken(
       managerAuth.access_token,

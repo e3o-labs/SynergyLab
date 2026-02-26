@@ -5,6 +5,7 @@ Quick smoke tests to verify RLS behavior using Supabase REST API.
 ## Requirements
 - Node.js 18+ (fetch is required)
 - Supabase project with schema + RLS applied
+- Pre-user SQL applied: `docs/specs/pre-user-update-2026-02-26.sql`
 
 ## Env vars
 ```
@@ -38,5 +39,6 @@ npm --prefix demo run qa:smoke
 - The script creates two teams and assigns one user to team A only.
 - Manager role is set on the manager user profile.
 - The script verifies `pre_users` 권한 경계 (`user` 차단, `registrar` 등록 허용, `manager` 매핑 RPC 허용).
+- The script verifies mapping RPC 예외 시나리오 (`pre user already mapped`, `pre user not found`, `target user not found`).
 - The script temporarily updates test user roles (`user -> registrar -> user`) and restores original roles after execution.
 - By default, test data is cleaned up (set `SMOKE_CLEANUP=false` to keep).
