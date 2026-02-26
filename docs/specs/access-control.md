@@ -14,9 +14,9 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 
 ## 2) 역할 정의
 - `user`: 일반 사용자
+- `registrar`: 비계정 대상(`pre_users`) 등록/수정 담당
 - `manager`: 전역 관리자(팀/멤버 관리 가능)
 - `admin`: 관리자 전체 권한 + 감사 로그 조회 가능
-- `registrar`(옵션): 대상 카드 등록/초대 요청 담당 (도입 시 별도 정책 확정 필요)
 
 ---
 
@@ -33,6 +33,8 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - `team_synergy_scores`, `team_synergy_history`: 팀 멤버 또는 관리자
 - `admin_audit_log`: admin 전용
 - `member_cards`, `member_trait_responses`, `member_skill_assessments`, `member_skill_items`, `member_card_link_history`: 관리자(초기)
+- `pre_users`, `pre_trait_responses`, `pre_skill_assessments`, `pre_skill_items`: 등록자 본인 작성 범위 또는 관리자
+- `pre_user_mapping_history`: 관리자
 
 ### 3-2. 쓰기(INSERT/UPDATE/DELETE)
 - `teams`, `team_members`: 관리자(또는 팀 매니저)
@@ -47,6 +49,9 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - `member_trait_responses`: 관리자 입력 허용 (초기)
 - `member_skill_assessments`, `member_skill_items`: 관리자 입력 허용 (초기)
 - `member_card_link_history`: 링크 RPC/운영 추적 전용
+- `pre_users`: 등록자/관리자 입력 허용, 일반 사용자 차단
+- `pre_trait_responses`, `pre_skill_assessments`, `pre_skill_items`: 등록자 본인 작성 대상 또는 관리자 입력 허용
+- `pre_user_mapping_history`: 매핑 RPC/운영 추적 전용
 
 ---
 
@@ -59,7 +64,9 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - 관리자 보정은 `public.apply_matrix_override(...)` RPC 사용 (감사 로그 + 히스토리 기록)
 - 관리자 승인은 `public.apply_matrix_approve(...)` RPC 사용 (감사 로그 기록)
 - 카드-계정 연결은 `public.link_member_card_to_user(...)` RPC 사용 (링크 이력 + 감사 로그 기록)
+- 프리유저-계정 매핑은 `public.map_pre_user_to_account(...)` RPC 사용 (매핑 이력 + 감사 로그 기록)
 - Member Card 확장 SQL: `docs/specs/member-card-update-2026-02-24.sql`
+- Pre User 확장 SQL: `docs/specs/pre-user-update-2026-02-26.sql`
 
 ---
 

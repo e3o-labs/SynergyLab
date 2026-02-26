@@ -231,6 +231,89 @@ export async function linkMemberCardToUser({ cardId, userId, reason }) {
   });
 }
 
+export async function getPreUsers(limit = 100) {
+  return request(
+    'GET',
+    `/pre_users?select=id,display_name,email,phone,external_ref,organization,status,mapped_user_id,created_by,created_at,updated_at&order=created_at.desc&limit=${Number(limit)}`
+  );
+}
+
+export async function createPreUser(payload) {
+  return request('POST', '/pre_users', payload, { Prefer: 'return=representation' });
+}
+
+export async function updatePreUser(preUserId, payload) {
+  return request(
+    'PATCH',
+    `/pre_users?id=eq.${encodeURIComponent(preUserId)}`,
+    payload,
+    { Prefer: 'return=representation' }
+  );
+}
+
+export async function mapPreUserToAccount({ preUserId, userId, reason }) {
+  return request('POST', '/rpc/map_pre_user_to_account', {
+    target_pre_user_id: preUserId,
+    target_user_id: userId,
+    reason: reason || null,
+  });
+}
+
+export async function getPreUserTraitResponses(preUserId, limit = 200) {
+  return request(
+    'GET',
+    `/pre_trait_responses?select=id,pre_user_id,question_id,value,source,recorded_by,responded_at&pre_user_id=eq.${encodeURIComponent(preUserId)}&order=responded_at.desc&limit=${Number(limit)}`
+  );
+}
+
+export async function postPreUserTraitResponses({ preUserId, responses, source = 'manager', recordedBy = null }) {
+  return request(
+    'POST',
+    '/pre_trait_responses',
+    responses.map((r) => ({
+      pre_user_id: preUserId,
+      question_id: r.question_id,
+      value: r.value,
+      source,
+      recorded_by: recordedBy,
+    }))
+  );
+}
+
+export async function getPreUserSkillAssessments(preUserId, limit = 50) {
+  return request(
+    'GET',
+    `/pre_skill_assessments?select=id,pre_user_id,source,summary,recorded_by,created_at,updated_at&pre_user_id=eq.${encodeURIComponent(preUserId)}&order=created_at.desc&limit=${Number(limit)}`
+  );
+}
+
+export async function postPreUserSkills({ preUserId, source = 'manager', summary, items, recordedBy = null }) {
+  const assessmentRows = await request(
+    'POST',
+    '/pre_skill_assessments',
+    {
+      pre_user_id: preUserId,
+      source,
+      summary: summary || null,
+      recorded_by: recordedBy,
+    },
+    { Prefer: 'return=representation' }
+  );
+  const assessmentId = Array.isArray(assessmentRows) && assessmentRows.length ? assessmentRows[0].id : null;
+  if (!assessmentId) {
+    throw new Error('Failed to create pre-user skill assessment.');
+  }
+  return request(
+    'POST',
+    '/pre_skill_items',
+    items.map((item) => ({
+      assessment_id: assessmentId,
+      tag: item.tag,
+      proficiency: item.proficiency,
+    }))
+  );
+}
+
 export async function getMemberCardTraitResponses(cardId, limit = 200) {
   return request(
     'GET',

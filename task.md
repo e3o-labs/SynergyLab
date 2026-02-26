@@ -1,8 +1,6 @@
 # task
 
-## now (2026-02-25 기준)
-- [WG-2/P1] 비계정 대상 데이터 등록 모델 도입 (`pre_users` 스테이징 + 계정 매핑 RPC)
-- [WG-2/P1] 등록자/관리자/일반 사용자 권한 경계 확정 + 시나리오 스모크 자동화
+## now (2026-02-26 기준)
 - [WG-3/P1] 팀 시너지 리포트(초기 버전) 정의 및 운영 콘솔 연계 범위 확정
 - [WG-4/P2] CI 게이트 적용 (PR 스모크, main/Phase 게이트 회귀, 실패 시 머지 차단)
 - [성능/P2] 번들 크기 경고 해소 (코드 스플리팅/청크 전략)
@@ -14,7 +12,9 @@
 - [정책/P2] 평가 데이터 분리/표시 정책 상세 설계(자기/관리자 입력, 가중치, 표시 옵션)
 - [Release/P1] `LICENSE` / `SECURITY.md` / `CONTRIBUTING.md` 공개 메타 문서 작성
 
-## done (2026-01-30~2026-02-25)
+## done (2026-01-30~2026-02-26)
+- [WG-2/P1] `pre_users` 스테이징 모델 + 계정 매핑 RPC 반영 (`docs/specs/pre-user-update-2026-02-26.sql`, `demo/src/api/apiClient.js`)
+- [WG-2/P1] 등록자/관리자/일반 사용자 권한 경계 스모크 자동화 반영 (`scripts/smoke/rls-smoke.mjs`, `scripts/smoke/README.md`)
 - 다음 세션 안전 재개용 핸드오프 문서 작성 (`docs/reports/next-session-handoff-2026-02-25.md`)
 - 워크트리 안전 운영 규칙/시작·종료 절차를 런북에 고정 (`docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`)
 - `int-member-card` 통합 브랜치 작업을 `main`에 병합하고 통합 QA 통과 (`npm --prefix demo run qa:smoke`, 2026-02-25)

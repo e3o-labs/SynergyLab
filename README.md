@@ -27,6 +27,7 @@ npm run dev
 - Specs: `docs/specs/evaluation-input-policy.md`
 - Specs: `docs/specs/member-card-foundation.md`
 - Specs: `docs/specs/member-card-update-2026-02-24.sql`
+- Specs: `docs/specs/pre-user-update-2026-02-26.sql`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`
 - Plans: `docs/plans/test-automation-plan.md`

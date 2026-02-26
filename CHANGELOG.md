@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-02-26
+- Added `pre_users` staging model with registrar-aware role extension, mapping RPC, and RLS policies (`docs/specs/pre-user-update-2026-02-26.sql`).
+- Extended API client with pre-user CRUD/staging/mapping methods (`demo/src/api/apiClient.js`).
+- Expanded RLS smoke automation to cover `user/registrar/manager` pre-user permission boundaries and mapping transfer checks (`scripts/smoke/rls-smoke.mjs`, `scripts/smoke/README.md`).
+- Synced docs/plan references for WG-2 completion and next priorities (`docs/specs/access-control.md`, `docs/specs/data-model.md`, `docs/specs/api-contract-v0.md`, `ROADMAP.md`, `task.md`, `README.md`).
+
 ## 2026-02-25
 - Merged `int-member-card` into `main` and integrated WG-0/1/2 outputs in a single release line.
 - Added QA gate command set and admin console smoke automation (`demo/package.json`, `scripts/smoke/admin-console-smoke.mjs`, `scripts/smoke/README.md`).

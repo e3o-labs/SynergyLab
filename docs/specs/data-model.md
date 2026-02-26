@@ -191,6 +191,56 @@ X/Y 좌표 및 계산 결과 (현재값)
 - reason (string, optional)
 - linked_at (datetime, required)
 
+### 18) Pre_Users
+등록자/관리자가 계정 생성 전 대상을 스테이징하기 위한 엔터티
+- id (string, PK)
+- display_name (string, required)
+- email (string, optional)
+- phone (string, optional)
+- external_ref (string, optional)
+- organization (string, optional)
+- status (string, required; draft/staged/mapped/archived)
+- mapped_user_id (string, optional, FK -> Users.id)
+- created_by (string, required, FK -> Users.id)
+- created_at (datetime, required)
+- updated_at (datetime, required)
+
+### 19) Pre_Trait_Responses
+계정 생성 전 성향 입력
+- id (string, PK)
+- pre_user_id (string, FK -> Pre_Users.id)
+- question_id (string, FK -> Trait_Questions.id)
+- value (number, required; 1~5)
+- source (string, required; self/manager)
+- recorded_by (string, optional, FK -> Users.id)
+- responded_at (datetime, required)
+
+### 20) Pre_Skill_Assessments / Pre_Skill_Items
+계정 생성 전 스킬 입력
+- Pre_Skill_Assessments
+  - id (string, PK)
+  - pre_user_id (string, FK -> Pre_Users.id)
+  - source (string, required; self/manager)
+  - summary (string, optional)
+  - recorded_by (string, optional, FK -> Users.id)
+  - created_at (datetime)
+  - updated_at (datetime)
+- Pre_Skill_Items
+  - id (string, PK)
+  - assessment_id (string, FK -> Pre_Skill_Assessments.id)
+  - tag (string, required)
+  - proficiency (number, required; 1~10)
+
+### 21) Pre_User_Mapping_History
+프리유저-계정 매핑 이력
+- id (string, PK)
+- pre_user_id (string, FK -> Pre_Users.id)
+- previous_user_id (string, optional, FK -> Users.id)
+- mapped_user_id (string, FK -> Users.id)
+- mapped_by (string, FK -> Users.id)
+- reason (string, optional)
+- mapped_at (datetime, required)
+
 ## 관계 요약
 - Users 1:N Trait_Responses
 - Trait_Surveys 1:N Trait_Questions
@@ -205,6 +255,9 @@ X/Y 좌표 및 계산 결과 (현재값)
 - Member_Cards 1:N Member_Trait_Responses
 - Member_Cards 1:N Member_Skill_Assessments -> Member_Skill_Assessments 1:N Member_Skill_Items
 - Member_Cards 1:N Member_Card_Link_History
+- Pre_Users 1:N Pre_Trait_Responses
+- Pre_Users 1:N Pre_Skill_Assessments -> Pre_Skill_Assessments 1:N Pre_Skill_Items
+- Pre_Users 1:N Pre_User_Mapping_History
 
 ## 계산 메모
 - Y 점수: 설문(1~5) 합산 후 0~100 정규화

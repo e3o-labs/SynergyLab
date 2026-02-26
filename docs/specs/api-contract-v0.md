@@ -65,6 +65,40 @@
 - 설명: 카드 기반 스킬 입력
 - Body: `{ source, summary?, items: [{ tag, proficiency }] }`
 
+## 1-2) Pre Users (등록자 스테이징)
+
+### GET /pre-users
+- 설명: 프리유저 목록 조회
+- Query: `q`, `status`, `mapped`, `created_by`, `page`, `limit`
+- 응답: `{ data: PreUser[], meta: { page, limit, total } }`
+
+### POST /pre-users
+- 설명: 프리유저 생성
+- Body: `{ display_name, email?, phone?, external_ref?, organization?, status?, created_by }`
+- 권한: `registrar/manager/admin`
+
+### PATCH /pre-users/{id}
+- 설명: 프리유저 수정
+- Body: 부분 업데이트
+- 권한: `registrar`는 본인 생성건만, `manager/admin`은 전체
+
+### POST /pre-users/{id}/responses
+- 설명: 프리유저 성향 응답 입력
+- Body: `{ responses: [{ question_id, value }], source?, recorded_by? }`
+
+### POST /pre-users/{id}/skills
+- 설명: 프리유저 스킬 입력
+- Body: `{ source?, summary?, items: [{ tag, proficiency }], recorded_by? }`
+
+### POST /pre-users/{id}/map
+- 설명: 프리유저-계정 매핑 + 정식 테이블 이관
+- Body: `{ user_id, reason? }`
+- 서버 동작:
+  - `pre_trait_responses -> trait_responses` 이관
+  - `pre_skill_assessments/items -> skill_assessments/items` 이관
+  - `pre_user_mapping_history`, `admin_audit_log` 기록
+- 권한: `manager/admin`
+
 ## 2) 설문 (Y축)
 
 ### GET /surveys
@@ -167,3 +201,4 @@
 - 대시보드 읽기: `/matrix`는 읽기 전용으로 공개 가능
 - 관리자 보정/승인은 RPC 또는 서비스 계층에서만 허용
 - 멤버 카드 엔드포인트는 초기 `manager/admin` 전용으로 운영
+- 프리유저 엔드포인트는 `registrar/manager/admin` 쓰기 허용, 매핑 RPC는 `manager/admin` 전용
