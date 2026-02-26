@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-02-26
+- Added multi-agent Go/No-Go decision checklist with required gates, scoring rules, and orchestration recording template (`docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`).
+- Updated governance policy to define default `No-Go`, orchestration-owned decision flow, and mandatory decision logging (`.agent/agent.md`).
+- Extended worktree runbook with pre-start Go/No-Go step and single-track fallback rule (`docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`).
+- Linked the new decision policy from project docs and operating task queue (`README.md`, `ROADMAP.md`, `task.md`).
+
 ## 2026-02-25
 - Merged `int-member-card` into `main` and integrated WG-0/1/2 outputs in a single release line.
 - Added QA gate command set and admin console smoke automation (`demo/package.json`, `scripts/smoke/admin-console-smoke.mjs`, `scripts/smoke/README.md`).

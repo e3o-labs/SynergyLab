@@ -4,6 +4,13 @@
 - `main` 안정성을 유지하면서 `member-card` 전환 작업을 병렬로 진행한다.
 - 각 에이전트는 분리된 worktree/branch에서 독립 구현 후 통합 브랜치에서 순차 병합한다.
 
+## 1-1) 시작 전 Go/No-Go 결정 (필수)
+- 결정 기준: `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`
+- 기본 결정자: 오케스트레이션 에이전트 (없으면 세션 오너)
+- `No-Go` 판정 시: 단일 브랜치/단일 worktree로 진행
+- `Go` 판정 시: 본 런북의 worktree 맵/격리 규칙에 따라 분산 실행
+- 모든 판정 결과는 세션 보고 또는 핸드오프 문서에 기록
+
 ---
 
 ## 2) Worktree 맵
@@ -53,6 +60,9 @@
 ---
 
 ## 5) 세션 시작 절차 (안전 부트)
+0. 실행 모드 판정
+   - Go/No-Go 체크리스트 채점 및 기록
+   - `No-Go`면 본 절차의 병렬 할당 단계는 생략
 1. 루트 저장소 상태 동기화
    - `git fetch origin`
    - `git switch main`

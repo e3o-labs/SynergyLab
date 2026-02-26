@@ -33,6 +33,7 @@ npm run dev
 - Plans: `docs/plans/phase-2-plan.md`
 - Plans: `docs/plans/automation-execution-plan-2026-02-24.md`
 - Plans: `docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`
+- Plans: `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`
 - Plans: `docs/plans/public-release-process.md`
 
 ## Agent Governance

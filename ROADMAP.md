@@ -55,6 +55,7 @@
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
 - 문서 최신화: `README.md`, `ROADMAP.md`, `CHANGELOG.md`
 - 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
+- 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
 ## Next (2026-02-25 우선순위)
 - WG-2: `pre_users` 스테이징 모델 도입 및 계정 매핑 흐름 확정(등록자/관리자 권한 경계 포함)
