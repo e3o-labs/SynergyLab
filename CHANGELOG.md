@@ -5,6 +5,7 @@
 - Updated governance policy to define default `No-Go`, orchestration-owned decision flow, and mandatory decision logging (`.agent/agent.md`).
 - Extended worktree runbook with pre-start Go/No-Go step and single-track fallback rule (`docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`).
 - Linked the new decision policy from project docs and operating task queue (`README.md`, `ROADMAP.md`, `task.md`).
+- Recorded first Go/No-Go evaluation for the current session and selected `No-Go` due to WG-2 external blocker (`docs/reports/multi-agent-decision-2026-02-26.md`).
 
 ## 2026-02-25
 - Merged `int-member-card` into `main` and integrated WG-0/1/2 outputs in a single release line.
