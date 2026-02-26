@@ -27,6 +27,7 @@ npm run dev
 - Specs: `docs/specs/evaluation-input-policy.md`
 - Specs: `docs/specs/member-card-foundation.md`
 - Specs: `docs/specs/member-card-update-2026-02-24.sql`
+- Specs: `docs/specs/pre-user-update-2026-02-26.sql`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`
 - Plans: `docs/plans/test-automation-plan.md`
@@ -39,6 +40,7 @@ npm run dev
 ## Agent Governance
 - Policy: `.agent/agent.md`
 - QA workflow: `.agent/workflows/qa_workflow.md`
+- CI gate workflow: `.github/workflows/qa-gate.yml`
 
 ## Status
 See `ROADMAP.md` and `task.md` for current milestones and short-term work items.
