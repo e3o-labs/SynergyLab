@@ -94,3 +94,100 @@ score_total =
 - 40~69: 보통
 - 40 미만: 편중/리스크 경고
 
+---
+
+## 5) 리포트 v1 산출물 포맷
+
+### 5-1) 목적
+- 팀 시너지 점수 결과를 운영/검토/이력 관리에 공통 포맷으로 남긴다.
+- MVP 단계에서는 DB 저장 전, UI/콘솔에서 동일 구조로 렌더링 가능한 형태를 표준으로 정의한다.
+
+### 5-2) JSON 템플릿 (v1)
+```json
+{
+  "report_version": "v1",
+  "generated_at": "2026-02-26T00:00:00Z",
+  "generated_by": "manager_or_admin_user_id",
+  "team": {
+    "team_id": "uuid",
+    "team_name": "string",
+    "member_count": 6
+  },
+  "score": {
+    "score_total": 72,
+    "balance_index": 68,
+    "role_diversity": 81,
+    "psychological_safety_proxy": 70
+  },
+  "quadrant_distribution": {
+    "q1": 2,
+    "q2": 1,
+    "q3": 1,
+    "q4": 2
+  },
+  "warnings": [
+    {
+      "warning_id": "W_BALANCE_LOW",
+      "severity": "high",
+      "metric_key": "balance_index",
+      "message": "분면 편중이 큽니다. 다른 분면 유형을 보강하세요.",
+      "suggested_action": "부족 분면 인원 1명 이상 추가"
+    }
+  ],
+  "insight_summary": "매우 균형 잡힌 팀입니다. 신규 프로젝트와 유지보수 모두 적합합니다."
+}
+```
+
+### 5-3) 최소 필수 필드
+- 필수: `report_version`, `generated_at`, `team.team_id`, `team.member_count`, `score.*`, `warnings`
+- 선택: `insight_summary`, `generated_by`, `team.team_name`
+
+---
+
+## 6) 경고 규칙 v1
+
+### 6-1) 경고 생성 기준
+- `W_SCORE_TOTAL_LOW` (high): `score_total < 40`
+- `W_BALANCE_LOW` (high): `balance_index < 40`
+- `W_ROLE_DIVERSITY_LOW` (medium): `role_diversity < 40`
+- `W_PSYCH_SAFETY_LOW` (medium): `psychological_safety_proxy < 40`
+- `W_TRAIT_BIAS_HIGH` (medium): `meanY > 70`
+- `W_TRAIT_BIAS_LOW` (medium): `meanY < 30`
+
+### 6-2) 우선순위 규칙
+1. `high` 경고가 하나라도 있으면 `medium`보다 상단 표시
+2. 동일 심각도에서는 정의 순서(`W_SCORE_TOTAL_LOW` -> `W_BALANCE_LOW` -> ...)를 유지
+3. 경고가 없으면 `warnings: []` + 기본 인사이트 메시지 사용
+
+### 6-3) 표시 톤 매핑
+- `high`: red/critical tone
+- `medium`: amber/warning tone
+- 없음: green/info tone
+
+---
+
+## 7) 운영 콘솔 연계 범위 (WG-3/P1)
+
+### 7-1) 포함 (P1)
+- 팀별 `score_total` + 3개 하위 지표 표시
+- 경고 리스트(`warning_id`, `severity`, `message`, `suggested_action`) 표시
+- 생성 시각(`generated_at`)과 팀 멤버 수 표시
+
+### 7-2) 제외 (후속)
+- PDF 생성
+- 외부 알림(Slack/Email) 자동 발송
+- 시점 비교(diff) 시각화
+
+---
+
+## 8) 기존 대시보드와의 정합성
+- 현재 데모(`demo/src/SynergyLabDashboard.jsx`)의 계산식/임계값과 본 문서를 동기화한다.
+- 현재 UI 인사이트 분기(`balanceIndex`, `roleDiversity`, `psychSafety`, `avgY`)를 v1 경고 규칙의 기준 구현으로 본다.
+
+---
+
+## 9) 변경 관리
+- 임계값/가중치가 바뀌면 `report_version`을 올리고, `CHANGELOG.md`에 변경 이유를 남긴다.
+- 계산식이 바뀌는 경우 회귀 확인 최소 기준:
+1. 동일 입력에서 `score_total` 재현성 유지 여부
+2. 경고 ID 집합 변화 여부

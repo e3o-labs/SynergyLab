@@ -6,6 +6,7 @@
 - Extended worktree runbook with pre-start Go/No-Go step and single-track fallback rule (`docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`).
 - Linked the new decision policy from project docs and operating task queue (`README.md`, `ROADMAP.md`, `task.md`).
 - Recorded first Go/No-Go evaluation for the current session and selected `No-Go` due to WG-2 external blocker (`docs/reports/multi-agent-decision-2026-02-26.md`).
+- Expanded team synergy metrics spec with report v1 output template, warning rules, and admin-console linkage scope (`docs/specs/team-synergy-metrics.md`, `ROADMAP.md`, `task.md`).
 
 ## 2026-02-25
 - Merged `int-member-card` into `main` and integrated WG-0/1/2 outputs in a single release line.
