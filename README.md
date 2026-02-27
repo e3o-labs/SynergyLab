@@ -28,6 +28,7 @@ npm run dev
 - Specs: `docs/specs/member-card-foundation.md`
 - Specs: `docs/specs/member-card-update-2026-02-24.sql`
 - Specs: `docs/specs/pre-user-update-2026-02-26.sql`
+- Plans: `docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`
 - Plans: `docs/plans/test-automation-plan.md`
@@ -41,7 +42,8 @@ npm run dev
 - Policy: `.agent/agent.md`
 - QA workflow: `.agent/workflows/qa_workflow.md`
 - CI gate workflow: `.github/workflows/qa-gate.yml`
+- Release docs: `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`
 
 ## Status
 See `ROADMAP.md` and `task.md` for current milestones and short-term work items.
-Latest session handoff: `docs/reports/next-session-handoff-2026-02-25.md`.
+Latest session handoff: `docs/reports/next-session-handoff-2026-02-26.md`.

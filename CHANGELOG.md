@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 2026-02-27
+- Confirmed pre-user staging schema application on Supabase and re-ran QA gates to green: `npm --prefix demo run qa:rls` PASS, `npm --prefix demo run qa:smoke` PASS (`docs/reports/qa-report-2026-02-26.md`).
+- Re-evaluated multi-agent readiness after blocker removal and updated decision from `No-Go` to `Go` (`docs/reports/multi-agent-decision-2026-02-26.md`, `task.md`).
+- Finalized evaluation input/display policy spec v1.0 with default modes, weight rules, and role-based visibility (`docs/specs/evaluation-input-policy.md`).
+- Added release baseline docs for controlled public-readiness (`LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`).
+- Added WG-4 operations guide for applying Branch Protection with QA Gate required checks (`docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`).
+- Synchronized integrator documents for Phase B kickoff (`README.md`, `ROADMAP.md`, `task.md`, `docs/plans/next-session-execution-plan-2026-02-26.md`, `docs/reports/next-session-handoff-2026-02-26.md`, `docs/reports/next-session-prompt-2026-02-26.md`).
+- Re-ran `npm --prefix demo run qa:smoke` after Phase B document integration and confirmed PASS with existing bundle-size warning retained.
+
 ## 2026-02-26
 - Added multi-agent Go/No-Go decision checklist with required gates, scoring rules, and orchestration recording template (`docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`).
 - Updated governance policy to define default `No-Go`, orchestration-owned decision flow, and mandatory decision logging (`.agent/agent.md`).
@@ -10,6 +19,10 @@
 - Added pre-user schema automation script and wired `qa:rls` to auto-check/apply SQL when DB URL is configured (`scripts/smoke/ensure-pre-user-schema.mjs`, `docs/specs/pre-user-update-2026-02-26.sql`, `demo/package.json`, `scripts/smoke/README.md`, `scripts/smoke/.env.example`).
 - Added GitHub Actions QA gate workflow for PR/push automation (fast QA + conditional smoke QA) (`.github/workflows/qa-gate.yml`, `README.md`, `ROADMAP.md`, `task.md`).
 - Added next-session execution artifacts (execution plan, handoff, start prompts) for immediate continuation (`docs/plans/next-session-execution-plan-2026-02-26.md`, `docs/reports/next-session-handoff-2026-02-26.md`, `docs/reports/next-session-prompt-2026-02-26.md`).
+- Executed Phase A QA commands and recorded failure details caused by missing `SUPABASE_DB_URL`/`DATABASE_URL` during pre-user schema auto-apply (`docs/reports/qa-report-2026-02-26.md`).
+- Re-evaluated multi-agent Go/No-Go after Phase A and kept `No-Go` with WG-2 external blocker unresolved (`docs/reports/multi-agent-decision-2026-02-26.md`, `task.md`).
+- Added supplemental verification results showing `qa:admin` and standalone `rls-smoke` pass, isolating the blocker to pre-user schema ensure path (`docs/reports/qa-report-2026-02-26.md`, `docs/reports/multi-agent-decision-2026-02-26.md`, `task.md`).
+- Hardened pre-user schema ensure DB connection resolution to support direct URL aliases and password-based fallback composition from Supabase project URL (`scripts/smoke/ensure-pre-user-schema.mjs`, `scripts/smoke/.env.example`, `scripts/smoke/README.md`, `.github/workflows/qa-gate.yml`).
 
 ## 2026-02-25
 - Merged `int-member-card` into `main` and integrated WG-0/1/2 outputs in a single release line.

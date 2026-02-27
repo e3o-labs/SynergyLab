@@ -41,3 +41,28 @@
 - WG-4 Ops: 브랜치 보호 규칙 적용 가이드
 - Integrator: 공통 문서 최종 반영
 ```
+
+## Prompt C: 병렬 실행 재개 (2026-02-27 기준)
+```text
+다음 문서를 읽고 Phase B 병렬 실행을 시작:
+- docs/reports/next-session-handoff-2026-02-26.md
+- docs/plans/next-session-execution-plan-2026-02-26.md
+- docs/reports/multi-agent-decision-2026-02-26.md
+- docs/reports/qa-report-2026-02-26.md
+- task.md
+
+현재 상태:
+- `qa:rls` PASS
+- `qa:smoke` PASS
+- Go/No-Go = Go
+
+오늘 목표:
+1) Policy/Release/WG-4 Ops 트랙 산출물 작성
+2) Integrator가 공통 문서(README/ROADMAP/task/CHANGELOG) 최종 반영
+3) 최종 `npm --prefix demo run qa:smoke` 재확인 후 결과 보고
+
+규칙:
+1) 트랙별 전용 branch/worktree 사용
+2) 공통 파일은 Integrator만 수정
+3) merge 순서: WG-2 -> Policy -> Release -> WG-4 -> Integrator
+```

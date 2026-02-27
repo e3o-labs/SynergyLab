@@ -1,6 +1,6 @@
 # task
 
-## now (2026-02-26 기준)
+## now (2026-02-27 기준)
 - [WG-2/P1] 비계정 대상 데이터 등록 모델 도입 (`pre_users` 스테이징 + 계정 매핑 RPC)
 - [WG-2/P1] 등록자/관리자/일반 사용자 권한 경계 확정 + 시나리오 스모크 자동화
 - [WG-3/P2] 팀 시너지 리포트 v1 UI/저장/내보내기 구현 범위 정의
@@ -10,11 +10,19 @@
 - [운영/P0] 세션 시작 시 멀티에이전트 Go/No-Go 판정 기록 운영
 
 ## next
-- [WG-2/P1] 대상 Supabase에 `pre-user-update-2026-02-26.sql` 자동 적용 경로(`SUPABASE_DB_URL`) 검증
-- [정책/P2] 평가 데이터 분리/표시 정책 상세 설계(자기/관리자 입력, 가중치, 표시 옵션)
-- [Release/P1] `LICENSE` / `SECURITY.md` / `CONTRIBUTING.md` 공개 메타 문서 작성
+- [운영/P0] Phase B 병렬 트랙 실작업 착수(Policy API/UI 구현, Release 법무 확정, WG-4 설정 적용, Integrator 통합)
+- [정책/P1] `display_mode` 기반 조회 API/RLS 제약 구현 및 운영 콘솔 토글 UI 반영
+- [Release/P1] `LICENSE` 최종 라이선스 유형 확정(법무/운영 승인)
+- [WG-4/P1] GitHub Branch Protection에 `QA Gate` Required checks 실제 적용 + 검증 로그 기록
+- [성능/P2] 번들 크기 경고(약 797 kB) 해소용 코드 스플리팅 적용
 
-## done (2026-01-30~2026-02-26)
+## done (2026-01-30~2026-02-27)
+- [운영/P0] Phase B 문서 반영 이후 통합 게이트 재검증 PASS (`npm --prefix demo run qa:smoke`)
+- [운영/P0] Phase B 문서 트랙 완료: 평가 입력/표시 정책 v1.0 확정 + Release 메타 문서 + 브랜치 보호 적용 가이드 + 공통 문서 동기화 (`docs/specs/evaluation-input-policy.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`, `README.md`, `ROADMAP.md`, `task.md`, `CHANGELOG.md`)
+- [운영/P0] pre-user 스키마 적용 후 게이트 재검증 통과: `qa:rls` PASS, `qa:smoke` PASS, Go/No-Go 재판정 `Go` (`docs/reports/qa-report-2026-02-26.md`, `docs/reports/multi-agent-decision-2026-02-26.md`)
+- [WG-2/P1] pre-user 스키마 자동 적용 스크립트 DB 연결 해석 강화 (`SUPABASE_DB_URL`/`DATABASE_URL`/`SUPABASE_DATABASE_URL` + `SUPABASE_DB_PASSWORD` 기반 URL 조합) 및 CI/env 문서 동기화 (`scripts/smoke/ensure-pre-user-schema.mjs`, `.github/workflows/qa-gate.yml`, `scripts/smoke/.env.example`, `scripts/smoke/README.md`)
+- [운영/P0] Phase A 실행 결과 기록: `qa:rls`/`qa:smoke` 실패 원인(DB URL 미설정) 문서화 및 No-Go 재판정 반영 (`docs/reports/qa-report-2026-02-26.md`, `docs/reports/multi-agent-decision-2026-02-26.md`)
+- [WG-0/P0] 보조 스모크 단독 검증 완료: `qa:admin`, `node scripts/smoke/rls-smoke.mjs` PASS 확인(블로커 범위가 pre-user 자동 적용 단계임을 재확인)
 - [운영/P0] 다음 세션 실행계획/핸드오프/시작 프롬프트 문서 생성 (`docs/plans/next-session-execution-plan-2026-02-26.md`, `docs/reports/next-session-handoff-2026-02-26.md`, `docs/reports/next-session-prompt-2026-02-26.md`)
 - [WG-4/P2] GitHub Actions QA Gate 초안 반영 (PR/push + fast QA + smoke QA) (`.github/workflows/qa-gate.yml`)
 - [WG-2/P1] pre-user 스키마 자동 점검/적용 스크립트 추가 (`scripts/smoke/ensure-pre-user-schema.mjs`, `demo/package.json`)

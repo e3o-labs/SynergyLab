@@ -45,11 +45,11 @@
 - `/admin` 운영 콘솔
 - 팀 시너지 분석 리포트
 
-## Status (2026-02-26)
-- Phase 1: 스키마/권한/기본 백엔드 기반 구축 완료 + 멤버 카드 확장 스키마/권한/RPC 초안 반영 완료.
+## Status (2026-02-27)
+- Phase 1: 스키마/권한/기본 백엔드 기반 구축 완료 + 멤버 카드/Pre-user 확장 SQL 적용 완료.
 - Phase 2: 설문/스킬 입력 → 저장 → 표시 스모크 통과, 관리자 보정/승인 흐름은 운영 콘솔/스모크까지 1차 연계 완료.
 - Phase 3: 매트릭스/레이더/팀 시뮬레이터 UI와 지표 계산 표시 완료, 팀 시너지 리포트 v1 산출물/경고 규칙 정의 완료(운영 콘솔 렌더링 구현 후속).
-- Phase 4: 운영 콘솔 고도화 1차(필터/안전 액션/오류 UX)와 QA 게이트(`qa:smoke`) 적용 완료, CI 워크플로(`.github/workflows/qa-gate.yml`) 초안 반영 완료.
+- Phase 4: 운영 콘솔 고도화 1차와 QA 게이트(`qa:smoke`) 통합 PASS 상태 확보, Phase B 문서 트랙(Policy/Release/WG-4 Ops) 착수 완료.
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -57,11 +57,10 @@
 - 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
-## Next (2026-02-26 우선순위)
-- WG-2: `pre_users` 스테이징 모델 도입 및 계정 매핑 흐름 확정(등록자/관리자 권한 경계 포함)
-- WG-2: 등록자/관리자/일반 사용자 권한 시나리오 스모크 자동화 추가
+## Next (2026-02-27 우선순위)
+- WG-4: GitHub Branch Protection에 `QA Gate` required checks 실제 적용 및 검증 기록(운영 캡처/로그)
+- 정책: `evaluation-input-policy` v1.0 기준 API 파라미터(`display_mode`) 및 관리자 토글 UX 구현
 - WG-3: 팀 시너지 리포트 v1 운영 콘솔 렌더링/저장/내보내기 구현
-- WG-4: 브랜치 보호 규칙에 QA Gate Required Check 연결(실패 시 머지 차단 고정)
 - 성능: 번들 크기 경고 해소를 위한 코드 스플리팅/청크 전략 적용
-- 정책: 평가 데이터 분리/표시 정책 상세화(`self`/`manager` 입력 공존, 가중치/표시 옵션)
+- Release: `LICENSE` 라이선스 유형 최종 확정(법무/운영 승인) 및 공개 문구 정제
 - 공개: MVP 게이트 충족 전까지 저장소 Private 유지, 충족 시 공개 프로세스 실행

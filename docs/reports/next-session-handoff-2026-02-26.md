@@ -48,3 +48,16 @@
 2. `npm --prefix demo run qa:smoke`
 3. `docs/reports/qa-report-2026-02-26.md` 결과 갱신
 4. Go/No-Go 재판정 후 병렬 전환 여부 결정
+
+## 7) 업데이트 (2026-02-27)
+1. WG-2 블로커 해소
+   - Supabase에 `pre-user-update-2026-02-26.sql` 적용 완료
+   - `pre_users`, `pre_trait_responses`, `pre_skill_assessments` 존재 확인
+2. 게이트 재검증
+   - `npm --prefix demo run qa:rls` -> PASS
+   - `npm --prefix demo run qa:smoke` -> PASS
+3. 의사결정 상태
+   - Go/No-Go 재판정: `Go`
+   - 기록: `docs/reports/multi-agent-decision-2026-02-26.md`
+4. 다음 세션 시작 우선순위
+   - Phase B 병렬 트랙 착수(Policy / Release / WG-4 Ops / Integrator)

@@ -1,71 +1,96 @@
-# 평가 입력/표시 정책 스펙 템플릿 (v0)
+# 평가 입력/표시 정책 (v1.0)
 
-본 문서는 **본인 입력(self)**과 **관리자 평가(manager)** 데이터를 분리/통합하여
-어떤 기준으로 계산·표시할지 정의하기 위한 템플릿입니다.
+본 문서는 `self`/`manager` 입력 공존 환경에서 계산·표시·권한 규칙을 고정하기 위한 운영 기준이다.
+
+기준일: 2026-02-27  
+연계 문서: `docs/specs/access-control.md`, `docs/specs/phase-2-input-spec.md`, `docs/specs/api-contract-v0.md`
 
 ---
 
 ## 1) 목표
-- 본인 입력(self)과 관리자 평가(manager)를 분리 저장하고, 산출/표시 기준을 정책화한다.
-- 팀원에게 보여주는 기준을 선택 가능하게 하여 팀 시너지 판단의 신뢰도를 높인다.
+- 본인 입력(`self`)과 관리자 입력(`manager`)을 분리 저장한다.
+- 조회 시점에 정책 기반 표시값을 계산해 일관된 의사결정을 지원한다.
+- 비관리자에게 관리자 입력 원본이 과도하게 노출되지 않도록 기본 보호값을 유지한다.
 
-## 2) 범위 (In / Out)
-### In-scope
-- self/manager 입력 이중화 및 공존
-- 평균/최저/최고/가중치 기반 산출
-- 표시 정책 선택(기본값: self만)
-- 정책 변경 이력 및 권한 기준 정리
+## 2) 용어
+- `self score`: `source=self` 데이터만으로 계산한 X/Y 점수
+- `manager score`: `source=manager` 데이터만으로 계산한 X/Y 점수
+- `weighted score`: self/manager 가중 합산 점수
+- `operational score`: 현재 시스템의 기준 점수(`matrix_scores`)
+- `display mode`: 화면/리포트에 노출할 점수 선택 규칙
 
-### Out-of-scope
-- 자동 추천/AI 평가 고도화
-- 팀 시나리오 저장/비교 고도화
+## 3) 정책 기본값
+| 구분 | 기본값 | 비고 |
+|---|---|---|
+| peer 화면(일반 사용자 간) | `self_only` | 기본 보호 정책 |
+| user 본인 상세 | `self_only` | 관리자 입력 원본 비기본 |
+| manager 운영 화면 | `weighted_mix` | 기본 가중치 적용 |
+| admin 운영 화면 | `weighted_mix` | 필요 시 `manager_only` 허용 |
+| 기본 가중치 | self 60 / manager 40 | 양쪽 점수가 모두 있을 때 |
 
----
-
-## 3) 사용자/역할
-- user: 본인 입력/조회, 기본값은 self 데이터만 열람
-- manager: self/manager 데이터 열람, manager 입력 가능
-- admin: 전 정책/로그 조회 및 변경 가능
-
----
-
-## 4) 데이터 모델
-- self/manager 입력 분리 테이블/컬럼 명시
-- 입력자 가중치, 타임스탬프 저장
-- 변경 이력/감사 로그(관리자 입력/승인 포함)
-
----
+## 4) 데이터 소스 및 선택 규칙
+1. 성향 입력: `trait_responses.source in ('self','manager')`
+2. 스킬 입력: `skill_assessments.source in ('self','manager')`
+3. 동일 소스 다건 입력은 최신 레코드 우선(`responded_at`/`updated_at` 기준)
+4. 둘 중 한 소스만 존재하면 해당 소스를 100%로 사용
+5. 둘 다 없으면 점수 미계산 상태로 표시한다.
 
 ## 5) 계산 규칙
-- 평균/최저/최고/가중치 등 산출 방식 정의
-- 기본 가중치 비율: **self 60 / manager 40**
-- 선택 가능 정책 vs 고정 정책 구분
-- 예외 규칙 (입력 누락/충돌)
+1. 정규화는 기존 규칙을 따른다.
+   - Y: 1~5 응답 합산을 0~100으로 변환
+   - X: proficiency 평균(1~10)을 0~100으로 변환
+2. `weighted_mix` 공식:
+   - `x = round(self_x * 0.6 + manager_x * 0.4, 2)`
+   - `y = round(self_y * 0.6 + manager_y * 0.4, 2)`
+3. manager 보정 RPC(`apply_matrix_override`)는 운영 점수 강제 수정 경로로 유지한다.
+4. v1에서는 표시 계산이 운영 점수 원본을 자동 덮어쓰지 않는다(조회 시 계산 우선).
 
----
+## 6) 표시 모드 정의
+- `self_only`: self score만 노출
+- `weighted_mix`: self/manager 가중 합산 노출
+- `manager_only`: manager score만 노출(관리자 전용)
 
-## 6) 표시 정책
-- 팀원에게 보여줄 값 선택: self만 / 혼합 / 관리자 선택
-- **기본 표시 정책: self만**
-- 정책 변경 이력과 적용 범위(팀/조직/프로젝트)
+### 표시 권한
+- `user`
+  - 본인: `self_only` 기본
+  - 타인: `self_only`만
+- `manager`
+  - 관리 범위 사용자: `self_only`, `weighted_mix`, `manager_only`
+- `admin`
+  - 전체 사용자: 모든 모드
 
----
+## 7) 정책 저장/변경 관리
+v1 운영 규칙:
+1. 기본 정책은 문서 고정값으로 시작한다.
+2. 정책 변경은 `admin` 승인 + 변경 이력 기록 후 적용한다.
+3. 변경 이력은 `admin_audit_log`에 `target_type='evaluation_policy'`로 기록한다.
 
-## 7) API/권한 (RLS 포함)
-- 필요한 API 엔드포인트(입력 분리/정책 조회/설정)
-- RPC 필요 여부
-- 권한 및 제약 조건
+v1.1 확장(후속 구현):
+- `evaluation_display_policies` 테이블 추가
+  - scope(`global|team`)
+  - display_mode defaults
+  - weight_self, weight_manager
+  - enabled_at, updated_by
 
----
+## 8) API/RLS 반영 지침
+1. 기존 입력 API는 `source` 필드를 유지한다.
+2. 조회 API에 `display_mode` 파라미터를 추가하되 역할 기반 허용값을 강제한다.
+3. 비관리자 요청에서 `manager_only` 지정 시 `403` 처리한다.
+4. 정책 변경 API는 `admin` 전용으로 제한한다.
+5. 운영 점수 변경은 기존 RPC 경로만 허용한다.
 
-## 8) UI/UX
-- 사용자 입력 화면
-- 관리자 평가 화면
-- 사용자 개인 그래프 (InBody 방식)
+## 9) UI/UX 지침
+1. 사용자 화면 기본값은 `self_only` 고정
+2. 관리자 화면에는 모드 토글(`self_only/weighted_mix/manager_only`) 제공
+3. `weighted_mix` 사용 시 가중치와 기준 시점을 명시한다.
+4. 관리자 입력이 없는 경우 "manager input unavailable" 상태 표시
 
----
+## 10) QA 체크리스트
+1. 비관리자가 manager 점수 원본에 접근할 수 없는지 확인
+2. 가중치 계산이 소수점 2자리로 일관 처리되는지 확인
+3. 단일 소스만 있을 때 fallback(100%) 동작 확인
+4. 정책 변경 이벤트가 감사 로그에 남는지 확인
+5. `qa:smoke` + 권한 회귀 테스트에서 기존 경로가 깨지지 않는지 확인
 
-## 9) 테스트/검증
-- 주요 시나리오
-- 실패 조건
-- QA 체크리스트
+## 11) 변경 이력
+- v1.0 (2026-02-27): 템플릿(v0)에서 운영 기준 문서로 확정

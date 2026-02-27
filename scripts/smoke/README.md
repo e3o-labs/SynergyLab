@@ -11,7 +11,13 @@ Quick smoke tests to verify RLS behavior using Supabase REST API.
 SUPABASE_URL=...
 SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...
-SUPABASE_DB_URL=... # optional, for auto SQL apply
+SUPABASE_DB_URL=... # optional, preferred for auto SQL apply
+DATABASE_URL=... # optional, alias for SUPABASE_DB_URL
+SUPABASE_DB_PASSWORD=... # optional fallback when DB URL is unavailable
+SUPABASE_DB_HOST=... # optional with SUPABASE_DB_PASSWORD (default: db.<project-ref>.supabase.co)
+SUPABASE_DB_PORT=5432
+SUPABASE_DB_USER=postgres
+SUPABASE_DB_NAME=postgres
 TEST_USER_EMAIL=...
 TEST_USER_PASSWORD=...
 TEST_MANAGER_EMAIL=...
@@ -22,7 +28,10 @@ SMOKE_CLEANUP=true
 Notes:
 - `SUPABASE_URL` and `SUPABASE_ANON_KEY` are auto-loaded from `demo/.env` when absent.
 - `SUPABASE_SERVICE_ROLE_KEY` and test account vars can be set in `scripts/smoke/.env`.
-- `SUPABASE_DB_URL` (or `DATABASE_URL`)을 설정하면 pre-user 스키마 미적용 시 SQL을 자동 적용합니다.
+- pre-user 자동 SQL 적용은 아래 둘 중 하나로 동작합니다.
+  - `SUPABASE_DB_URL` (or `DATABASE_URL`) 직접 제공
+  - `SUPABASE_DB_PASSWORD` 제공 (+ 선택: `SUPABASE_DB_HOST/PORT/USER/NAME`)
+  - `SUPABASE_DB_HOST` 미지정 시 `SUPABASE_URL`에서 project ref를 추출해 `db.<project-ref>.supabase.co`를 기본값으로 사용
 - Start by copying `scripts/smoke/.env.example` to `scripts/smoke/.env` and filling values.
 
 ## Run
@@ -49,6 +58,8 @@ npm --prefix demo run qa:smoke
   - `TEST_MANAGER_PASSWORD`
 - Optional for auto SQL apply:
   - `SUPABASE_DB_URL`
+  - `DATABASE_URL`
+  - or `SUPABASE_DB_PASSWORD` (+ optional `SUPABASE_DB_HOST/PORT/USER/NAME`)
 
 ## Notes
 - The script creates two teams and assigns one user to team A only.

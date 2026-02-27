@@ -42,3 +42,16 @@
 1. `qa:rls`, `qa:smoke` 통과
 2. 브랜치 보호 규칙에서 `QA Gate`를 Required Check로 고정
 3. 다음 세션 핸드오프/프롬프트 문서 최신화
+
+## 6) 상태 업데이트 (2026-02-27)
+- Phase A 결과: **완료**
+  - `npm --prefix demo run qa:rls` PASS
+  - `npm --prefix demo run qa:smoke` PASS
+  - WG-2 외부 블로커(`pre_users` 미적용) 해소
+- Go/No-Go 재판정: **Go**
+  - 기록: `docs/reports/multi-agent-decision-2026-02-26.md`
+- 다음 실행 포커스(Phase B):
+1. Policy: `docs/specs/evaluation-input-policy.md`
+2. Release: `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`
+3. WG-4 Ops: 브랜치 보호 규칙 적용 가이드
+4. Integrator: `README.md`, `ROADMAP.md`, `task.md`, `CHANGELOG.md` 최종 반영
