@@ -98,11 +98,13 @@
 
 ### GET /matrix
 - 설명: 전체 좌표 목록 (대시보드)
-- Query: `role`, `team`, `status`
+- Query: `role`, `team`, `status`, `display_mode(self_only|weighted_mix|manager_only)`
 - 응답: `{ data: [{ user_id, name, role, x_score, y_score, stats? }] }`
+- 권한: non-manager는 `display_mode=manager_only` 요청 불가(403)
 
 ### GET /matrix/{user_id}
 - 설명: 특정 사용자 좌표 및 히스토리
+- Query: `display_mode(self_only|weighted_mix|manager_only)`
 
 ### POST /matrix/{user_id}/recompute
 - 설명: 재계산
@@ -165,5 +167,6 @@
 ## 권한 메모
 - 관리자 엔드포인트: `/users`, `/surveys`, `/skills`, `/teams`, `/audit`
 - 대시보드 읽기: `/matrix`는 읽기 전용으로 공개 가능
+- `display_mode`는 역할 기반으로 제한 (`manager_only`는 manager/admin 전용)
 - 관리자 보정/승인은 RPC 또는 서비스 계층에서만 허용
 - 멤버 카드 엔드포인트는 초기 `manager/admin` 전용으로 운영

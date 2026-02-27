@@ -8,6 +8,8 @@
 - Added WG-4 operations guide for applying Branch Protection with QA Gate required checks (`docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`).
 - Synchronized integrator documents for Phase B kickoff (`README.md`, `ROADMAP.md`, `task.md`, `docs/plans/next-session-execution-plan-2026-02-26.md`, `docs/reports/next-session-handoff-2026-02-26.md`, `docs/reports/next-session-prompt-2026-02-26.md`).
 - Re-ran `npm --prefix demo run qa:smoke` after Phase B document integration and confirmed PASS with existing bundle-size warning retained.
+- Added policy-driven `display_mode` scaffolding in dashboard/API client with role-based mode restrictions and request propagation hooks (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/api-contract-v0.md`).
+- Re-ran `npm --prefix demo run qa:smoke` after `display_mode` integration and confirmed PASS.
 
 ## 2026-02-26
 - Added multi-agent Go/No-Go decision checklist with required gates, scoring rules, and orchestration recording template (`docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`).

@@ -22,6 +22,7 @@ import {
     postSurveyResponses,
     postSkills,
     getMatrix,
+    normalizeMatrixDisplayMode,
     getMatrixScore,
     upsertMatrixScores,
     getProfile,
@@ -146,6 +147,11 @@ const DEFAULT_SURVEY_ID = '8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10';
 const USER_STATUS_OPTIONS = ['active', 'inactive', 'leave'];
 const APP_ROLE_OPTIONS = ['user', 'manager', 'admin'];
 const TEAM_STATUS_OPTIONS = ['active', 'inactive', 'archived'];
+const MATRIX_DISPLAY_OPTIONS = [
+    { value: 'self_only', label: 'Self only' },
+    { value: 'weighted_mix', label: 'Weighted mix' },
+    { value: 'manager_only', label: 'Manager only' },
+];
 
 // --- 2. Helper Components ---
 
@@ -195,6 +201,7 @@ export default function SynergyLabDashboard() {
     const [authPassword, setAuthPassword] = useState('');
     const [authUser, setAuthUser] = useState(null);
     const [authRole, setAuthRole] = useState(null);
+    const [matrixDisplayMode, setMatrixDisplayMode] = useState('self_only');
     const [authStatus, setAuthStatus] = useState(null);
     const [adminUsers, setAdminUsers] = useState([]);
     const [adminUsersLoading, setAdminUsersLoading] = useState(false);
@@ -289,7 +296,26 @@ export default function SynergyLabDashboard() {
     }, [authUser?.id]);
 
     const canUseAdminActions = authRole === 'manager' || authRole === 'admin';
+    const canUseAdvancedDisplayMode = authRole === 'manager' || authRole === 'admin';
     const isAdmin = authRole === 'admin';
+    const effectiveMatrixDisplayMode = useMemo(
+        () => normalizeMatrixDisplayMode(matrixDisplayMode, authRole ?? 'user'),
+        [matrixDisplayMode, authRole]
+    );
+
+    useEffect(() => {
+        if (!authRole) return;
+        setMatrixDisplayMode((prev) => {
+            const normalized = normalizeMatrixDisplayMode(prev, authRole);
+            if (normalized !== prev) {
+                return normalized;
+            }
+            if ((authRole === 'manager' || authRole === 'admin') && prev === 'self_only') {
+                return 'weighted_mix';
+            }
+            return prev;
+        });
+    }, [authRole]);
 
     useEffect(() => {
         if (!isConfigured) return;
@@ -297,7 +323,10 @@ export default function SynergyLabDashboard() {
         const loadMatrix = async () => {
             try {
                 setDataStatus({ error: null, loading: true });
-                const res = await getMatrix();
+                const res = await getMatrix({
+                    displayMode: effectiveMatrixDisplayMode,
+                    appRole: authRole ?? 'user',
+                });
                 const list = Array.isArray(res?.data) ? res.data : res;
                 const mapped = Array.isArray(list) ? list.map(normalizeUser) : [];
                 if (!cancelled) {
@@ -315,7 +344,7 @@ export default function SynergyLabDashboard() {
         return () => {
             cancelled = true;
         };
-    }, [isConfigured]);
+    }, [authRole, effectiveMatrixDisplayMode, isConfigured]);
 
     const activeSelectedUser = useMemo(() => {
         if (!selectedUser) return null;
@@ -1096,6 +1125,35 @@ VITE_SUPABASE_ANON_KEY=
                             <Compass className="w-5 h-5 text-indigo-400" /> Synergy Matrix
                         </h2>
                         <p className="text-xs text-slate-400">X축: 직무 역량 / Y축: 업무 성향</p>
+                        <div className="mt-2">
+                            <p className="text-[11px] text-slate-400">
+                                표시 모드: <span className="text-slate-200">{effectiveMatrixDisplayMode}</span>
+                            </p>
+                            <div className="mt-1 flex flex-wrap gap-1">
+                                {MATRIX_DISPLAY_OPTIONS
+                                    .filter((option) => canUseAdvancedDisplayMode || option.value === 'self_only')
+                                    .map((option) => (
+                                        <button
+                                            key={option.value}
+                                            onClick={() => setMatrixDisplayMode(option.value)}
+                                            className={`px-2 py-1 rounded text-[11px] border ${effectiveMatrixDisplayMode === option.value
+                                                ? 'bg-indigo-500/30 border-indigo-400 text-indigo-100'
+                                                : 'bg-slate-800 border-slate-600 text-slate-300 hover:border-slate-400'
+                                                }`}
+                                        >
+                                            {option.label}
+                                        </button>
+                                    ))}
+                            </div>
+                            <p className="mt-1 text-[10px] text-slate-500">
+                                요청 시 display mode/role 정보를 함께 전달합니다.
+                            </p>
+                            {!canUseAdvancedDisplayMode && (
+                                <p className="text-[10px] text-slate-500">
+                                    manager/admin 계정에서만 mixed/manager 모드 사용 가능
+                                </p>
+                            )}
+                        </div>
                     </div>
 
                     <div className="flex-1 min-h-[500px]">

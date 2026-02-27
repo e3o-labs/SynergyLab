@@ -4,6 +4,16 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 const restBase = SUPABASE_URL ? `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1` : '';
+const MATRIX_DISPLAY_MODES = ['self_only', 'weighted_mix', 'manager_only'];
+const PRIVILEGED_ROLES = new Set(['manager', 'admin']);
+
+export function normalizeMatrixDisplayMode(displayMode, appRole = 'user') {
+  const mode = MATRIX_DISPLAY_MODES.includes(displayMode) ? displayMode : 'self_only';
+  if (!PRIVILEGED_ROLES.has(appRole)) {
+    return 'self_only';
+  }
+  return mode;
+}
 
 function formatErrorMessage(text, status) {
   if (!text) return `HTTP ${status}`;
@@ -61,8 +71,17 @@ export async function getProfile(userId) {
   return Array.isArray(rows) && rows.length ? rows[0] : null;
 }
 
-export async function getMatrix() {
-  return request('GET', '/matrix_scores?select=user_id,x_score,y_score,profiles(name,role)');
+export async function getMatrix({ displayMode = 'self_only', appRole = 'user' } = {}) {
+  const normalizedMode = normalizeMatrixDisplayMode(displayMode, appRole);
+  return request(
+    'GET',
+    '/matrix_scores?select=user_id,x_score,y_score,profiles(name,role)',
+    undefined,
+    {
+      'X-Display-Mode': normalizedMode,
+      'X-Viewer-Role': appRole || 'user',
+    }
+  );
 }
 
 export async function getMatrixScore(userId) {
