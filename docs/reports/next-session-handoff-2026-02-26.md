@@ -61,3 +61,18 @@
    - 기록: `docs/reports/multi-agent-decision-2026-02-26.md`
 4. 다음 세션 시작 우선순위
    - Phase B 병렬 트랙 착수(Policy / Release / WG-4 Ops / Integrator)
+
+## 8) 추가 업데이트 (2026-02-27, Policy 서버측 경로)
+1. 반영 사항
+   - `display_mode` 서버측 조회 SQL 초안 추가
+     - `docs/specs/display-mode-update-2026-02-27.sql`
+   - API 클라이언트 조회 경로를 RPC 우선으로 전환
+     - `demo/src/api/apiClient.js`: `POST /rpc/get_matrix_view` 우선, 미배포 환경은 기존 `matrix_scores` fallback
+   - 정책/API 문서 동기화
+     - `docs/specs/api-contract-v0.md`
+     - `docs/specs/evaluation-input-policy.md`
+2. 게이트 확인
+   - `npm --prefix demo run qa:smoke` -> PASS
+3. 남은 작업
+   - `weighted_mix`/`manager_only` 모드별 실제 점수 집계 쿼리 연결
+   - GitHub Branch Protection `QA Gate` Required checks 실제 적용(리포지토리 관리자 권한 필요)

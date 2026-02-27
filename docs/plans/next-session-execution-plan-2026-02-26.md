@@ -55,3 +55,13 @@
 2. Release: `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`
 3. WG-4 Ops: 브랜치 보호 규칙 적용 가이드
 4. Integrator: `README.md`, `ROADMAP.md`, `task.md`, `CHANGELOG.md` 최종 반영
+
+## 7) 진행 업데이트 (2026-02-27, 추가)
+- Policy 서버측 조회 경로 1차 적용
+  - SQL 추가: `docs/specs/display-mode-update-2026-02-27.sql`
+  - 클라이언트 조회 경로: `/rpc/get_matrix_view` 우선 + 레거시 fallback 유지
+- 재검증
+  - `npm --prefix demo run qa:smoke` PASS
+- 잔여 포커스
+1. `weighted_mix`/`manager_only` 모드의 실제 소스 집계 산출 로직 연결
+2. GitHub Branch Protection `QA Gate` Required checks 실제 적용(운영 계정 권한으로 수행)

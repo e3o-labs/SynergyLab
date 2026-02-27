@@ -11,12 +11,13 @@
 
 ## next
 - [운영/P0] Phase B 병렬 트랙 실작업 착수(Policy API/UI 구현, Release 법무 확정, WG-4 설정 적용, Integrator 통합)
-- [정책/P1] `display_mode` 서버측 enforcement 구현(RLS/쿼리 레이어) 및 모드별 실제 점수 산출 로직 연결
+- [정책/P1] `display_mode` 모드별 실제 점수 산출 로직 연결(`weighted_mix`/`manager_only` source 집계) 및 운영 점수 동기화 전략 확정
 - [Release/P1] `LICENSE` 최종 라이선스 유형 확정(법무/운영 승인)
 - [WG-4/P1] GitHub Branch Protection에 `QA Gate` Required checks 실제 적용 + 검증 로그 기록
 - [성능/P2] 번들 크기 경고(약 797 kB) 해소용 코드 스플리팅 적용
 
 ## done (2026-01-30~2026-02-27)
+- [정책/P1] `display_mode` 서버측 조회 경로 1차 구현: `normalize_matrix_display_mode`/`get_matrix_view` SQL 추가 + API 클라이언트 RPC 우선 조회/레거시 fallback 연결 (`docs/specs/display-mode-update-2026-02-27.sql`, `demo/src/api/apiClient.js`)
 - [정책/P1] `display_mode` UI/API 클라이언트 훅 반영(권한 기반 모드 제한 + 요청 헤더 전달) 및 QA 스모크 통과 (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/api-contract-v0.md`)
 - [운영/P0] Phase B 문서 반영 이후 통합 게이트 재검증 PASS (`npm --prefix demo run qa:smoke`)
 - [운영/P0] Phase B 문서 트랙 완료: 평가 입력/표시 정책 v1.0 확정 + Release 메타 문서 + 브랜치 보호 적용 가이드 + 공통 문서 동기화 (`docs/specs/evaluation-input-policy.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`, `README.md`, `ROADMAP.md`, `task.md`, `CHANGELOG.md`)

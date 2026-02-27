@@ -28,6 +28,7 @@ npm run dev
 - Specs: `docs/specs/member-card-foundation.md`
 - Specs: `docs/specs/member-card-update-2026-02-24.sql`
 - Specs: `docs/specs/pre-user-update-2026-02-26.sql`
+- Specs: `docs/specs/display-mode-update-2026-02-27.sql`
 - Plans: `docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`

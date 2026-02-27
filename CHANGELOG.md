@@ -10,6 +10,9 @@
 - Re-ran `npm --prefix demo run qa:smoke` after Phase B document integration and confirmed PASS with existing bundle-size warning retained.
 - Added policy-driven `display_mode` scaffolding in dashboard/API client with role-based mode restrictions and request propagation hooks (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/api-contract-v0.md`).
 - Re-ran `npm --prefix demo run qa:smoke` after `display_mode` integration and confirmed PASS.
+- Added additive SQL spec for server-side display mode normalization and matrix read RPC (`docs/specs/display-mode-update-2026-02-27.sql`).
+- Switched matrix read client path to RPC-first (`/rpc/get_matrix_view`) with legacy `matrix_scores` fallback for non-migrated environments (`demo/src/api/apiClient.js`).
+- Re-ran `npm --prefix demo run qa:smoke` after server-side `display_mode` read-path update and confirmed PASS (bundle warning ~`799.26 kB` persists).
 
 ## 2026-02-26
 - Added multi-agent Go/No-Go decision checklist with required gates, scoring rules, and orchestration recording template (`docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`).

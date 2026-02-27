@@ -100,7 +100,9 @@
 - 설명: 전체 좌표 목록 (대시보드)
 - Query: `role`, `team`, `status`, `display_mode(self_only|weighted_mix|manager_only)`
 - 응답: `{ data: [{ user_id, name, role, x_score, y_score, stats? }] }`
-- 권한: non-manager는 `display_mode=manager_only` 요청 불가(403)
+- 구현(v1): Supabase RPC `POST /rpc/get_matrix_view` + Body `{ display_mode }`
+- 호환(v1): RPC 미배포 환경은 `GET /matrix_scores?select=user_id,x_score,y_score,profiles(name,role)` fallback 허용
+- 권한(v1): non-manager의 비허용 모드 요청은 서버에서 `self_only`로 정규화
 
 ### GET /matrix/{user_id}
 - 설명: 특정 사용자 좌표 및 히스토리
@@ -167,6 +169,6 @@
 ## 권한 메모
 - 관리자 엔드포인트: `/users`, `/surveys`, `/skills`, `/teams`, `/audit`
 - 대시보드 읽기: `/matrix`는 읽기 전용으로 공개 가능
-- `display_mode`는 역할 기반으로 제한 (`manager_only`는 manager/admin 전용)
+- `display_mode`는 역할 기반으로 제한되며 비허용 요청은 v1에서 `self_only`로 정규화
 - 관리자 보정/승인은 RPC 또는 서비스 계층에서만 허용
 - 멤버 카드 엔드포인트는 초기 `manager/admin` 전용으로 운영

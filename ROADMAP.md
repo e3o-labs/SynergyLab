@@ -50,6 +50,7 @@
 - Phase 2: 설문/스킬 입력 → 저장 → 표시 스모크 통과, 관리자 보정/승인 흐름은 운영 콘솔/스모크까지 1차 연계 완료.
 - Phase 3: 매트릭스/레이더/팀 시뮬레이터 UI와 지표 계산 표시 완료, 팀 시너지 리포트 v1 산출물/경고 규칙 정의 완료(운영 콘솔 렌더링 구현 후속).
 - Phase 4: 운영 콘솔 고도화 1차와 QA 게이트(`qa:smoke`) 통합 PASS 상태 확보, Phase B 문서 트랙(Policy/Release/WG-4 Ops) 착수 완료.
+- 정책: `display_mode` 서버측 조회 경로 1차(RPC `get_matrix_view` + 모드 정규화 함수) 연결 완료, 모드별 실산출 집계는 후속.
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -59,7 +60,7 @@
 
 ## Next (2026-02-27 우선순위)
 - WG-4: GitHub Branch Protection에 `QA Gate` required checks 실제 적용 및 검증 기록(운영 캡처/로그)
-- 정책: `evaluation-input-policy` v1.0 기준 API 파라미터(`display_mode`) 및 관리자 토글 UX 구현
+- 정책: `display_mode` 모드별 실제 점수 산출(`weighted_mix`/`manager_only` source 집계) 및 운영 점수 동기화 전략 확정
 - WG-3: 팀 시너지 리포트 v1 운영 콘솔 렌더링/저장/내보내기 구현
 - 성능: 번들 크기 경고 해소를 위한 코드 스플리팅/청크 전략 적용
 - Release: `LICENSE` 라이선스 유형 최종 확정(법무/운영 승인) 및 공개 문구 정제

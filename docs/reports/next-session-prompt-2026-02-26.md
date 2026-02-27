@@ -66,3 +66,22 @@
 2) 공통 파일은 Integrator만 수정
 3) merge 순서: WG-2 -> Policy -> Release -> WG-4 -> Integrator
 ```
+
+## Prompt D: Policy 서버측 경로 후속 (2026-02-27 기준)
+```text
+다음 문서를 읽고 Policy 후속 작업을 단일 트랙으로 진행:
+- docs/specs/display-mode-update-2026-02-27.sql
+- docs/specs/evaluation-input-policy.md
+- docs/specs/api-contract-v0.md
+- docs/reports/qa-report-2026-02-26.md
+- task.md
+
+현재 상태:
+- `display_mode` 조회 경로는 RPC 우선(`/rpc/get_matrix_view`) + fallback 적용 완료
+- `qa:smoke` PASS
+
+오늘 목표:
+1) `weighted_mix`/`manager_only` 실제 집계식 SQL 반영
+2) 클라이언트 fallback 제거 조건/시점 명시
+3) `npm --prefix demo run qa:smoke` 재검증 후 문서(task/changelog/qa-report) 갱신
+```
