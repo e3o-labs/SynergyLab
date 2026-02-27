@@ -13,6 +13,8 @@
 - Added additive SQL spec for server-side display mode normalization and matrix read RPC (`docs/specs/display-mode-update-2026-02-27.sql`).
 - Switched matrix read client path to RPC-first (`/rpc/get_matrix_view`) with legacy `matrix_scores` fallback for non-migrated environments (`demo/src/api/apiClient.js`).
 - Re-ran `npm --prefix demo run qa:smoke` after server-side `display_mode` read-path update and confirmed PASS (bundle warning ~`799.26 kB` persists).
+- Added follow-up SQL for mode-specific matrix aggregation from latest source records (`weighted_mix` 60/40, `manager_only` source-priority, operational fallback) (`docs/specs/display-mode-aggregation-update-2026-02-27.sql`).
+- Updated roadmap/task/handoff to mark Branch Protection as conditional for current solo worktree workflow, with mandatory adoption at collaboration/deployment transition.
 
 ## 2026-02-26
 - Added multi-agent Go/No-Go decision checklist with required gates, scoring rules, and orchestration recording template (`docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`).

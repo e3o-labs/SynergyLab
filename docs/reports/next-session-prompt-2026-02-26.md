@@ -38,7 +38,7 @@
 트랙:
 - Policy: docs/specs/evaluation-input-policy.md
 - Release: LICENSE, SECURITY.md, CONTRIBUTING.md
-- WG-4 Ops: 브랜치 보호 규칙 적용 가이드
+- WG-4 Ops: 브랜치 보호 규칙 적용 가이드(협업/배포 전환 시 적용)
 - Integrator: 공통 문서 최종 반영
 ```
 
@@ -71,6 +71,7 @@
 ```text
 다음 문서를 읽고 Policy 후속 작업을 단일 트랙으로 진행:
 - docs/specs/display-mode-update-2026-02-27.sql
+- docs/specs/display-mode-aggregation-update-2026-02-27.sql
 - docs/specs/evaluation-input-policy.md
 - docs/specs/api-contract-v0.md
 - docs/reports/qa-report-2026-02-26.md
@@ -78,10 +79,11 @@
 
 현재 상태:
 - `display_mode` 조회 경로는 RPC 우선(`/rpc/get_matrix_view`) + fallback 적용 완료
+- `weighted_mix`/`manager_only` 실집계 SQL 1차 반영 완료
 - `qa:smoke` PASS
 
 오늘 목표:
-1) `weighted_mix`/`manager_only` 실제 집계식 SQL 반영
+1) `display_mode` 운영 점수(`matrix_scores`) 동기화 전략 확정
 2) 클라이언트 fallback 제거 조건/시점 명시
 3) `npm --prefix demo run qa:smoke` 재검증 후 문서(task/changelog/qa-report) 갱신
 ```

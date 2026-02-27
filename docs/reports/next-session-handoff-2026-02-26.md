@@ -74,5 +74,16 @@
 2. 게이트 확인
    - `npm --prefix demo run qa:smoke` -> PASS
 3. 남은 작업
-   - `weighted_mix`/`manager_only` 모드별 실제 점수 집계 쿼리 연결
-   - GitHub Branch Protection `QA Gate` Required checks 실제 적용(리포지토리 관리자 권한 필요)
+   - `display_mode` 운영 점수(`matrix_scores`) 동기화 전략 확정 및 fallback 제거 조건 정의
+   - GitHub Branch Protection `QA Gate` Required checks는 협업/배포 전환 시점에 적용(리포지토리 관리자 권한 필요)
+
+## 9) 추가 업데이트 (2026-02-27, Policy 실집계 + 운영 기준 조정)
+1. 반영 사항
+   - `get_matrix_view` 모드별 실제 점수 집계 1차 연결
+     - `weighted_mix` 60/40
+     - `manager_only` manager source 우선
+     - source 부재 시 운영 점수 fallback
+     - 파일: `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
+2. 운영 기준 조정
+   - 현재 1인 개발(worktree + 수동 `qa:smoke`) 기준으로 Branch Protection은 조건부 보류
+   - 협업/배포 전환 시 `QA Gate` Required checks 적용으로 전환

@@ -103,6 +103,10 @@
 - 구현(v1): Supabase RPC `POST /rpc/get_matrix_view` + Body `{ display_mode }`
 - 호환(v1): RPC 미배포 환경은 `GET /matrix_scores?select=user_id,x_score,y_score,profiles(name,role)` fallback 허용
 - 권한(v1): non-manager의 비허용 모드 요청은 서버에서 `self_only`로 정규화
+- 집계(v1.1): 최신 source 레코드 기준으로 X/Y를 모드별 산출
+  - `self_only`: self source 우선(부재 시 운영 점수 fallback)
+  - `weighted_mix`: self/manager 동시 존재 시 60/40, 단일 source만 있으면 해당 source 100%
+  - `manager_only`: manager source 우선(부재 시 운영 점수 fallback)
 
 ### GET /matrix/{user_id}
 - 설명: 특정 사용자 좌표 및 히스토리

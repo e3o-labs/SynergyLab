@@ -44,6 +44,7 @@
    - `y = round(self_y * 0.6 + manager_y * 0.4, 2)`
 3. manager 보정 RPC(`apply_matrix_override`)는 운영 점수 강제 수정 경로로 유지한다.
 4. v1에서는 표시 계산이 운영 점수 원본을 자동 덮어쓰지 않는다(조회 시 계산 우선).
+5. v1.1에서는 `get_matrix_view`에서 최신 source 기반 모드별 계산을 수행하고, source 부재 시 운영 점수 fallback을 유지한다.
 
 ## 6) 표시 모드 정의
 - `self_only`: self score만 노출
@@ -94,3 +95,4 @@ v1.1 확장(후속 구현):
 
 ## 11) 변경 이력
 - v1.0 (2026-02-27): 템플릿(v0)에서 운영 기준 문서로 확정
+- v1.1 (2026-02-27): `get_matrix_view` 모드별 실집계(`weighted_mix`/`manager_only`) 1차 구현 및 fallback 규칙 명시

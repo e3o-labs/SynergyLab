@@ -3,6 +3,8 @@
 -- Prerequisite:
 --   - docs/specs/supabase-schema.sql applied
 --   - docs/specs/rls-update-2026-01-30.sql applied
+-- Follow-up:
+--   - docs/specs/display-mode-aggregation-update-2026-02-27.sql
 
 begin;
 

@@ -4,19 +4,21 @@
 - [WG-2/P1] 비계정 대상 데이터 등록 모델 도입 (`pre_users` 스테이징 + 계정 매핑 RPC)
 - [WG-2/P1] 등록자/관리자/일반 사용자 권한 경계 확정 + 시나리오 스모크 자동화
 - [WG-3/P2] 팀 시너지 리포트 v1 UI/저장/내보내기 구현 범위 정의
-- [WG-4/P2] CI 게이트 보호 규칙 적용 (QA Gate 체크를 Required Status Check로 고정)
+- [WG-4/P3] 1인 개발 운영 기준에서 Branch Protection 보류/전환 조건 명시
 - [성능/P2] 번들 크기 경고 해소 (코드 스플리팅/청크 전략)
 - [Release/P1] MVP 게이트 기반 퍼블릭 공개 체크리스트 실행 준비 (`docs/plans/public-release-process.md`)
 - [운영/P0] 세션 시작 시 멀티에이전트 Go/No-Go 판정 기록 운영
 
 ## next
 - [운영/P0] Phase B 병렬 트랙 실작업 착수(Policy API/UI 구현, Release 법무 확정, WG-4 설정 적용, Integrator 통합)
-- [정책/P1] `display_mode` 모드별 실제 점수 산출 로직 연결(`weighted_mix`/`manager_only` source 집계) 및 운영 점수 동기화 전략 확정
+- [정책/P1] `display_mode` 운영 점수(`matrix_scores`) 동기화 전략 확정 및 fallback 제거 조건 정의
 - [Release/P1] `LICENSE` 최종 라이선스 유형 확정(법무/운영 승인)
-- [WG-4/P1] GitHub Branch Protection에 `QA Gate` Required checks 실제 적용 + 검증 로그 기록
+- [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 - [성능/P2] 번들 크기 경고(약 797 kB) 해소용 코드 스플리팅 적용
 
 ## done (2026-01-30~2026-02-27)
+- [운영/P0] 1인 개발(worktree 기반) 운영 정책에 맞춰 Branch Protection을 조건부 항목으로 조정(지금은 수동 `qa:smoke` 게이트 유지)
+- [정책/P1] `display_mode` 모드별 실제 점수 집계 1차 구현(`weighted_mix` 60/40, `manager_only` 소스 우선, 최신 source 레코드 기반 산출 + 운영점수 fallback) (`docs/specs/display-mode-aggregation-update-2026-02-27.sql`)
 - [정책/P1] `display_mode` 서버측 조회 경로 1차 구현: `normalize_matrix_display_mode`/`get_matrix_view` SQL 추가 + API 클라이언트 RPC 우선 조회/레거시 fallback 연결 (`docs/specs/display-mode-update-2026-02-27.sql`, `demo/src/api/apiClient.js`)
 - [정책/P1] `display_mode` UI/API 클라이언트 훅 반영(권한 기반 모드 제한 + 요청 헤더 전달) 및 QA 스모크 통과 (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/api-contract-v0.md`)
 - [운영/P0] Phase B 문서 반영 이후 통합 게이트 재검증 PASS (`npm --prefix demo run qa:smoke`)

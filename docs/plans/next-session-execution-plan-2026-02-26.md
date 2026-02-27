@@ -40,7 +40,7 @@
 
 ## 5) 완료 기준
 1. `qa:rls`, `qa:smoke` 통과
-2. 브랜치 보호 규칙에서 `QA Gate`를 Required Check로 고정
+2. 협업/배포 전환 시 브랜치 보호 규칙에서 `QA Gate`를 Required Check로 고정
 3. 다음 세션 핸드오프/프롬프트 문서 최신화
 
 ## 6) 상태 업데이트 (2026-02-27)
@@ -60,8 +60,11 @@
 - Policy 서버측 조회 경로 1차 적용
   - SQL 추가: `docs/specs/display-mode-update-2026-02-27.sql`
   - 클라이언트 조회 경로: `/rpc/get_matrix_view` 우선 + 레거시 fallback 유지
+- Policy 모드별 실제 집계 1차 적용
+  - SQL 추가: `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
+  - `weighted_mix` 60/40 + source 부재 시 fallback 규칙 반영
 - 재검증
   - `npm --prefix demo run qa:smoke` PASS
 - 잔여 포커스
-1. `weighted_mix`/`manager_only` 모드의 실제 소스 집계 산출 로직 연결
-2. GitHub Branch Protection `QA Gate` Required checks 실제 적용(운영 계정 권한으로 수행)
+1. `display_mode` 운영 점수(`matrix_scores`) 동기화 전략 확정 및 fallback 제거 조건 정의
+2. 협업/배포 전환 시 GitHub Branch Protection `QA Gate` Required checks 적용(운영 계정 권한으로 수행)
