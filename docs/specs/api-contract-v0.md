@@ -126,6 +126,13 @@
 - Body: `{ reason? }`
 - 서버 동작: `admin_audit_log` action=`approve` 기록
 
+### POST /matrix/sync
+- 설명: 표시 정책 기반 계산 결과를 운영 점수(`matrix_scores`)로 동기화
+- Body: `{ display_mode?, user_id? }`
+- 구현(v1.1): Supabase RPC `POST /rpc/sync_matrix_scores_from_display`
+- 권한: manager/admin 전용
+- 응답: `{ synced_count }`
+
 ## 5) 팀 및 시너지
 
 ### GET /teams

@@ -15,6 +15,7 @@
 - Re-ran `npm --prefix demo run qa:smoke` after server-side `display_mode` read-path update and confirmed PASS (bundle warning ~`799.26 kB` persists).
 - Added follow-up SQL for mode-specific matrix aggregation from latest source records (`weighted_mix` 60/40, `manager_only` source-priority, operational fallback) (`docs/specs/display-mode-aggregation-update-2026-02-27.sql`).
 - Updated roadmap/task/handoff to mark Branch Protection as conditional for current solo worktree workflow, with mandatory adoption at collaboration/deployment transition.
+- Added manager RPC spec to sync policy-derived display scores into operational `matrix_scores` (`docs/specs/matrix-score-sync-update-2026-02-27.sql`, `docs/specs/api-contract-v0.md`, `docs/specs/evaluation-input-policy.md`).
 
 ## 2026-02-26
 - Added multi-agent Go/No-Go decision checklist with required gates, scoring rules, and orchestration recording template (`docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`).

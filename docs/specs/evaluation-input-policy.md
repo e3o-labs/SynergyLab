@@ -73,6 +73,18 @@ v1.1 확장(후속 구현):
   - weight_self, weight_manager
   - enabled_at, updated_by
 
+## 7-1) 운영 점수 동기화 전략 (v1.1)
+1. 조회 정책(`get_matrix_view`)과 운영 점수(`matrix_scores`)는 기본적으로 분리 운영한다.
+2. 운영 리포트/외부 연동에 운영 점수가 필요할 때 관리자 RPC로 명시 동기화한다.
+   - RPC: `sync_matrix_scores_from_display(target_mode, target_user_id?)`
+   - 기본 모드: `weighted_mix`
+3. 동기화 실행 주체는 `manager/admin`으로 제한한다.
+4. 동기화 결과(`computed_by`)는 `sync:{mode}` 형식으로 남긴다.
+5. fallback 제거 조건:
+   - 모든 운영 환경에서 `display-mode-update` + `display-mode-aggregation-update` + `matrix-score-sync-update` 적용 완료
+   - 2회 이상 연속 릴리스에서 RPC 오류/누락 미발생
+   - 이후 클라이언트의 legacy `matrix_scores` fallback 제거
+
 ## 8) API/RLS 반영 지침
 1. 기존 입력 API는 `source` 필드를 유지한다.
 2. 조회 API에 `display_mode` 파라미터를 추가하되 역할 기반 허용값을 강제한다.

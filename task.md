@@ -11,12 +11,13 @@
 
 ## next
 - [운영/P0] Phase B 병렬 트랙 실작업 착수(Policy API/UI 구현, Release 법무 확정, WG-4 설정 적용, Integrator 통합)
-- [정책/P1] `display_mode` 운영 점수(`matrix_scores`) 동기화 전략 확정 및 fallback 제거 조건 정의
+- [정책/P1] `display_mode` 클라이언트 legacy fallback(`matrix_scores` direct read) 제거
 - [Release/P1] `LICENSE` 최종 라이선스 유형 확정(법무/운영 승인)
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 - [성능/P2] 번들 크기 경고(약 797 kB) 해소용 코드 스플리팅 적용
 
 ## done (2026-01-30~2026-02-27)
+- [정책/P1] 운영 점수(`matrix_scores`) 동기화 전략 확정: 관리자 RPC `sync_matrix_scores_from_display` 추가 + fallback 제거 조건 정의 (`docs/specs/matrix-score-sync-update-2026-02-27.sql`, `docs/specs/evaluation-input-policy.md`, `docs/specs/api-contract-v0.md`)
 - [운영/P0] 1인 개발(worktree 기반) 운영 정책에 맞춰 Branch Protection을 조건부 항목으로 조정(지금은 수동 `qa:smoke` 게이트 유지)
 - [정책/P1] `display_mode` 모드별 실제 점수 집계 1차 구현(`weighted_mix` 60/40, `manager_only` 소스 우선, 최신 source 레코드 기반 산출 + 운영점수 fallback) (`docs/specs/display-mode-aggregation-update-2026-02-27.sql`)
 - [정책/P1] `display_mode` 서버측 조회 경로 1차 구현: `normalize_matrix_display_mode`/`get_matrix_view` SQL 추가 + API 클라이언트 RPC 우선 조회/레거시 fallback 연결 (`docs/specs/display-mode-update-2026-02-27.sql`, `demo/src/api/apiClient.js`)
