@@ -18,7 +18,10 @@ declare
   mode text;
   synced_count integer;
 begin
-  if not public.is_manager() then
+  -- SQL Editor/service contexts may not include JWT (auth.uid() is null).
+  -- In that case, allow execution and rely on DB-level access controls.
+  -- For authenticated user contexts, enforce manager/admin.
+  if auth.uid() is not null and not public.is_manager() then
     raise exception 'permission denied';
   end if;
 
