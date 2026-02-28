@@ -61,7 +61,7 @@
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
 ## Next (2026-02-27 우선순위)
+- WG-3: 팀 시너지 리포트 v1 실행계획 기준으로 DB/RPC + 운영 콘솔 렌더링/저장/내보내기 완료 (`docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`)
 - WG-4: 협업/배포 전환 시점에 GitHub Branch Protection `QA Gate` required checks 적용 및 검증 기록
-- WG-3: 팀 시너지 리포트 v1 운영 콘솔 렌더링/저장/내보내기 구현
 - Release: `LICENSE` 라이선스 유형 최종 확정(법무/운영 승인) 및 공개 문구 정제
 - 공개: MVP 게이트 충족 전까지 저장소 Private 유지, 충족 시 공개 프로세스 실행

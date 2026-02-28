@@ -19,6 +19,7 @@
 - Removed legacy `matrix_scores` direct-read fallback from matrix client path and switched to RPC-only read (`demo/src/api/apiClient.js`).
 - Relaxed `sync_matrix_scores_from_display` permission guard for SQL Editor/service contexts (`auth.uid()` null), while keeping manager/admin enforcement for authenticated user contexts (`docs/specs/matrix-score-sync-update-2026-02-27.sql`).
 - Resolved bundle-size warning by applying Vite manual chunk splitting (vendor-core/recharts/supabase/icons) and confirmed `qa:smoke` PASS without >500 kB chunk warning (`demo/vite.config.js`).
+- Added WG-3 completion execution plan for team synergy report v1 (DB/RPC, admin console render/save/export, QA/doc sync) (`docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`).
 
 ## 2026-02-26
 - Added multi-agent Go/No-Go decision checklist with required gates, scoring rules, and orchestration recording template (`docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`).
