@@ -2,7 +2,6 @@
 
 ## now (2026-02-28 기준)
 - [WG-2/P1] 비계정 대상 데이터 등록 모델 도입 (`pre_users` 스테이징 + 계정 매핑 RPC)
-- [WG-2/P1] 등록자/관리자/일반 사용자 권한 경계 확정 + 시나리오 스모크 자동화
 - [WG-3/P1] 팀 시너지 리포트 v1 운영 고정(실사용 피드백 수집 + 경고 문구/내보내기 포맷 미세조정)
 - [WG-4/P3] 1인 개발 운영 기준에서 Branch Protection 보류/전환 조건 명시
 - [성능/P2] 번들 크기 경고 해소 (코드 스플리팅/청크 전략)
@@ -15,6 +14,7 @@
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 
 ## done (2026-01-30~2026-02-28)
+- [WG-2/P1] 등록자/관리자/일반 사용자 pre-user 권한 경계 스모크 자동화 확장 (`map_pre_user_to_account` 매핑/매핑 후 수정 차단/이력 접근 경계) + `qa:rls`/`qa:smoke` PASS (`scripts/smoke/rls-smoke.mjs`)
 - [WG-3/P1] `team-synergy-report-update-2026-02-28.sql` Supabase 적용 완료 + 실환경 기준 `qa:admin`/`qa:smoke` 통과 확인
 - [WG-3/P1] 관리자 스모크(`qa:admin`)에 팀 시너지 리포트 조회/재계산/이력 검증 경로 확장 (`scripts/smoke/admin-console-smoke.mjs`)
 - [WG-3/P1] 팀 시너지 리포트 v1 구현 1차 완료: DB/RPC 스펙 SQL + API client + 운영 콘솔 리포트 조회/재계산/JSON 내보내기 UI 반영 (`docs/specs/team-synergy-report-update-2026-02-28.sql`, `demo/src/api/apiClient.js`, `demo/src/SynergyLabDashboard.jsx`, `docs/specs/api-contract-v0.md`, `docs/specs/team-synergy-metrics.md`)

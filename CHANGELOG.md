@@ -9,6 +9,8 @@
 - Fixed WG-3 SQL ambiguity (`member_count`) in `get_team_synergy_report` and re-applied migration safely via `create or replace`.
 - Extended admin smoke permission helper to treat RPC `P0001 permission denied` as expected forbidden outcome and added WG-3 recompute negative-path validation (`scripts/smoke/admin-console-smoke.mjs`).
 - Re-ran `npm --prefix demo run qa:admin` and `npm --prefix demo run qa:smoke` after Supabase SQL re-apply and confirmed PASS.
+- Expanded `qa:rls` pre-user coverage for WG-2 role boundaries (user/registrar/manager) including `map_pre_user_to_account` flow and mapped-row protection checks (`scripts/smoke/rls-smoke.mjs`).
+- Re-ran `npm --prefix demo run qa:rls` and `npm --prefix demo run qa:smoke` after WG-2 smoke expansion and confirmed PASS.
 
 ## 2026-02-27
 - Confirmed pre-user staging schema application on Supabase and re-ran QA gates to green: `npm --prefix demo run qa:rls` PASS, `npm --prefix demo run qa:smoke` PASS (`docs/reports/qa-report-2026-02-26.md`).
