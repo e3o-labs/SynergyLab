@@ -13,9 +13,9 @@
 - [운영/P0] Phase B 병렬 트랙 실작업 착수(Policy API/UI 구현, Release 법무 확정, WG-4 설정 적용, Integrator 통합)
 - [Release/P1] `LICENSE` 최종 라이선스 유형 확정(법무/운영 승인)
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
-- [성능/P2] 번들 크기 경고(약 797 kB) 해소용 코드 스플리팅 적용
 
 ## done (2026-01-30~2026-02-27)
+- [성능/P2] Vite manual chunk 전략으로 번들 크기 경고 해소(모든 청크 < 500 kB) 및 `qa:smoke` 재검증 PASS (`demo/vite.config.js`)
 - [정책/P1] `display_mode` 클라이언트 조회를 RPC 단일 경로로 전환(legacy `matrix_scores` fallback 제거) (`demo/src/api/apiClient.js`)
 - [정책/P1] 운영 점수(`matrix_scores`) 동기화 전략 확정: 관리자 RPC `sync_matrix_scores_from_display` 추가 + fallback 제거 조건 정의 (`docs/specs/matrix-score-sync-update-2026-02-27.sql`, `docs/specs/evaluation-input-policy.md`, `docs/specs/api-contract-v0.md`)
 - [운영/P0] 1인 개발(worktree 기반) 운영 정책에 맞춰 Branch Protection을 조건부 항목으로 조정(지금은 수동 `qa:smoke` 게이트 유지)

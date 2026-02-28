@@ -52,6 +52,7 @@
 - Phase 4: 운영 콘솔 고도화 1차와 QA 게이트(`qa:smoke`) 통합 PASS 상태 확보, Phase B 문서 트랙(Policy/Release/WG-4 Ops) 착수 완료.
 - 정책: `display_mode` 서버측 조회 경로 1차(RPC `get_matrix_view` + 모드 정규화 함수) 및 모드별 실산출 집계 1차(`weighted_mix`/`manager_only`) 연결 완료.
 - WG-4: Branch Protection은 1인 개발(worktree + 수동 `qa:smoke`) 기준으로 조건부 보류, 협업/배포 전환 시 필수 적용.
+- 성능: Vite manual chunk 분할 적용으로 빌드 청크 경고(>500 kB) 해소 완료.
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -62,6 +63,5 @@
 ## Next (2026-02-27 우선순위)
 - WG-4: 협업/배포 전환 시점에 GitHub Branch Protection `QA Gate` required checks 적용 및 검증 기록
 - WG-3: 팀 시너지 리포트 v1 운영 콘솔 렌더링/저장/내보내기 구현
-- 성능: 번들 크기 경고 해소를 위한 코드 스플리팅/청크 전략 적용
 - Release: `LICENSE` 라이선스 유형 최종 확정(법무/운영 승인) 및 공개 문구 정제
 - 공개: MVP 게이트 충족 전까지 저장소 Private 유지, 충족 시 공개 프로세스 실행

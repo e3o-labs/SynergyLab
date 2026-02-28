@@ -18,6 +18,7 @@
 - Added manager RPC spec to sync policy-derived display scores into operational `matrix_scores` (`docs/specs/matrix-score-sync-update-2026-02-27.sql`, `docs/specs/api-contract-v0.md`, `docs/specs/evaluation-input-policy.md`).
 - Removed legacy `matrix_scores` direct-read fallback from matrix client path and switched to RPC-only read (`demo/src/api/apiClient.js`).
 - Relaxed `sync_matrix_scores_from_display` permission guard for SQL Editor/service contexts (`auth.uid()` null), while keeping manager/admin enforcement for authenticated user contexts (`docs/specs/matrix-score-sync-update-2026-02-27.sql`).
+- Resolved bundle-size warning by applying Vite manual chunk splitting (vendor-core/recharts/supabase/icons) and confirmed `qa:smoke` PASS without >500 kB chunk warning (`demo/vite.config.js`).
 
 ## 2026-02-26
 - Added multi-agent Go/No-Go decision checklist with required gates, scoring rules, and orchestration recording template (`docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`).
