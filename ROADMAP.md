@@ -54,6 +54,7 @@
 - WG-4: Branch Protection은 1인 개발(worktree + 수동 `qa:smoke`) 기준으로 조건부 보류, 협업/배포 전환 시 필수 적용.
 - 성능: Vite manual chunk 분할 적용으로 빌드 청크 경고(>500 kB) 해소 완료.
 - WG-3: 팀 시너지 리포트 v1 구현 1차(DB/RPC 스펙 + 운영 콘솔 리포트 조회/재계산/JSON 내보내기 UI) 반영 완료. 실환경 SQL 적용/검증 후 운영 고정 예정.
+- WG-3: 팀 시너지 리포트 v1 SQL을 Supabase에 적용했고, 확장된 `qa:admin`/`qa:smoke`까지 PASS 확인.
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -62,7 +63,7 @@
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
 ## Next (2026-02-28 우선순위)
-- WG-3: `team-synergy-report-update-2026-02-28.sql` Supabase 적용 + 운영 콘솔 실데이터 검증 + admin 스모크 시나리오 확장
+- WG-3: 운영 고정 단계(실사용 피드백 기반 경고 문구/내보내기 포맷 개선, 필요 시 report_version v1.1)
 - WG-4: 협업/배포 전환 시점에 GitHub Branch Protection `QA Gate` required checks 적용 및 검증 기록
 - Release: `LICENSE` 라이선스 유형 최종 확정(법무/운영 승인) 및 공개 문구 정제
 - 공개: MVP 게이트 충족 전까지 저장소 Private 유지, 충족 시 공개 프로세스 실행

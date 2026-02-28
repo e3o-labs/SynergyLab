@@ -85,7 +85,7 @@ begin
   role_metrics as (
     select
       coalesce(
-        1 - sum(power(rc.cnt / nullif((select member_count from base)::numeric, 0), 2)),
+        1 - sum(power(rc.cnt / nullif((select b.member_count from base b)::numeric, 0), 2)),
         0
       )::numeric as simpson,
       count(*)::integer as role_bucket_count

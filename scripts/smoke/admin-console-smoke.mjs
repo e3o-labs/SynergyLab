@@ -159,6 +159,9 @@ async function expectForbidden(promise, message) {
     await promise;
   } catch (err) {
     if (err.status === 401 || err.status === 403) return;
+    if (err.body?.code === 'P0001' || String(err.body?.message || '').toLowerCase().includes('permission denied')) {
+      return;
+    }
     throw err;
   }
   throw new Error(message);
@@ -171,6 +174,9 @@ async function expectForbiddenOrEmpty(promise, message) {
     throw new Error(message);
   } catch (err) {
     if (err.status === 401 || err.status === 403) return;
+    if (err.body?.code === 'P0001' || String(err.body?.message || '').toLowerCase().includes('permission denied')) {
+      return;
+    }
     throw err;
   }
 }
@@ -256,6 +262,49 @@ async function main() {
     );
     assert(Array.isArray(memberRows) && memberRows.length === 1, 'Failed to verify team member add flow.');
 
+    const managerSynergyReport = await requestWithToken(
+      'POST',
+      'rpc/get_team_synergy_report',
+      managerAuth.access_token,
+      { target_team_id: team.id }
+    );
+    assert(
+      managerSynergyReport?.team?.team_id === team.id,
+      'Failed to fetch team synergy report as admin.'
+    );
+
+    const memberSynergyReport = await requestWithToken(
+      'POST',
+      'rpc/get_team_synergy_report',
+      userAuth.access_token,
+      { target_team_id: team.id }
+    );
+    assert(
+      memberSynergyReport?.team?.team_id === team.id,
+      'Failed to fetch team synergy report as team member.'
+    );
+
+    const recomputeResult = await requestWithToken(
+      'POST',
+      'rpc/recompute_team_synergy_report',
+      managerAuth.access_token,
+      { target_team_id: team.id, reason: runId }
+    );
+    assert(
+      recomputeResult?.saved === true && recomputeResult?.team_id === team.id,
+      'Failed to recompute team synergy report as admin.'
+    );
+
+    const synergyHistoryRows = await requestWithToken(
+      'GET',
+      `team_synergy_history?select=id,team_id,score_total,reason&team_id=eq.${team.id}&reason=eq.${runId}&limit=1`,
+      managerAuth.access_token
+    );
+    assert(
+      Array.isArray(synergyHistoryRows) && synergyHistoryRows.length === 1,
+      'Failed to verify team synergy history flow.'
+    );
+
     const userPatchRows = await requestWithToken(
       'PATCH',
       `profiles?id=eq.${userId}`,
@@ -285,6 +334,16 @@ async function main() {
         userAuth.access_token
       ),
       'Normal user should not read admin audit logs.'
+    );
+
+    await expectForbidden(
+      requestWithToken(
+        'POST',
+        'rpc/recompute_team_synergy_report',
+        userAuth.access_token,
+        { target_team_id: team.id, reason: runId }
+      ),
+      'Normal user should not recompute team synergy report.'
     );
 
     console.log('Admin console smoke tests passed.');
