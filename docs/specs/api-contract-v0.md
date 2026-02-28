@@ -160,10 +160,17 @@
 - 설명: 팀 시너지 점수 및 지표 조회
 - 응답: `{ score_total, balance_index, role_diversity, psychological_safety_proxy }`
 - 계산 규칙: `docs/specs/team-synergy-metrics.md`
+- 구현(v1): Supabase RPC `POST /rpc/get_team_synergy_report` + Body `{ target_team_id }`
 
 ### POST /teams/{id}/synergy/recompute
 - 설명: 팀 시너지 재계산
 - Body: `{ reason? }`
+- 구현(v1): Supabase RPC `POST /rpc/recompute_team_synergy_report` + Body `{ target_team_id, reason? }`
+- 서버 동작: `team_synergy_scores` upsert + `team_synergy_history` append
+
+### GET /teams/{id}/synergy/history
+- 설명: 팀 시너지 재계산 이력 조회
+- 응답: `{ data: [{ id, team_id, score_total, metrics_json, reason, created_at }] }`
 
 ## 6) 관리자 감사 로그
 

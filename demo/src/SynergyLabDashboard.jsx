@@ -36,6 +36,9 @@ import {
     getTeamMembers,
     upsertTeamMember,
     deactivateTeamMember,
+    getTeamSynergyReport,
+    recomputeTeamSynergyReport,
+    getTeamSynergyHistory,
     getAdminAuditLogs,
 } from './api/apiClient.js';
 import { supabase } from './api/supabaseClient.js';
@@ -236,6 +239,13 @@ export default function SynergyLabDashboard() {
     const [adminTeamMembersError, setAdminTeamMembersError] = useState(null);
     const [adminTeamMemberSubmitting, setAdminTeamMemberSubmitting] = useState(false);
     const [adminTeamMemberRemovingId, setAdminTeamMemberRemovingId] = useState('');
+    const [adminTeamSynergyReport, setAdminTeamSynergyReport] = useState(null);
+    const [adminTeamSynergyHistory, setAdminTeamSynergyHistory] = useState([]);
+    const [adminTeamSynergyLoading, setAdminTeamSynergyLoading] = useState(false);
+    const [adminTeamSynergyError, setAdminTeamSynergyError] = useState(null);
+    const [adminTeamSynergyReason, setAdminTeamSynergyReason] = useState('');
+    const [adminTeamSynergyRecomputing, setAdminTeamSynergyRecomputing] = useState(false);
+    const [adminTeamSynergyStatus, setAdminTeamSynergyStatus] = useState(null);
     const [adminAuditLogs, setAdminAuditLogs] = useState([]);
     const [adminAuditLoading, setAdminAuditLoading] = useState(false);
     const [adminAuditError, setAdminAuditError] = useState(null);
@@ -405,6 +415,11 @@ export default function SynergyLabDashboard() {
         });
     }, [adminTeams, adminTeamQuery]);
 
+    const selectedAdminTeam = useMemo(
+        () => adminTeams.find((row) => row.id === adminSelectedTeamId) ?? null,
+        [adminTeams, adminSelectedTeamId]
+    );
+
     const filteredAdminAuditLogs = useMemo(() => {
         const query = adminAuditQuery.trim().toLowerCase();
         if (!query) return adminAuditLogs;
@@ -463,6 +478,31 @@ export default function SynergyLabDashboard() {
         }
     };
 
+    const loadAdminTeamSynergy = async (teamId) => {
+        if (!isAdmin) return;
+        if (!teamId) {
+            setAdminTeamSynergyReport(null);
+            setAdminTeamSynergyHistory([]);
+            setAdminTeamSynergyError(null);
+            return;
+        }
+        setAdminTeamSynergyLoading(true);
+        setAdminTeamSynergyError(null);
+        try {
+            const [reportRaw, historyRaw] = await Promise.all([
+                getTeamSynergyReport(teamId),
+                getTeamSynergyHistory(teamId, 10),
+            ]);
+            const report = reportRaw?.report ?? reportRaw;
+            setAdminTeamSynergyReport(report && typeof report === 'object' ? report : null);
+            setAdminTeamSynergyHistory(normalizeRows(historyRaw));
+        } catch (err) {
+            setAdminTeamSynergyError(err.message);
+        } finally {
+            setAdminTeamSynergyLoading(false);
+        }
+    };
+
     const loadAdminTeams = async () => {
         if (!isAdmin) return;
         setAdminTeamsLoading(true);
@@ -474,12 +514,18 @@ export default function SynergyLabDashboard() {
                 setAdminSelectedTeamId('');
                 setAdminTeamDraft(buildAdminTeamDraft(null));
                 setAdminTeamMembers([]);
+                setAdminTeamSynergyReport(null);
+                setAdminTeamSynergyHistory([]);
+                setAdminTeamSynergyError(null);
                 return;
             }
             const target = rows.find((row) => row.id === adminSelectedTeamId) ?? rows[0];
             setAdminSelectedTeamId(target.id);
             setAdminTeamDraft(buildAdminTeamDraft(target));
-            await loadAdminTeamMembers(target.id);
+            await Promise.all([
+                loadAdminTeamMembers(target.id),
+                loadAdminTeamSynergy(target.id),
+            ]);
         } catch (err) {
             setAdminTeamsError(err.message);
         } finally {
@@ -589,7 +635,67 @@ export default function SynergyLabDashboard() {
         setAdminSelectedTeamId(row.id);
         setAdminTeamDraft(buildAdminTeamDraft(row));
         setAdminTeamStatus(null);
-        await loadAdminTeamMembers(row.id);
+        setAdminTeamSynergyStatus(null);
+        await Promise.all([
+            loadAdminTeamMembers(row.id),
+            loadAdminTeamSynergy(row.id),
+        ]);
+    };
+
+    const recomputeAdminTeamSynergy = async () => {
+        setAdminTeamSynergyStatus(null);
+        if (!isAdmin) {
+            setAdminTeamSynergyStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!adminSelectedTeamId) {
+            setAdminTeamSynergyStatus({ type: 'error', message: '대상 팀을 선택하세요.' });
+            return;
+        }
+        setAdminTeamSynergyRecomputing(true);
+        try {
+            const result = await recomputeTeamSynergyReport({
+                teamId: adminSelectedTeamId,
+                reason: adminTeamSynergyReason.trim() || null,
+            });
+            const report = result?.report ?? result;
+            if (report && typeof report === 'object') {
+                setAdminTeamSynergyReport(report);
+            }
+            setAdminTeamSynergyReason('');
+            setAdminTeamSynergyStatus({ type: 'success', message: '팀 시너지 리포트를 재계산했습니다.' });
+            await Promise.all([
+                loadAdminTeamSynergy(adminSelectedTeamId),
+                loadAdminAudit(),
+            ]);
+        } catch (err) {
+            setAdminTeamSynergyStatus({ type: 'error', message: `팀 시너지 재계산 실패: ${err.message}` });
+        } finally {
+            setAdminTeamSynergyRecomputing(false);
+        }
+    };
+
+    const exportAdminTeamSynergyJson = () => {
+        setAdminTeamSynergyStatus(null);
+        if (!adminTeamSynergyReport) {
+            setAdminTeamSynergyStatus({ type: 'error', message: '내보낼 팀 시너지 리포트가 없습니다.' });
+            return;
+        }
+        const reportJson = JSON.stringify(adminTeamSynergyReport, null, 2);
+        const blob = new Blob([reportJson], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        const dateToken = new Date().toISOString().slice(0, 10);
+        const teamToken = selectedAdminTeam?.name
+            ? selectedAdminTeam.name.replace(/\s+/g, '-').toLowerCase()
+            : adminSelectedTeamId;
+        anchor.href = url;
+        anchor.download = `team-synergy-report-v1-${teamToken}-${dateToken}.json`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+        setAdminTeamSynergyStatus({ type: 'success', message: '팀 시너지 리포트 JSON을 내보냈습니다.' });
     };
 
     const submitCreateTeam = async () => {
@@ -675,7 +781,11 @@ export default function SynergyLabDashboard() {
                 roleInTeam: adminTeamMemberRole.trim() || null,
             });
             setAdminTeamStatus({ type: 'success', message: '팀 멤버가 반영되었습니다.' });
-            await Promise.all([loadAdminTeamMembers(adminSelectedTeamId), loadAdminAudit()]);
+            await Promise.all([
+                loadAdminTeamMembers(adminSelectedTeamId),
+                loadAdminTeamSynergy(adminSelectedTeamId),
+                loadAdminAudit(),
+            ]);
         } catch (err) {
             setAdminTeamStatus({ type: 'error', message: `팀 멤버 반영 실패: ${err.message}` });
         } finally {
@@ -702,7 +812,11 @@ export default function SynergyLabDashboard() {
                 userId: memberUserId,
             });
             setAdminTeamStatus({ type: 'success', message: '팀 멤버를 비활성화했습니다.' });
-            await Promise.all([loadAdminTeamMembers(adminSelectedTeamId), loadAdminAudit()]);
+            await Promise.all([
+                loadAdminTeamMembers(adminSelectedTeamId),
+                loadAdminTeamSynergy(adminSelectedTeamId),
+                loadAdminAudit(),
+            ]);
         } catch (err) {
             setAdminTeamStatus({ type: 'error', message: `팀 멤버 제외 실패: ${err.message}` });
         } finally {
@@ -811,6 +925,15 @@ export default function SynergyLabDashboard() {
         : teamSynergy.scoreTotal >= 40
             ? 'text-amber-400'
             : 'text-rose-400';
+
+    const adminTeamReportScore = adminTeamSynergyReport?.score ?? {};
+    const adminTeamReportQuadrant = adminTeamSynergyReport?.quadrant_distribution ?? {};
+    const adminTeamReportWarnings = Array.isArray(adminTeamSynergyReport?.warnings)
+        ? adminTeamSynergyReport.warnings
+        : [];
+    const adminTeamReportGeneratedAt = adminTeamSynergyReport?.generated_at
+        ? new Date(adminTeamSynergyReport.generated_at).toLocaleString('ko-KR')
+        : '-';
 
     const surveyScore = useMemo(() => {
         const sum = SURVEY_QUESTIONS.reduce((acc, q) => acc + Number(surveyValues[q.id] || 0), 0);
@@ -1916,6 +2039,135 @@ VITE_SUPABASE_ANON_KEY=
                                                 )}
                                             </div>
                                         </div>
+
+                                        <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                                            <div className="flex items-center justify-between gap-2 mb-3">
+                                                <p className="text-sm font-semibold">팀 시너지 리포트 v1</p>
+                                                <div className="flex flex-wrap gap-2">
+                                                    <button
+                                                        onClick={() => loadAdminTeamSynergy(adminSelectedTeamId)}
+                                                        disabled={!adminSelectedTeamId || adminTeamSynergyLoading}
+                                                        className="px-2.5 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    >
+                                                        {adminTeamSynergyLoading ? '조회 중...' : '리포트 새로고침'}
+                                                    </button>
+                                                    <button
+                                                        onClick={recomputeAdminTeamSynergy}
+                                                        disabled={!adminSelectedTeamId || adminTeamSynergyRecomputing}
+                                                        className="px-2.5 py-1.5 text-xs rounded bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    >
+                                                        {adminTeamSynergyRecomputing ? '재계산 중...' : '재계산/저장'}
+                                                    </button>
+                                                    <button
+                                                        onClick={exportAdminTeamSynergyJson}
+                                                        disabled={!adminTeamSynergyReport}
+                                                        className="px-2.5 py-1.5 text-xs rounded bg-emerald-600/90 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    >
+                                                        JSON 내보내기
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <label className="block text-xs mb-3">
+                                                재계산 사유(선택)
+                                                <input
+                                                    value={adminTeamSynergyReason}
+                                                    onChange={(e) => setAdminTeamSynergyReason(e.target.value)}
+                                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
+                                                    placeholder="예: 분기별 팀 구성 재평가"
+                                                />
+                                            </label>
+
+                                            {adminTeamSynergyError && (
+                                                <p className="text-xs text-rose-300 mb-2">리포트 조회 실패: {adminTeamSynergyError}</p>
+                                            )}
+
+                                            {!adminTeamSynergyReport ? (
+                                                <p className="text-xs text-slate-400">팀 선택 후 리포트를 조회하세요.</p>
+                                            ) : (
+                                                <div className="space-y-3">
+                                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                                                        <div className="bg-slate-800 border border-slate-700 rounded px-2 py-2">
+                                                            <p className="text-slate-400">총점</p>
+                                                            <p className="text-slate-100 font-semibold">{adminTeamReportScore.score_total ?? 0}점</p>
+                                                        </div>
+                                                        <div className="bg-slate-800 border border-slate-700 rounded px-2 py-2">
+                                                            <p className="text-slate-400">분면 균형</p>
+                                                            <p className="text-slate-100 font-semibold">{adminTeamReportScore.balance_index ?? 0}점</p>
+                                                        </div>
+                                                        <div className="bg-slate-800 border border-slate-700 rounded px-2 py-2">
+                                                            <p className="text-slate-400">역할 다양성</p>
+                                                            <p className="text-slate-100 font-semibold">{adminTeamReportScore.role_diversity ?? 0}점</p>
+                                                        </div>
+                                                        <div className="bg-slate-800 border border-slate-700 rounded px-2 py-2">
+                                                            <p className="text-slate-400">심리적 안전</p>
+                                                            <p className="text-slate-100 font-semibold">{adminTeamReportScore.psychological_safety_proxy ?? 0}점</p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">
+                                                        <div className="bg-slate-800 border border-slate-700 rounded px-2 py-1.5">Q1: {adminTeamReportQuadrant.q1 ?? 0}</div>
+                                                        <div className="bg-slate-800 border border-slate-700 rounded px-2 py-1.5">Q2: {adminTeamReportQuadrant.q2 ?? 0}</div>
+                                                        <div className="bg-slate-800 border border-slate-700 rounded px-2 py-1.5">Q3: {adminTeamReportQuadrant.q3 ?? 0}</div>
+                                                        <div className="bg-slate-800 border border-slate-700 rounded px-2 py-1.5">Q4: {adminTeamReportQuadrant.q4 ?? 0}</div>
+                                                    </div>
+
+                                                    <div className="text-xs text-slate-300">
+                                                        <p>생성 시각: {adminTeamReportGeneratedAt}</p>
+                                                        <p>팀: {selectedAdminTeam?.name ?? '-'} / 인원: {adminTeamSynergyReport?.team?.member_count ?? 0}</p>
+                                                    </div>
+
+                                                    <div className="bg-slate-800 border border-slate-700 rounded p-2">
+                                                        <p className="text-xs text-slate-400 mb-1">인사이트</p>
+                                                        <p className="text-sm text-indigo-200">{adminTeamSynergyReport?.insight_summary || '-'}</p>
+                                                    </div>
+
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs text-slate-400">Warnings</p>
+                                                        {adminTeamReportWarnings.length === 0 ? (
+                                                            <p className="text-xs text-emerald-300">경고 없음</p>
+                                                        ) : (
+                                                            adminTeamReportWarnings.map((warning) => (
+                                                                <div key={warning.warning_id} className="text-xs bg-slate-800 border border-slate-700 rounded px-2 py-2">
+                                                                    <p className={`${warning.severity === 'high' ? 'text-rose-300' : 'text-amber-300'} font-semibold`}>
+                                                                        {warning.warning_id} ({warning.severity})
+                                                                    </p>
+                                                                    <p className="text-slate-200">{warning.message}</p>
+                                                                    <p className="text-slate-400">{warning.suggested_action}</p>
+                                                                </div>
+                                                            ))
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            <div className="mt-3">
+                                                <p className="text-xs text-slate-400 mb-1">최근 이력</p>
+                                                {adminTeamSynergyLoading ? (
+                                                    <p className="text-xs text-slate-400">이력 조회 중...</p>
+                                                ) : adminTeamSynergyHistory.length === 0 ? (
+                                                    <p className="text-xs text-slate-500">이력이 없습니다.</p>
+                                                ) : (
+                                                    <div className="space-y-1 max-h-32 overflow-y-auto pr-1">
+                                                        {adminTeamSynergyHistory.map((item) => (
+                                                            <div key={item.id} className="text-xs bg-slate-800 border border-slate-700 rounded px-2 py-1.5">
+                                                                <p className="text-slate-200">
+                                                                    {new Date(item.created_at).toLocaleString('ko-KR')} / 총점 {item.score_total}
+                                                                </p>
+                                                                <p className="text-slate-400">{item.reason || '-'}</p>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {adminTeamSynergyStatus && (
+                                                <p className={`mt-2 text-sm ${adminTeamSynergyStatus.type === 'error' ? 'text-rose-300' : 'text-emerald-300'}`}>
+                                                    {adminTeamSynergyStatus.message}
+                                                </p>
+                                            )}
+                                        </div>
+
                                         {adminTeamStatus && (
                                             <p className={`text-sm ${adminTeamStatus.type === 'error' ? 'text-rose-300' : 'text-emerald-300'}`}>
                                                 {adminTeamStatus.message}

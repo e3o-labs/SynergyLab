@@ -1,9 +1,9 @@
 # task
 
-## now (2026-02-27 기준)
+## now (2026-02-28 기준)
 - [WG-2/P1] 비계정 대상 데이터 등록 모델 도입 (`pre_users` 스테이징 + 계정 매핑 RPC)
 - [WG-2/P1] 등록자/관리자/일반 사용자 권한 경계 확정 + 시나리오 스모크 자동화
-- [WG-3/P1] 팀 시너지 리포트 v1 구현 계획 확정 및 실행 착수 (`docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`)
+- [WG-3/P1] 팀 시너지 리포트 v1 DB 적용/실환경 검증 (Supabase SQL Editor 적용 + 운영 콘솔 재계산/내보내기 검증)
 - [WG-4/P3] 1인 개발 운영 기준에서 Branch Protection 보류/전환 조건 명시
 - [성능/P2] 번들 크기 경고 해소 (코드 스플리팅/청크 전략)
 - [Release/P1] MVP 게이트 기반 퍼블릭 공개 체크리스트 실행 준비 (`docs/plans/public-release-process.md`)
@@ -11,12 +11,13 @@
 
 ## next
 - [운영/P0] Phase B 병렬 트랙 실작업 착수(Policy API/UI 구현, Release 법무 확정, WG-4 설정 적용, Integrator 통합)
-- [WG-3/P1] 팀 시너지 리포트 v1 DB/RPC 구현 (`get_team_synergy_report`, `recompute_team_synergy_report`)
-- [WG-3/P1] 운영 콘솔 리포트 섹션 렌더링 + JSON 내보내기 + QA 시나리오 반영
+- [WG-3/P1] `team-synergy-report-update-2026-02-28.sql` Supabase 적용 및 운영 콘솔 실데이터 검증
+- [WG-3/P1] 관리자 스모크(`qa:admin`)에 팀 시너지 리포트 조회/재계산 경로 추가
 - [Release/P1] `LICENSE` 최종 라이선스 유형 확정(법무/운영 승인)
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 
-## done (2026-01-30~2026-02-27)
+## done (2026-01-30~2026-02-28)
+- [WG-3/P1] 팀 시너지 리포트 v1 구현 1차 완료: DB/RPC 스펙 SQL + API client + 운영 콘솔 리포트 조회/재계산/JSON 내보내기 UI 반영 (`docs/specs/team-synergy-report-update-2026-02-28.sql`, `demo/src/api/apiClient.js`, `demo/src/SynergyLabDashboard.jsx`, `docs/specs/api-contract-v0.md`, `docs/specs/team-synergy-metrics.md`)
 - [WG-3/P1] 팀 시너지 리포트 v1 완료 계획 수립 (`docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`)
 - [성능/P2] Vite manual chunk 전략으로 번들 크기 경고 해소(모든 청크 < 500 kB) 및 `qa:smoke` 재검증 PASS (`demo/vite.config.js`)
 - [정책/P1] `display_mode` 클라이언트 조회를 RPC 단일 경로로 전환(legacy `matrix_scores` fallback 제거) (`demo/src/api/apiClient.js`)

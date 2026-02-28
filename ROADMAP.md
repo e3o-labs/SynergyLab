@@ -45,7 +45,7 @@
 - `/admin` 운영 콘솔
 - 팀 시너지 분석 리포트
 
-## Status (2026-02-27)
+## Status (2026-02-28)
 - Phase 1: 스키마/권한/기본 백엔드 기반 구축 완료 + 멤버 카드/Pre-user 확장 SQL 적용 완료.
 - Phase 2: 설문/스킬 입력 → 저장 → 표시 스모크 통과, 관리자 보정/승인 흐름은 운영 콘솔/스모크까지 1차 연계 완료.
 - Phase 3: 매트릭스/레이더/팀 시뮬레이터 UI와 지표 계산 표시 완료, 팀 시너지 리포트 v1 산출물/경고 규칙 정의 완료(운영 콘솔 렌더링 구현 후속).
@@ -53,6 +53,7 @@
 - 정책: `display_mode` 서버측 조회 경로 1차(RPC `get_matrix_view` + 모드 정규화 함수) 및 모드별 실산출 집계 1차(`weighted_mix`/`manager_only`) 연결 완료.
 - WG-4: Branch Protection은 1인 개발(worktree + 수동 `qa:smoke`) 기준으로 조건부 보류, 협업/배포 전환 시 필수 적용.
 - 성능: Vite manual chunk 분할 적용으로 빌드 청크 경고(>500 kB) 해소 완료.
+- WG-3: 팀 시너지 리포트 v1 구현 1차(DB/RPC 스펙 + 운영 콘솔 리포트 조회/재계산/JSON 내보내기 UI) 반영 완료. 실환경 SQL 적용/검증 후 운영 고정 예정.
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -60,8 +61,8 @@
 - 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
-## Next (2026-02-27 우선순위)
-- WG-3: 팀 시너지 리포트 v1 실행계획 기준으로 DB/RPC + 운영 콘솔 렌더링/저장/내보내기 완료 (`docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`)
+## Next (2026-02-28 우선순위)
+- WG-3: `team-synergy-report-update-2026-02-28.sql` Supabase 적용 + 운영 콘솔 실데이터 검증 + admin 스모크 시나리오 확장
 - WG-4: 협업/배포 전환 시점에 GitHub Branch Protection `QA Gate` required checks 적용 및 검증 기록
 - Release: `LICENSE` 라이선스 유형 최종 확정(법무/운영 승인) 및 공개 문구 정제
 - 공개: MVP 게이트 충족 전까지 저장소 Private 유지, 충족 시 공개 프로세스 실행

@@ -31,6 +31,7 @@ npm run dev
 - Specs: `docs/specs/display-mode-update-2026-02-27.sql`
 - Specs: `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
 - Specs: `docs/specs/matrix-score-sync-update-2026-02-27.sql`
+- Specs: `docs/specs/team-synergy-report-update-2026-02-28.sql`
 - Plans: `docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`
@@ -40,6 +41,7 @@ npm run dev
 - Plans: `docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`
 - Plans: `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`
 - Plans: `docs/plans/public-release-process.md`
+- Plans: `docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`
 
 ## Agent Governance
 - Policy: `.agent/agent.md`

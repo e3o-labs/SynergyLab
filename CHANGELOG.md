@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2026-02-28
+- Added WG-3 team synergy report v1 SQL spec with report/recompute RPC definitions (`docs/specs/team-synergy-report-update-2026-02-28.sql`).
+- Added team synergy report API client methods for report fetch, recompute, and history retrieval (`demo/src/api/apiClient.js`).
+- Added admin console "팀 시너지 리포트 v1" section with report display, recompute action, warning list, history panel, and JSON export (`demo/src/SynergyLabDashboard.jsx`).
+- Updated API/spec docs and roadmap/task links for WG-3 execution progress (`docs/specs/api-contract-v0.md`, `docs/specs/team-synergy-metrics.md`, `docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`, `task.md`, `ROADMAP.md`, `README.md`).
+- Re-ran `npm --prefix demo run qa:smoke` after WG-3 integration and confirmed PASS.
+
 ## 2026-02-27
 - Confirmed pre-user staging schema application on Supabase and re-ran QA gates to green: `npm --prefix demo run qa:rls` PASS, `npm --prefix demo run qa:smoke` PASS (`docs/reports/qa-report-2026-02-26.md`).
 - Re-evaluated multi-agent readiness after blocker removal and updated decision from `No-Go` to `Go` (`docs/reports/multi-agent-decision-2026-02-26.md`, `task.md`).

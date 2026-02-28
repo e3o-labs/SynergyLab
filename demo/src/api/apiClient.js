@@ -221,6 +221,26 @@ export async function deactivateTeamMember({ teamId, userId }) {
   );
 }
 
+export async function getTeamSynergyReport(teamId) {
+  return request('POST', '/rpc/get_team_synergy_report', {
+    target_team_id: teamId,
+  });
+}
+
+export async function recomputeTeamSynergyReport({ teamId, reason = null }) {
+  return request('POST', '/rpc/recompute_team_synergy_report', {
+    target_team_id: teamId,
+    reason,
+  });
+}
+
+export async function getTeamSynergyHistory(teamId, limit = 20) {
+  return request(
+    'GET',
+    `/team_synergy_history?select=id,team_id,score_total,metrics_json,reason,created_at&team_id=eq.${encodeURIComponent(teamId)}&order=created_at.desc&limit=${Number(limit)}`
+  );
+}
+
 export async function getAdminAuditLogs(limit = 50) {
   return request(
     'GET',

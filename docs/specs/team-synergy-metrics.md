@@ -191,3 +191,13 @@ score_total =
 - 계산식이 바뀌는 경우 회귀 확인 최소 기준:
 1. 동일 입력에서 `score_total` 재현성 유지 여부
 2. 경고 ID 집합 변화 여부
+
+---
+
+## 10) 구현 메모 (v1, 2026-02-28)
+- SQL/RPC 업데이트 파일: `docs/specs/team-synergy-report-update-2026-02-28.sql`
+- 조회 RPC: `get_team_synergy_report(target_team_id uuid)`
+- 재계산 RPC: `recompute_team_synergy_report(target_team_id uuid, reason text)`
+- 저장 대상:
+  - 최신 스냅샷: `team_synergy_scores`
+  - 이력: `team_synergy_history`
