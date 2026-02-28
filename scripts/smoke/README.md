@@ -65,5 +65,6 @@ npm --prefix demo run qa:smoke
 - The script creates two teams and assigns one user to team A only.
 - Manager role is set on the manager user profile.
 - The RLS smoke covers pre-user role boundaries and mapping RPC exception checks.
+- The admin smoke covers pre-user admin flow (create/map/history) and normal-user forbidden path.
 - `qa:rls` first runs pre-user schema preflight and auto-applies SQL when DB URL is configured.
 - By default, test data is cleaned up (set `SMOKE_CLEANUP=false` to keep).

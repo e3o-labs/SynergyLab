@@ -11,6 +11,9 @@
 - Re-ran `npm --prefix demo run qa:admin` and `npm --prefix demo run qa:smoke` after Supabase SQL re-apply and confirmed PASS.
 - Expanded `qa:rls` pre-user coverage for WG-2 role boundaries (user/registrar/manager) including `map_pre_user_to_account` flow and mapped-row protection checks (`scripts/smoke/rls-smoke.mjs`).
 - Re-ran `npm --prefix demo run qa:rls` and `npm --prefix demo run qa:smoke` after WG-2 smoke expansion and confirmed PASS.
+- Added pre-user staging API client methods (`getPreUsers`, `createPreUser`, `mapPreUserToAccount`, `getPreUserMappingHistory`) and integrated a minimal admin console panel for pre-user list/create/map/history flow (`demo/src/api/apiClient.js`, `demo/src/SynergyLabDashboard.jsx`).
+- Expanded `qa:admin` with pre-user admin path checks (admin create/map success + normal user create forbidden) and confirmed `qa:admin`/`qa:smoke` PASS.
+- Updated API contract with WG-2 pre-user staging endpoints and RPC mapping behavior (`docs/specs/api-contract-v0.md`).
 
 ## 2026-02-27
 - Confirmed pre-user staging schema application on Supabase and re-ran QA gates to green: `npm --prefix demo run qa:rls` PASS, `npm --prefix demo run qa:smoke` PASS (`docs/reports/qa-report-2026-02-26.md`).

@@ -56,6 +56,7 @@
 - WG-3: 팀 시너지 리포트 v1 구현 1차(DB/RPC 스펙 + 운영 콘솔 리포트 조회/재계산/JSON 내보내기 UI) 반영 완료. 실환경 SQL 적용/검증 후 운영 고정 예정.
 - WG-3: 팀 시너지 리포트 v1 SQL을 Supabase에 적용했고, 확장된 `qa:admin`/`qa:smoke`까지 PASS 확인.
 - WG-2: `qa:rls`에 pre-user 권한 경계(일반/등록자/관리자) + `map_pre_user_to_account` 경로를 추가 검증했고 `qa:rls`/`qa:smoke` PASS 확인.
+- WG-2: 운영 콘솔에 pre-user 스테이징 패널(조회/생성/계정매핑/매핑이력) 반영, `qa:admin`/`qa:smoke` PASS로 회귀 없음 확인.
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행

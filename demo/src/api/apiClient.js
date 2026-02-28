@@ -248,6 +248,32 @@ export async function getAdminAuditLogs(limit = 50) {
   );
 }
 
+export async function getPreUsers(limit = 100) {
+  return request(
+    'GET',
+    `/pre_users?select=id,display_name,email,phone,external_ref,organization,status,mapped_user_id,created_by,created_at,updated_at&order=created_at.desc&limit=${Number(limit)}`
+  );
+}
+
+export async function createPreUser(payload) {
+  return request('POST', '/pre_users', payload, { Prefer: 'return=representation' });
+}
+
+export async function mapPreUserToAccount({ preUserId, userId, reason = null }) {
+  return request('POST', '/rpc/map_pre_user_to_account', {
+    target_pre_user_id: preUserId,
+    target_user_id: userId,
+    reason,
+  });
+}
+
+export async function getPreUserMappingHistory(preUserId, limit = 20) {
+  return request(
+    'GET',
+    `/pre_user_mapping_history?select=id,pre_user_id,previous_user_id,mapped_user_id,mapped_by,reason,mapped_at&pre_user_id=eq.${encodeURIComponent(preUserId)}&order=mapped_at.desc&limit=${Number(limit)}`
+  );
+}
+
 export async function getMemberCards(limit = 100) {
   return request(
     'GET',

@@ -40,6 +40,10 @@ import {
     recomputeTeamSynergyReport,
     getTeamSynergyHistory,
     getAdminAuditLogs,
+    getPreUsers,
+    createPreUser,
+    mapPreUserToAccount,
+    getPreUserMappingHistory,
 } from './api/apiClient.js';
 import { supabase } from './api/supabaseClient.js';
 
@@ -148,8 +152,9 @@ const SURVEY_QUESTIONS = [
 
 const DEFAULT_SURVEY_ID = '8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10';
 const USER_STATUS_OPTIONS = ['active', 'inactive', 'leave'];
-const APP_ROLE_OPTIONS = ['user', 'manager', 'admin'];
+const APP_ROLE_OPTIONS = ['user', 'registrar', 'manager', 'admin'];
 const TEAM_STATUS_OPTIONS = ['active', 'inactive', 'archived'];
+const PRE_USER_STATUS_OPTIONS = ['draft', 'staged'];
 const MATRIX_DISPLAY_OPTIONS = [
     { value: 'self_only', label: 'Self only' },
     { value: 'weighted_mix', label: 'Weighted mix' },
@@ -250,6 +255,27 @@ export default function SynergyLabDashboard() {
     const [adminAuditLoading, setAdminAuditLoading] = useState(false);
     const [adminAuditError, setAdminAuditError] = useState(null);
     const [adminAuditQuery, setAdminAuditQuery] = useState('');
+    const [adminPreUsers, setAdminPreUsers] = useState([]);
+    const [adminPreUsersLoading, setAdminPreUsersLoading] = useState(false);
+    const [adminPreUsersError, setAdminPreUsersError] = useState(null);
+    const [adminPreUserQuery, setAdminPreUserQuery] = useState('');
+    const [adminSelectedPreUserId, setAdminSelectedPreUserId] = useState('');
+    const [adminPreUserDraft, setAdminPreUserDraft] = useState({
+        display_name: '',
+        email: '',
+        phone: '',
+        external_ref: '',
+        organization: '',
+        status: 'staged',
+    });
+    const [adminPreUserCreating, setAdminPreUserCreating] = useState(false);
+    const [adminPreUserMapTargetUserId, setAdminPreUserMapTargetUserId] = useState('');
+    const [adminPreUserMapReason, setAdminPreUserMapReason] = useState('');
+    const [adminPreUserMapping, setAdminPreUserMapping] = useState(false);
+    const [adminPreUserHistory, setAdminPreUserHistory] = useState([]);
+    const [adminPreUserHistoryLoading, setAdminPreUserHistoryLoading] = useState(false);
+    const [adminPreUserHistoryError, setAdminPreUserHistoryError] = useState(null);
+    const [adminPreUserStatus, setAdminPreUserStatus] = useState(null);
     const hasSupabaseUrl = Boolean(import.meta.env.VITE_SUPABASE_URL);
     const hasSupabaseAnon = Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY);
     const isConfigured = hasSupabaseUrl && hasSupabaseAnon;
@@ -382,6 +408,15 @@ export default function SynergyLabDashboard() {
         status: TEAM_STATUS_OPTIONS.includes(row?.status) ? row.status : 'active',
     });
 
+    const buildAdminPreUserDraft = (row) => ({
+        display_name: row?.display_name ?? '',
+        email: row?.email ?? '',
+        phone: row?.phone ?? '',
+        external_ref: row?.external_ref ?? '',
+        organization: row?.organization ?? '',
+        status: PRE_USER_STATUS_OPTIONS.includes(row?.status) ? row.status : 'staged',
+    });
+
     const filteredAdminUsers = useMemo(() => {
         const query = adminUserQuery.trim().toLowerCase();
         if (!query) return adminUsers;
@@ -415,9 +450,33 @@ export default function SynergyLabDashboard() {
         });
     }, [adminTeams, adminTeamQuery]);
 
+    const filteredAdminPreUsers = useMemo(() => {
+        const query = adminPreUserQuery.trim().toLowerCase();
+        if (!query) return adminPreUsers;
+        return adminPreUsers.filter((row) => {
+            const haystacks = [
+                row.display_name,
+                row.email,
+                row.phone,
+                row.external_ref,
+                row.organization,
+                row.status,
+                row.id,
+            ]
+                .filter(Boolean)
+                .map((value) => String(value).toLowerCase());
+            return haystacks.some((value) => value.includes(query));
+        });
+    }, [adminPreUsers, adminPreUserQuery]);
+
     const selectedAdminTeam = useMemo(
         () => adminTeams.find((row) => row.id === adminSelectedTeamId) ?? null,
         [adminTeams, adminSelectedTeamId]
+    );
+
+    const selectedAdminPreUser = useMemo(
+        () => adminPreUsers.find((row) => row.id === adminSelectedPreUserId) ?? null,
+        [adminPreUsers, adminSelectedPreUserId]
     );
 
     const filteredAdminAuditLogs = useMemo(() => {
@@ -447,11 +506,15 @@ export default function SynergyLabDashboard() {
             if (rows.length === 0) {
                 setAdminSelectedUserId('');
                 setAdminUserDraft(buildAdminUserDraft(null));
+                setAdminPreUserMapTargetUserId('');
                 return;
             }
             const target = rows.find((row) => row.id === adminSelectedUserId) ?? rows[0];
             setAdminSelectedUserId(target.id);
             setAdminUserDraft(buildAdminUserDraft(target));
+            if (!adminPreUserMapTargetUserId) {
+                setAdminPreUserMapTargetUserId(target.id);
+            }
         } catch (err) {
             setAdminUsersError(err.message);
         } finally {
@@ -547,15 +610,142 @@ export default function SynergyLabDashboard() {
         }
     };
 
+    const loadAdminPreUserHistory = async (preUserId) => {
+        if (!isAdmin) return;
+        if (!preUserId) {
+            setAdminPreUserHistory([]);
+            setAdminPreUserHistoryError(null);
+            return;
+        }
+        setAdminPreUserHistoryLoading(true);
+        setAdminPreUserHistoryError(null);
+        try {
+            const rows = normalizeRows(await getPreUserMappingHistory(preUserId, 10));
+            setAdminPreUserHistory(rows);
+        } catch (err) {
+            setAdminPreUserHistoryError(err.message);
+        } finally {
+            setAdminPreUserHistoryLoading(false);
+        }
+    };
+
+    const loadAdminPreUsers = async () => {
+        if (!isAdmin) return;
+        setAdminPreUsersLoading(true);
+        setAdminPreUsersError(null);
+        try {
+            const rows = normalizeRows(await getPreUsers(80));
+            setAdminPreUsers(rows);
+            if (rows.length === 0) {
+                setAdminSelectedPreUserId('');
+                setAdminPreUserDraft(buildAdminPreUserDraft(null));
+                setAdminPreUserHistory([]);
+                setAdminPreUserHistoryError(null);
+                return;
+            }
+            const target = rows.find((row) => row.id === adminSelectedPreUserId) ?? rows[0];
+            setAdminSelectedPreUserId(target.id);
+            setAdminPreUserDraft(buildAdminPreUserDraft(target));
+            await loadAdminPreUserHistory(target.id);
+        } catch (err) {
+            setAdminPreUsersError(err.message);
+        } finally {
+            setAdminPreUsersLoading(false);
+        }
+    };
+
     const refreshAdminConsole = async () => {
         if (!isAdmin) return;
-        await Promise.all([loadAdminUsers(), loadAdminTeams(), loadAdminAudit()]);
+        await Promise.all([loadAdminUsers(), loadAdminTeams(), loadAdminAudit(), loadAdminPreUsers()]);
     };
 
     const selectAdminUser = (row) => {
         setAdminSelectedUserId(row.id);
         setAdminUserDraft(buildAdminUserDraft(row));
         setAdminUserStatus(null);
+    };
+
+    const selectAdminPreUser = async (row) => {
+        setAdminSelectedPreUserId(row.id);
+        setAdminPreUserDraft(buildAdminPreUserDraft(row));
+        setAdminPreUserStatus(null);
+        await loadAdminPreUserHistory(row.id);
+    };
+
+    const createAdminPreUser = async () => {
+        setAdminPreUserStatus(null);
+        if (!isAdmin) {
+            setAdminPreUserStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!authUser?.id) {
+            setAdminPreUserStatus({ type: 'error', message: '로그인 사용자 정보가 없습니다.' });
+            return;
+        }
+        if (!adminPreUserDraft.display_name.trim()) {
+            setAdminPreUserStatus({ type: 'error', message: '이름은 필수입니다.' });
+            return;
+        }
+        setAdminPreUserCreating(true);
+        try {
+            const rows = await createPreUser({
+                display_name: adminPreUserDraft.display_name.trim(),
+                email: adminPreUserDraft.email.trim() || null,
+                phone: adminPreUserDraft.phone.trim() || null,
+                external_ref: adminPreUserDraft.external_ref.trim() || null,
+                organization: adminPreUserDraft.organization.trim() || null,
+                status: adminPreUserDraft.status,
+                created_by: authUser.id,
+            });
+            const created = normalizeRows(rows)[0];
+            setAdminPreUserDraft(buildAdminPreUserDraft(null));
+            setAdminPreUserStatus({ type: 'success', message: 'pre-user를 등록했습니다.' });
+            await Promise.all([loadAdminPreUsers(), loadAdminAudit()]);
+            if (created?.id) {
+                setAdminSelectedPreUserId(created.id);
+                await loadAdminPreUserHistory(created.id);
+            }
+        } catch (err) {
+            setAdminPreUserStatus({ type: 'error', message: `pre-user 등록 실패: ${err.message}` });
+        } finally {
+            setAdminPreUserCreating(false);
+        }
+    };
+
+    const mapAdminPreUser = async () => {
+        setAdminPreUserStatus(null);
+        if (!isAdmin) {
+            setAdminPreUserStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!adminSelectedPreUserId) {
+            setAdminPreUserStatus({ type: 'error', message: '매핑할 pre-user를 선택하세요.' });
+            return;
+        }
+        if (!adminPreUserMapTargetUserId) {
+            setAdminPreUserStatus({ type: 'error', message: '연결할 사용자 계정을 선택하세요.' });
+            return;
+        }
+        if (selectedAdminPreUser?.mapped_user_id) {
+            setAdminPreUserStatus({ type: 'error', message: '이미 매핑된 pre-user입니다.' });
+            return;
+        }
+        setAdminPreUserMapping(true);
+        try {
+            await mapPreUserToAccount({
+                preUserId: adminSelectedPreUserId,
+                userId: adminPreUserMapTargetUserId,
+                reason: adminPreUserMapReason.trim() || null,
+            });
+            setAdminPreUserMapReason('');
+            setAdminPreUserStatus({ type: 'success', message: 'pre-user 계정 매핑을 완료했습니다.' });
+            await Promise.all([loadAdminPreUsers(), loadAdminAudit()]);
+            await loadAdminPreUserHistory(adminSelectedPreUserId);
+        } catch (err) {
+            setAdminPreUserStatus({ type: 'error', message: `pre-user 매핑 실패: ${err.message}` });
+        } finally {
+            setAdminPreUserMapping(false);
+        }
     };
 
     const saveAdminUser = async () => {
@@ -1876,6 +2066,206 @@ VITE_SUPABASE_ANON_KEY=
                                                 {adminUserStatus.message}
                                             </p>
                                         )}
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="font-bold text-lg flex items-center gap-2">
+                                        <Users className="w-5 h-5 text-cyan-300" /> Pre-user 스테이징
+                                    </h2>
+                                    <button
+                                        onClick={loadAdminPreUsers}
+                                        disabled={adminPreUsersLoading}
+                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                    >
+                                        <RefreshCcw size={14} /> 새로고침
+                                    </button>
+                                </div>
+                                {adminPreUsersError && (
+                                    <p className="text-xs text-rose-300 mb-3">pre-user 조회 실패: {adminPreUsersError}</p>
+                                )}
+                                <div className="grid grid-cols-1 xl:grid-cols-[260px_1fr] gap-4">
+                                    <div className="bg-slate-900/70 border border-slate-700 rounded-lg p-2 max-h-[360px] overflow-y-auto">
+                                        <label className="block p-2">
+                                            <input
+                                                value={adminPreUserQuery}
+                                                onChange={(e) => setAdminPreUserQuery(e.target.value)}
+                                                className="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs"
+                                                placeholder="pre-user 검색 (이름/상태/연락처)"
+                                            />
+                                        </label>
+                                        {adminPreUsersLoading ? (
+                                            <p className="text-xs text-slate-400 p-2">불러오는 중...</p>
+                                        ) : adminPreUsers.length === 0 ? (
+                                            <p className="text-xs text-slate-400 p-2">등록된 pre-user가 없습니다.</p>
+                                        ) : filteredAdminPreUsers.length === 0 ? (
+                                            <p className="text-xs text-slate-400 p-2">검색 결과가 없습니다.</p>
+                                        ) : (
+                                            filteredAdminPreUsers.map((row) => (
+                                                <button
+                                                    key={row.id}
+                                                    onClick={() => selectAdminPreUser(row)}
+                                                    className={`w-full text-left rounded px-2 py-2 mb-1 border ${adminSelectedPreUserId === row.id ? 'bg-cyan-600/20 border-cyan-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+                                                >
+                                                    <p className="text-sm font-semibold text-slate-100">{row.display_name}</p>
+                                                    <p className="text-[11px] text-slate-400">{row.status}{row.mapped_user_id ? ' / mapped' : ''}</p>
+                                                    <p className="text-[11px] text-slate-500 truncate">{row.id}</p>
+                                                </button>
+                                            ))
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-3">
+                                        <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                                            <p className="text-sm font-semibold mb-2">신규 pre-user 등록</p>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                <label className="text-sm">
+                                                    이름
+                                                    <input
+                                                        value={adminPreUserDraft.display_name}
+                                                        onChange={(e) => setAdminPreUserDraft((prev) => ({ ...prev, display_name: e.target.value }))}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                        placeholder="홍길동"
+                                                    />
+                                                </label>
+                                                <label className="text-sm">
+                                                    상태
+                                                    <select
+                                                        value={adminPreUserDraft.status}
+                                                        onChange={(e) => setAdminPreUserDraft((prev) => ({ ...prev, status: e.target.value }))}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                    >
+                                                        {PRE_USER_STATUS_OPTIONS.map((status) => (
+                                                            <option key={status} value={status}>{status}</option>
+                                                        ))}
+                                                    </select>
+                                                </label>
+                                                <label className="text-sm">
+                                                    이메일
+                                                    <input
+                                                        value={adminPreUserDraft.email}
+                                                        onChange={(e) => setAdminPreUserDraft((prev) => ({ ...prev, email: e.target.value }))}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                        placeholder="name@example.com"
+                                                    />
+                                                </label>
+                                                <label className="text-sm">
+                                                    전화번호
+                                                    <input
+                                                        value={adminPreUserDraft.phone}
+                                                        onChange={(e) => setAdminPreUserDraft((prev) => ({ ...prev, phone: e.target.value }))}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                        placeholder="010-0000-0000"
+                                                    />
+                                                </label>
+                                                <label className="text-sm">
+                                                    external_ref
+                                                    <input
+                                                        value={adminPreUserDraft.external_ref}
+                                                        onChange={(e) => setAdminPreUserDraft((prev) => ({ ...prev, external_ref: e.target.value }))}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                        placeholder="채용/외부 시스템 참조"
+                                                    />
+                                                </label>
+                                                <label className="text-sm">
+                                                    조직
+                                                    <input
+                                                        value={adminPreUserDraft.organization}
+                                                        onChange={(e) => setAdminPreUserDraft((prev) => ({ ...prev, organization: e.target.value }))}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                        placeholder="조직/소속"
+                                                    />
+                                                </label>
+                                            </div>
+                                            <div className="mt-3">
+                                                <button
+                                                    onClick={createAdminPreUser}
+                                                    disabled={adminPreUserCreating}
+                                                    className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold text-slate-950"
+                                                >
+                                                    {adminPreUserCreating ? '등록 중...' : 'pre-user 등록'}
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                                            <p className="text-sm font-semibold mb-2">계정 매핑</p>
+                                            {!selectedAdminPreUser ? (
+                                                <p className="text-xs text-slate-400">매핑할 pre-user를 왼쪽 목록에서 선택하세요.</p>
+                                            ) : (
+                                                <div className="space-y-2">
+                                                    <div className="text-xs text-slate-300">
+                                                        <p>선택: {selectedAdminPreUser.display_name}</p>
+                                                        <p>상태: {selectedAdminPreUser.status}</p>
+                                                        <p>현재 매핑: {selectedAdminPreUser.mapped_user_id || '-'}</p>
+                                                    </div>
+                                                    <label className="block text-sm">
+                                                        연결할 사용자 계정
+                                                        <select
+                                                            value={adminPreUserMapTargetUserId}
+                                                            onChange={(e) => setAdminPreUserMapTargetUserId(e.target.value)}
+                                                            className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                        >
+                                                            <option value="">사용자 선택</option>
+                                                            {adminUsers.map((row) => (
+                                                                <option key={row.id} value={row.id}>
+                                                                    {row.name} ({row.app_role}) - {row.id}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </label>
+                                                    <label className="block text-sm">
+                                                        매핑 사유(선택)
+                                                        <input
+                                                            value={adminPreUserMapReason}
+                                                            onChange={(e) => setAdminPreUserMapReason(e.target.value)}
+                                                            className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                            placeholder="예: 본인 계정 활성화 완료"
+                                                        />
+                                                    </label>
+                                                    <button
+                                                        onClick={mapAdminPreUser}
+                                                        disabled={!selectedAdminPreUser || adminPreUserMapping || Boolean(selectedAdminPreUser.mapped_user_id)}
+                                                        className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold"
+                                                    >
+                                                        {adminPreUserMapping ? '매핑 중...' : '계정 매핑 실행'}
+                                                    </button>
+                                                </div>
+                                            )}
+
+                                            <div className="mt-3">
+                                                <p className="text-xs text-slate-400 mb-1">최근 매핑 이력</p>
+                                                {adminPreUserHistoryLoading ? (
+                                                    <p className="text-xs text-slate-400">이력 조회 중...</p>
+                                                ) : adminPreUserHistoryError ? (
+                                                    <p className="text-xs text-rose-300">이력 조회 실패: {adminPreUserHistoryError}</p>
+                                                ) : adminPreUserHistory.length === 0 ? (
+                                                    <p className="text-xs text-slate-500">이력이 없습니다.</p>
+                                                ) : (
+                                                    <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
+                                                        {adminPreUserHistory.map((item) => (
+                                                            <div key={item.id} className="text-xs bg-slate-800 border border-slate-700 rounded px-2 py-1.5">
+                                                                <p className="text-slate-200">
+                                                                    {new Date(item.mapped_at).toLocaleString('ko-KR')}
+                                                                </p>
+                                                                <p className="text-slate-400">
+                                                                    {item.previous_user_id || '-'} → {item.mapped_user_id}
+                                                                </p>
+                                                                <p className="text-slate-500">{item.reason || '-'}</p>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {adminPreUserStatus && (
+                                                <p className={`mt-2 text-sm ${adminPreUserStatus.type === 'error' ? 'text-rose-300' : 'text-emerald-300'}`}>
+                                                    {adminPreUserStatus.message}
+                                                </p>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </section>

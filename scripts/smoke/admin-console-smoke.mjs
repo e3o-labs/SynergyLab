@@ -187,6 +187,9 @@ async function cleanupData({ teamId, targetUserId, reason }) {
     await request('DELETE', `${restBase}/team_members?team_id=eq.${teamId}`, { headers: serviceHeaders });
     await request('DELETE', `${restBase}/teams?id=eq.${teamId}`, { headers: serviceHeaders });
   }
+  await request('DELETE', `${restBase}/pre_users?external_ref=eq.${encodeURIComponent(reason)}`, {
+    headers: serviceHeaders,
+  });
   await request('DELETE', `${restBase}/admin_audit_log?reason=eq.${encodeURIComponent(reason)}`, {
     headers: serviceHeaders,
   });
@@ -303,6 +306,71 @@ async function main() {
     assert(
       Array.isArray(synergyHistoryRows) && synergyHistoryRows.length === 1,
       'Failed to verify team synergy history flow.'
+    );
+
+    await expectForbidden(
+      requestWithToken(
+        'POST',
+        'pre_users',
+        userAuth.access_token,
+        {
+          display_name: `forbidden_${runId}`,
+          status: 'staged',
+          external_ref: runId,
+          created_by: userId,
+        },
+        { Prefer: 'return=representation' }
+      ),
+      'Normal user should not create pre-user.'
+    );
+
+    const preUserRows = await requestWithToken(
+      'POST',
+      'pre_users',
+      managerAuth.access_token,
+      {
+        display_name: `pre_${runId}`,
+        status: 'staged',
+        external_ref: runId,
+        created_by: managerId,
+      },
+      { Prefer: 'return=representation' }
+    );
+    const preUser = Array.isArray(preUserRows) && preUserRows.length ? preUserRows[0] : null;
+    assert(preUser?.id, 'Failed to create pre-user as admin.');
+
+    await requestWithToken(
+      'POST',
+      'rpc/map_pre_user_to_account',
+      managerAuth.access_token,
+      {
+        target_pre_user_id: preUser.id,
+        target_user_id: userId,
+        reason: runId,
+      }
+    );
+
+    const mappedPreUserRows = await requestWithToken(
+      'GET',
+      `pre_users?select=id,status,mapped_user_id&id=eq.${preUser.id}&limit=1`,
+      managerAuth.access_token
+    );
+    assert(
+      Array.isArray(mappedPreUserRows)
+        && mappedPreUserRows.length === 1
+        && mappedPreUserRows[0].status === 'mapped'
+        && mappedPreUserRows[0].mapped_user_id === userId,
+      'Failed to map pre-user to account as admin.'
+    );
+
+    const preMapHistoryRows = await requestWithToken(
+      'GET',
+      `pre_user_mapping_history?select=id,pre_user_id,mapped_user_id,reason&pre_user_id=eq.${preUser.id}&reason=eq.${runId}&limit=1`,
+      managerAuth.access_token
+    );
+    assert(
+      Array.isArray(preMapHistoryRows) && preMapHistoryRows.length === 1,
+      'Failed to verify pre-user mapping history flow.'
     );
 
     const userPatchRows = await requestWithToken(

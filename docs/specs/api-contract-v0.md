@@ -65,6 +65,36 @@
 - 설명: 카드 기반 스킬 입력
 - Body: `{ source, summary?, items: [{ tag, proficiency }] }`
 
+## 1-2) pre-user 스테이징 (WG-2 v1)
+
+### GET /pre-users
+- 설명: pre-user 목록 조회
+- Query: `q`, `status`, `mapped`, `limit`
+- 응답: `{ data: PreUser[] }`
+- 구현(v1): Supabase REST `GET /pre_users`
+
+### POST /pre-users
+- 설명: pre-user 생성
+- Body: `{ display_name, email?, phone?, external_ref?, organization?, status? }`
+- 구현(v1): Supabase REST `POST /pre_users`
+- 권한: `registrar/manager/admin` (RLS `is_registrar`)
+
+### POST /pre-users/{id}/map
+- 설명: pre-user를 실제 계정과 매핑
+- Body: `{ user_id, reason? }`
+- 구현(v1): Supabase RPC `POST /rpc/map_pre_user_to_account`
+- 서버 동작:
+  - `pre_trait_responses` -> `trait_responses` 이관
+  - `pre_skill_assessments/items` -> `skill_assessments/items` 이관
+  - `pre_user_mapping_history` + `admin_audit_log` 기록
+- 권한: `manager/admin`
+
+### GET /pre-users/{id}/mapping-history
+- 설명: pre-user 매핑 이력 조회
+- 응답: `{ data: [{ id, pre_user_id, previous_user_id, mapped_user_id, mapped_by, reason, mapped_at }] }`
+- 구현(v1): Supabase REST `GET /pre_user_mapping_history`
+- 권한: `manager/admin`
+
 ## 2) 설문 (Y축)
 
 ### GET /surveys
