@@ -80,10 +80,9 @@ v1.1 확장(후속 구현):
    - 기본 모드: `weighted_mix`
 3. 동기화 실행 주체는 `manager/admin`으로 제한한다.
 4. 동기화 결과(`computed_by`)는 `sync:{mode}` 형식으로 남긴다.
-5. fallback 제거 조건:
-   - 모든 운영 환경에서 `display-mode-update` + `display-mode-aggregation-update` + `matrix-score-sync-update` 적용 완료
-   - 2회 이상 연속 릴리스에서 RPC 오류/누락 미발생
-   - 이후 클라이언트의 legacy `matrix_scores` fallback 제거
+5. fallback 제거 상태(v1.2):
+   - 클라이언트 조회 경로는 RPC 단일 경로로 전환 완료
+   - 운영 전제: 모든 환경에 `display-mode-update` + `display-mode-aggregation-update` + `matrix-score-sync-update` 적용
 
 ## 8) API/RLS 반영 지침
 1. 기존 입력 API는 `source` 필드를 유지한다.
@@ -108,3 +107,4 @@ v1.1 확장(후속 구현):
 ## 11) 변경 이력
 - v1.0 (2026-02-27): 템플릿(v0)에서 운영 기준 문서로 확정
 - v1.1 (2026-02-27): `get_matrix_view` 모드별 실집계(`weighted_mix`/`manager_only`) 1차 구현 및 fallback 규칙 명시
+- v1.2 (2026-02-27): 클라이언트 조회를 RPC 단일 경로로 전환(legacy fallback 제거)

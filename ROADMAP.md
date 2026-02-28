@@ -60,7 +60,6 @@
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
 ## Next (2026-02-27 우선순위)
-- 정책: `display_mode` 클라이언트 legacy fallback(`matrix_scores` direct read) 제거 및 RPC 단일 경로 전환
 - WG-4: 협업/배포 전환 시점에 GitHub Branch Protection `QA Gate` required checks 적용 및 검증 기록
 - WG-3: 팀 시너지 리포트 v1 운영 콘솔 렌더링/저장/내보내기 구현
 - 성능: 번들 크기 경고 해소를 위한 코드 스플리팅/청크 전략 적용

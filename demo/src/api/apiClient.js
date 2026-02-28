@@ -15,15 +15,6 @@ export function normalizeMatrixDisplayMode(displayMode, appRole = 'user') {
   return mode;
 }
 
-function isMissingRpcFunctionError(error, functionName) {
-  const message = String(error?.message || '');
-  return (
-    message.includes('PGRST202')
-    || message.includes('Could not find the function')
-    || message.includes(functionName)
-  );
-}
-
 function formatErrorMessage(text, status) {
   if (!text) return `HTTP ${status}`;
   try {
@@ -82,36 +73,21 @@ export async function getProfile(userId) {
 
 export async function getMatrix({ displayMode = 'self_only', appRole = 'user' } = {}) {
   const normalizedMode = normalizeMatrixDisplayMode(displayMode, appRole);
-  try {
-    const rows = await request('POST', '/rpc/get_matrix_view', {
-      display_mode: normalizedMode,
-    });
-    if (Array.isArray(rows)) {
-      return rows.map((row) => ({
-        user_id: row.user_id,
-        x_score: row.x_score,
-        y_score: row.y_score,
-        profiles: {
-          name: row.name,
-          role: row.role,
-        },
-      }));
-    }
-    return rows;
-  } catch (error) {
-    if (!isMissingRpcFunctionError(error, 'get_matrix_view')) {
-      throw error;
-    }
-    return request(
-      'GET',
-      '/matrix_scores?select=user_id,x_score,y_score,profiles(name,role)',
-      undefined,
-      {
-        'X-Display-Mode': normalizedMode,
-        'X-Viewer-Role': appRole || 'user',
-      }
-    );
+  const rows = await request('POST', '/rpc/get_matrix_view', {
+    display_mode: normalizedMode,
+  });
+  if (Array.isArray(rows)) {
+    return rows.map((row) => ({
+      user_id: row.user_id,
+      x_score: row.x_score,
+      y_score: row.y_score,
+      profiles: {
+        name: row.name,
+        role: row.role,
+      },
+    }));
   }
+  return rows;
 }
 
 export async function getMatrixScore(userId) {

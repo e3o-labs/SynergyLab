@@ -100,8 +100,7 @@
 - 설명: 전체 좌표 목록 (대시보드)
 - Query: `role`, `team`, `status`, `display_mode(self_only|weighted_mix|manager_only)`
 - 응답: `{ data: [{ user_id, name, role, x_score, y_score, stats? }] }`
-- 구현(v1): Supabase RPC `POST /rpc/get_matrix_view` + Body `{ display_mode }`
-- 호환(v1): RPC 미배포 환경은 `GET /matrix_scores?select=user_id,x_score,y_score,profiles(name,role)` fallback 허용
+- 구현(v1.2): Supabase RPC `POST /rpc/get_matrix_view` + Body `{ display_mode }` (RPC 단일 경로)
 - 권한(v1): non-manager의 비허용 모드 요청은 서버에서 `self_only`로 정규화
 - 집계(v1.1): 최신 source 레코드 기준으로 X/Y를 모드별 산출
   - `self_only`: self source 우선(부재 시 운영 점수 fallback)
