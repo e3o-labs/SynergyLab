@@ -9,8 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "qa:fast": "npm run lint && npm run build",
-    "qa:ensure-preuser": "node ../scripts/smoke/ensure-pre-user-schema.mjs",
-    "qa:rls": "npm run qa:ensure-preuser && node ../scripts/smoke/rls-smoke.mjs",
+    "qa:ensure-db": "node ../scripts/smoke/ensure-pre-user-schema.mjs",
+    "qa:ensure-preuser": "npm run qa:ensure-db",
+    "qa:rls": "npm run qa:ensure-db && node ../scripts/smoke/rls-smoke.mjs",
     "qa:admin": "node ../scripts/smoke/admin-console-smoke.mjs",
     "qa:smoke": "npm run qa:fast && npm run qa:rls && npm run qa:admin",
     "qa:gate": "npm run qa:smoke"

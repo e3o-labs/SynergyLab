@@ -28,10 +28,18 @@ SMOKE_CLEANUP=true
 Notes:
 - `SUPABASE_URL` and `SUPABASE_ANON_KEY` are auto-loaded from `demo/.env` when absent.
 - `SUPABASE_SERVICE_ROLE_KEY` and test account vars can be set in `scripts/smoke/.env`.
-- pre-user 자동 SQL 적용은 아래 둘 중 하나로 동작합니다.
+- DB schema 자동 적용은 아래 둘 중 하나로 동작합니다.
   - `SUPABASE_DB_URL` (or `DATABASE_URL`) 직접 제공
   - `SUPABASE_DB_PASSWORD` 제공 (+ 선택: `SUPABASE_DB_HOST/PORT/USER/NAME`)
   - `SUPABASE_DB_HOST` 미지정 시 `SUPABASE_URL`에서 project ref를 추출해 `db.<project-ref>.supabase.co`를 기본값으로 사용
+- 자동 적용 대상 SQL:
+  - `docs/specs/pre-user-update-2026-02-26.sql`
+  - `docs/specs/display-mode-update-2026-02-27.sql`
+  - `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
+  - `docs/specs/matrix-score-sync-update-2026-02-27.sql`
+  - `docs/specs/team-synergy-report-update-2026-02-28.sql`
+- 적용 이력은 `public.schema_migration_log`에 파일 경로 + SHA-256으로 기록됩니다.
+- DB 연결 정보가 없으면 REST 마커(테이블/RPC 존재 여부)만 확인합니다.
 - Start by copying `scripts/smoke/.env.example` to `scripts/smoke/.env` and filling values.
 
 ## Run
@@ -39,6 +47,7 @@ Notes:
 node scripts/smoke/rls-smoke.mjs
 node scripts/smoke/admin-console-smoke.mjs
 node scripts/smoke/ensure-pre-user-schema.mjs
+npm --prefix demo run qa:ensure-db
 ```
 
 Recommended (from repo root):
@@ -66,5 +75,6 @@ npm --prefix demo run qa:smoke
 - Manager role is set on the manager user profile.
 - The RLS smoke covers pre-user role boundaries and mapping RPC exception checks.
 - The admin smoke covers pre-user admin flow (create/map/history) and normal-user forbidden path.
-- `qa:rls` first runs pre-user schema preflight and auto-applies SQL when DB URL is configured.
+- `qa:rls` first runs DB schema ensure (`qa:ensure-db`) and then executes RLS smoke.
+- Marker-only mode limitation: without DB connection, object existence is verified but in-function logic changes are not fully guaranteed.
 - By default, test data is cleaned up (set `SMOKE_CLEANUP=false` to keep).

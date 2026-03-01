@@ -17,6 +17,9 @@
 - WG-3 운영 고정 v1.1: 팀 시너지 경고 `metric_key`를 `avg_y`로 정합화하고 `report_version`을 `v1.1`로 상향 (`docs/specs/team-synergy-report-update-2026-02-28.sql`, `docs/specs/team-synergy-metrics.md`).
 - 운영 콘솔 팀 시너지 JSON 내보내기에 export 메타(`export_version`, `exported_at`, `team`)를 추가하고 파일명에 `report_version`을 반영 (`demo/src/SynergyLabDashboard.jsx`).
 - v1.1 반영 후 `npm --prefix demo run qa:admin` 및 `npm --prefix demo run qa:smoke` 재검증 PASS.
+- DB schema ensure 자동화를 다중 마이그레이션 기준으로 확장하고 적용 이력 로그(`public.schema_migration_log`)를 도입 (`scripts/smoke/ensure-pre-user-schema.mjs`, `demo/package.json`).
+- `qa:ensure-db` 명령 추가 및 `qa:rls` 선행 단계로 연결, CI 단계명/스모크 문서를 DB schema ensure 기준으로 동기화 (`.github/workflows/qa-gate.yml`, `scripts/smoke/README.md`).
+- DB 연결 미설정 시에는 REST 마커 기반 확인만 수행하도록 안전 모드 추가(객체 존재 확인, 내용 변경 검증 한계 명시).
 
 ## 2026-02-27
 - Confirmed pre-user staging schema application on Supabase and re-ran QA gates to green: `npm --prefix demo run qa:rls` PASS, `npm --prefix demo run qa:smoke` PASS (`docs/reports/qa-report-2026-02-26.md`).

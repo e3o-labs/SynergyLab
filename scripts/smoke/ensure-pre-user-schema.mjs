@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -19,19 +20,6 @@ function loadEnvFile(filePath) {
       process.env[key] = value;
     }
   }
-}
-
-const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(scriptDir, '..', '..');
-loadEnvFile(path.join(scriptDir, '.env'));
-loadEnvFile(path.join(repoRoot, '.env'));
-loadEnvFile(path.join(repoRoot, 'demo', '.env'));
-
-if (!process.env.SUPABASE_URL && process.env.VITE_SUPABASE_URL) {
-  process.env.SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-}
-if (!process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.VITE_SUPABASE_SERVICE_ROLE_KEY) {
-  process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.VITE_SUPABASE_SERVICE_ROLE_KEY;
 }
 
 function firstNonEmpty(...values) {
@@ -118,6 +106,59 @@ function resolveDbConnection() {
   };
 }
 
+function resolvePsqlCommand() {
+  return process.platform === 'win32' ? 'psql.exe' : 'psql';
+}
+
+function runPsql(args, { captureOutput = false } = {}) {
+  const result = spawnSync(resolvePsqlCommand(), args, {
+    stdio: captureOutput ? ['ignore', 'pipe', 'pipe'] : 'inherit',
+    encoding: captureOutput ? 'utf8' : undefined,
+  });
+  if (result.error) {
+    throw new Error(
+      `Failed to execute psql. Ensure PostgreSQL client is installed and available in PATH. (${result.error.message})`
+    );
+  }
+  if (result.status !== 0) {
+    const stderr = captureOutput ? String(result.stderr || '').trim() : '';
+    throw new Error(`psql exited with status ${result.status}.${stderr ? ` ${stderr}` : ''}`);
+  }
+  return captureOutput ? String(result.stdout || '').trim() : '';
+}
+
+function runPsqlQuery(dbUrl, sql) {
+  return runPsql(['-v', 'ON_ERROR_STOP=1', '-d', dbUrl, '-t', '-A', '-c', sql], {
+    captureOutput: true,
+  });
+}
+
+function toSqlLiteral(value) {
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
+function normalizeRelPath(relPath) {
+  return relPath.replace(/\\/g, '/');
+}
+
+function computeSha256(filePath) {
+  const content = fs.readFileSync(filePath);
+  return crypto.createHash('sha256').update(content).digest('hex');
+}
+
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(scriptDir, '..', '..');
+loadEnvFile(path.join(scriptDir, '.env'));
+loadEnvFile(path.join(repoRoot, '.env'));
+loadEnvFile(path.join(repoRoot, 'demo', '.env'));
+
+if (!process.env.SUPABASE_URL && process.env.VITE_SUPABASE_URL) {
+  process.env.SUPABASE_URL = process.env.VITE_SUPABASE_URL;
+}
+if (!process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.VITE_SUPABASE_SERVICE_ROLE_KEY) {
+  process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.VITE_SUPABASE_SERVICE_ROLE_KEY;
+}
+
 const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'];
 const missing = required.filter((k) => !process.env[k]);
 if (missing.length) {
@@ -127,16 +168,36 @@ if (missing.length) {
 
 const baseUrl = process.env.SUPABASE_URL.replace(/\/$/, '');
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const sqlPath = path.join(repoRoot, 'docs', 'specs', 'pre-user-update-2026-02-26.sql');
 const restBase = `${baseUrl}/rest/v1`;
+const migrationLogTable = 'public.schema_migration_log';
+const advisoryLockKey = '91827645';
+
+const migrations = [
+  'docs/specs/pre-user-update-2026-02-26.sql',
+  'docs/specs/display-mode-update-2026-02-27.sql',
+  'docs/specs/display-mode-aggregation-update-2026-02-27.sql',
+  'docs/specs/matrix-score-sync-update-2026-02-27.sql',
+  'docs/specs/team-synergy-report-update-2026-02-28.sql',
+];
+
+const precheckTargetUserId = '00000000-0000-0000-0000-000000000000';
+const precheckTargetTeamId = '00000000-0000-0000-0000-000000000000';
 
 const serviceHeaders = {
   apikey: serviceKey,
   Authorization: `Bearer ${serviceKey}`,
 };
 
-async function request(method, url, headers = {}) {
-  const res = await fetch(url, { method, headers });
+async function request(method, url, headers = {}, body = null) {
+  const finalHeaders = {
+    ...headers,
+    ...(body ? { 'Content-Type': 'application/json' } : {}),
+  };
+  const res = await fetch(url, {
+    method,
+    headers: finalHeaders,
+    body: body ? JSON.stringify(body) : undefined,
+  });
   const text = await res.text();
   let data = null;
   if (text) {
@@ -155,7 +216,7 @@ async function request(method, url, headers = {}) {
   return data;
 }
 
-async function hasPreUserSchema() {
+async function hasPreUserSchemaMarker() {
   try {
     await request('GET', `${restBase}/pre_users?select=id&limit=1`, serviceHeaders);
     return true;
@@ -167,52 +228,168 @@ async function hasPreUserSchema() {
   }
 }
 
-function resolvePsqlCommand() {
-  return process.platform === 'win32' ? 'psql.exe' : 'psql';
+async function hasMatrixRpcMarker() {
+  try {
+    await request('POST', `${restBase}/rpc/get_matrix_view`, serviceHeaders, {
+      display_mode: 'self_only',
+    });
+    return true;
+  } catch (err) {
+    if (err?.body?.code === 'PGRST202') {
+      return false;
+    }
+    throw err;
+  }
 }
 
-function applyPreUserSql() {
-  if (!fs.existsSync(sqlPath)) {
-    throw new Error(`SQL file not found: ${sqlPath}`);
+async function hasSyncRpcMarker() {
+  try {
+    await request('POST', `${restBase}/rpc/sync_matrix_scores_from_display`, serviceHeaders, {
+      target_mode: 'weighted_mix',
+      target_user_id: precheckTargetUserId,
+    });
+    return true;
+  } catch (err) {
+    if (err?.body?.code === 'PGRST202') {
+      return false;
+    }
+    const message = String(err?.body?.message || '').toLowerCase();
+    if (message.includes('permission denied')) {
+      return true;
+    }
+    throw err;
   }
-  const resolved = resolveDbConnection();
-  if (!resolved?.dbUrl) {
-    throw new Error(
-      'Schema is missing and DB connection is not configured. Set SUPABASE_DB_URL (or DATABASE_URL), or set SUPABASE_DB_PASSWORD with optional SUPABASE_DB_HOST/PORT/USER/NAME. If omitted, host defaults to db.<project-ref>.supabase.co from SUPABASE_URL.'
-    );
+}
+
+async function hasTeamSynergyRpcMarker() {
+  try {
+    await request('POST', `${restBase}/rpc/recompute_team_synergy_report`, serviceHeaders, {
+      target_team_id: precheckTargetTeamId,
+      reason: 'schema_marker_probe',
+    });
+    return true;
+  } catch (err) {
+    if (err?.body?.code === 'PGRST202') {
+      return false;
+    }
+    const message = String(err?.body?.message || '').toLowerCase();
+    if (message.includes('team not found') || message.includes('permission denied')) {
+      return true;
+    }
+    throw err;
   }
-  const dbUrl = resolved.dbUrl;
-  console.log(`Using DB connection source: ${resolved.source}`);
-  const cmd = resolvePsqlCommand();
-  const args = ['-v', 'ON_ERROR_STOP=1', '-d', dbUrl, '-f', sqlPath];
-  const result = spawnSync(cmd, args, { stdio: 'inherit' });
-  if (result.error) {
-    throw new Error(
-      `Failed to execute psql. Ensure PostgreSQL client is installed and available in PATH. (${result.error.message})`
-    );
+}
+
+async function verifySchemaMarkersViaRest() {
+  const checks = [
+    { name: 'table public.pre_users', fn: hasPreUserSchemaMarker },
+    { name: 'rpc get_matrix_view', fn: hasMatrixRpcMarker },
+    { name: 'rpc sync_matrix_scores_from_display', fn: hasSyncRpcMarker },
+    { name: 'rpc recompute_team_synergy_report', fn: hasTeamSynergyRpcMarker },
+  ];
+  const missingChecks = [];
+  for (const check of checks) {
+    const ok = await check.fn();
+    if (!ok) {
+      missingChecks.push(check.name);
+    }
   }
-  if (result.status !== 0) {
-    throw new Error(`psql exited with status ${result.status}.`);
+  return missingChecks;
+}
+
+function ensureMigrationLogTable(dbUrl) {
+  const sql = `
+create table if not exists ${migrationLogTable} (
+  id bigserial primary key,
+  file_path text not null,
+  checksum_sha256 text not null,
+  applied_at timestamptz not null default now(),
+  applied_by text not null default current_user,
+  tool_name text not null default 'scripts/smoke/ensure-pre-user-schema.mjs',
+  unique (file_path, checksum_sha256)
+);`;
+  runPsql(['-v', 'ON_ERROR_STOP=1', '-d', dbUrl, '-c', sql]);
+}
+
+function hasMigrationApplied(dbUrl, relPath, checksum) {
+  const sql = `
+select exists (
+  select 1
+  from ${migrationLogTable}
+  where file_path = ${toSqlLiteral(relPath)}
+    and checksum_sha256 = ${toSqlLiteral(checksum)}
+)::text;`;
+  return runPsqlQuery(dbUrl, sql) === 't';
+}
+
+function recordMigrationApplied(dbUrl, relPath, checksum) {
+  const sql = `
+insert into ${migrationLogTable} (file_path, checksum_sha256)
+values (${toSqlLiteral(relPath)}, ${toSqlLiteral(checksum)})
+on conflict (file_path, checksum_sha256) do nothing;`;
+  runPsql(['-v', 'ON_ERROR_STOP=1', '-d', dbUrl, '-c', sql]);
+}
+
+function applyMigrationFile(dbUrl, relPath) {
+  const normalizedRelPath = normalizeRelPath(relPath);
+  const absPath = path.join(repoRoot, normalizedRelPath);
+  if (!fs.existsSync(absPath)) {
+    throw new Error(`SQL file not found: ${normalizedRelPath}`);
+  }
+
+  const checksum = computeSha256(absPath);
+  if (hasMigrationApplied(dbUrl, normalizedRelPath, checksum)) {
+    console.log(`- Skip (already applied): ${normalizedRelPath}`);
+    return 'skipped';
+  }
+
+  console.log(`- Apply: ${normalizedRelPath}`);
+  runPsql(['-v', 'ON_ERROR_STOP=1', '-d', dbUrl, '-f', absPath]);
+  recordMigrationApplied(dbUrl, normalizedRelPath, checksum);
+  return 'applied';
+}
+
+function applyAllMigrations(dbUrl) {
+  ensureMigrationLogTable(dbUrl);
+  runPsqlQuery(dbUrl, `select pg_advisory_lock(${advisoryLockKey});`);
+  try {
+    let appliedCount = 0;
+    let skippedCount = 0;
+    for (const relPath of migrations) {
+      const result = applyMigrationFile(dbUrl, relPath);
+      if (result === 'applied') appliedCount += 1;
+      if (result === 'skipped') skippedCount += 1;
+    }
+    console.log(`Schema ensure completed. applied=${appliedCount}, skipped=${skippedCount}`);
+  } finally {
+    try {
+      runPsqlQuery(dbUrl, `select pg_advisory_unlock(${advisoryLockKey});`);
+    } catch (unlockErr) {
+      console.error('Warning: failed to release advisory lock.', unlockErr?.message || unlockErr);
+    }
   }
 }
 
 async function main() {
-  const exists = await hasPreUserSchema();
-  if (exists) {
-    console.log('Pre-user schema is already present.');
+  const resolved = resolveDbConnection();
+  if (resolved?.dbUrl) {
+    console.log(`Using DB connection source: ${resolved.source}`);
+    applyAllMigrations(resolved.dbUrl);
     return;
   }
 
-  console.log('Pre-user schema is missing. Applying docs/specs/pre-user-update-2026-02-26.sql ...');
-  applyPreUserSql();
-
-  const afterApply = await hasPreUserSchema();
-  if (!afterApply) {
-    throw new Error(
-      'Pre-user schema is still missing after SQL apply. Refresh Supabase schema cache and verify DB target.'
+  const missingMarkers = await verifySchemaMarkersViaRest();
+  if (missingMarkers.length === 0) {
+    console.log('DB connection is not configured. Required schema markers are present, skipping auto-apply.');
+    console.log(
+      'Note: Without DB connection, content-level migration differences cannot be fully verified; marker checks only validate object presence.'
     );
+    return;
   }
-  console.log('Pre-user schema apply completed.');
+
+  throw new Error(
+    `Required schema markers are missing (${missingMarkers.join(', ')}). Set SUPABASE_DB_URL (or DATABASE_URL), or set SUPABASE_DB_PASSWORD with optional SUPABASE_DB_HOST/PORT/USER/NAME to allow automatic SQL apply.`
+  );
 }
 
 main().catch((err) => {
