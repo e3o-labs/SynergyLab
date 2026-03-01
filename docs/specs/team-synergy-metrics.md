@@ -155,6 +155,12 @@ score_total =
     "warning_high": 1,
     "warning_medium": 1
   },
+  "operator_feedback": {
+    "category": "threshold_adjustment",
+    "note": "W_BALANCE_LOW 기준 40 -> 45 검토 필요",
+    "recorded_at": "2026-03-01T00:00:00Z",
+    "recorded_by": "manager_or_admin_user_id"
+  },
   "report": { "...": "team synergy report payload" }
 }
 ```

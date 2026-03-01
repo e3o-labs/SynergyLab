@@ -171,6 +171,13 @@ const TEAM_SYNERGY_WARNING_SEVERITY_LABELS = {
     high: '높음',
     medium: '중간',
 };
+const TEAM_SYNERGY_FEEDBACK_CATEGORIES = [
+    { value: 'threshold_adjustment', label: '임계값 조정 필요' },
+    { value: 'message_clarity', label: '문구 개선 필요' },
+    { value: 'false_positive', label: '경고 과탐지' },
+    { value: 'false_negative', label: '경고 미탐지' },
+    { value: 'good_signal', label: '경고 품질 양호' },
+];
 
 const formatMetricValue = (value) => {
     if (value === null || value === undefined) return '-';
@@ -280,6 +287,8 @@ export default function SynergyLabDashboard() {
     const [adminTeamSynergyLoading, setAdminTeamSynergyLoading] = useState(false);
     const [adminTeamSynergyError, setAdminTeamSynergyError] = useState(null);
     const [adminTeamSynergyReason, setAdminTeamSynergyReason] = useState('');
+    const [adminTeamSynergyFeedbackCategory, setAdminTeamSynergyFeedbackCategory] = useState('threshold_adjustment');
+    const [adminTeamSynergyFeedbackNote, setAdminTeamSynergyFeedbackNote] = useState('');
     const [adminTeamSynergyRecomputing, setAdminTeamSynergyRecomputing] = useState(false);
     const [adminTeamSynergyStatus, setAdminTeamSynergyStatus] = useState(null);
     const [adminAuditLogs, setAdminAuditLogs] = useState([]);
@@ -857,6 +866,8 @@ export default function SynergyLabDashboard() {
         setAdminTeamDraft(buildAdminTeamDraft(row));
         setAdminTeamStatus(null);
         setAdminTeamSynergyStatus(null);
+        setAdminTeamSynergyFeedbackCategory('threshold_adjustment');
+        setAdminTeamSynergyFeedbackNote('');
         await Promise.all([
             loadAdminTeamMembers(row.id),
             loadAdminTeamSynergy(row.id),
@@ -913,6 +924,10 @@ export default function SynergyLabDashboard() {
             },
             { high: 0, medium: 0 }
         );
+        const feedbackNote = adminTeamSynergyFeedbackNote.trim();
+        const feedbackCategory = TEAM_SYNERGY_FEEDBACK_CATEGORIES.some((item) => item.value === adminTeamSynergyFeedbackCategory)
+            ? adminTeamSynergyFeedbackCategory
+            : 'threshold_adjustment';
         const reportVersionToken = String(adminTeamSynergyReport?.report_version || 'v1')
             .replace(/[^0-9a-zA-Z._-]/g, '_');
         const exportPayload = {
@@ -928,6 +943,12 @@ export default function SynergyLabDashboard() {
                 warning_total: warnings.length,
                 warning_high: warningSummary.high,
                 warning_medium: warningSummary.medium,
+            },
+            operator_feedback: {
+                category: feedbackCategory,
+                note: feedbackNote || null,
+                recorded_at: new Date().toISOString(),
+                recorded_by: authUser?.id ?? null,
             },
             report: adminTeamSynergyReport,
         };
@@ -2543,6 +2564,30 @@ VITE_SUPABASE_ANON_KEY=
                                                     placeholder="예: 분기별 팀 구성 재평가"
                                                 />
                                             </label>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
+                                                <label className="block text-xs">
+                                                    운영 피드백 카테고리
+                                                    <select
+                                                        value={adminTeamSynergyFeedbackCategory}
+                                                        onChange={(e) => setAdminTeamSynergyFeedbackCategory(e.target.value)}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
+                                                    >
+                                                        {TEAM_SYNERGY_FEEDBACK_CATEGORIES.map((item) => (
+                                                            <option key={item.value} value={item.value}>{item.label}</option>
+                                                        ))}
+                                                    </select>
+                                                </label>
+                                                <label className="block text-xs">
+                                                    운영 피드백 메모(선택)
+                                                    <input
+                                                        value={adminTeamSynergyFeedbackNote}
+                                                        onChange={(e) => setAdminTeamSynergyFeedbackNote(e.target.value)}
+                                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
+                                                        placeholder="예: W_BALANCE_LOW 기준 40 -> 45 검토 필요"
+                                                    />
+                                                </label>
+                                            </div>
 
                                             {adminTeamSynergyError && (
                                                 <p className="text-xs text-rose-300 mb-2">리포트 조회 실패: {adminTeamSynergyError}</p>

@@ -3,6 +3,7 @@
 ## 2026-03-01
 - WG-3 운영 고정 미세조정: 팀 시너지 경고 카드에 지표 라벨/현재값 표시, 심각도 한글 라벨/요약 카운트(high/medium) 노출 추가 (`demo/src/SynergyLabDashboard.jsx`).
 - 팀 시너지 JSON 내보내기 포맷 확장: `team.member_count`, `summary.score_total`, `summary.warning_*` 메타를 추가해 운영 검토/공유 시 가독성 개선 (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`).
+- WG-3 실사용 피드백 수집 보강: 관리자 콘솔에 피드백 카테고리/메모 입력을 추가하고 JSON 내보내기 `operator_feedback` 메타로 동봉 (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`).
 - 변경 후 회귀 확인: `npm --prefix demo run qa:smoke` PASS.
 
 ## 2026-02-28

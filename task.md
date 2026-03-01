@@ -13,6 +13,7 @@
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 
 ## done (2026-01-30~2026-03-01)
+- [WG-3/P1] 운영 피드백 수집 보강: 팀 시너지 내보내기 전에 카테고리/메모 입력을 받아 `operator_feedback` 메타로 JSON에 기록 (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`)
 - [WG-3/P1] 운영 콘솔 팀 시너지 리포트 미세조정: 경고 지표 라벨/현재값 표시, high/medium 요약 카운트 노출, JSON export summary 메타 추가 + `qa:smoke` PASS (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`)
 - [운영/P0] `schema_migration_log` 테이블 정의를 SQL 스펙으로 분리하고 `qa:ensure-db` 자동 적용 대상에 포함 (`docs/specs/schema-migration-log-update-2026-03-01.sql`, `scripts/smoke/ensure-pre-user-schema.mjs`, `scripts/smoke/README.md`)
 - [운영/P0] DB schema ensure 자동화 확장: 다중 SQL 자동 적용 + 적용 이력(`schema_migration_log`) + `qa:ensure-db` 명령 도입, `qa:rls`/`qa:smoke` PASS (`scripts/smoke/ensure-pre-user-schema.mjs`, `demo/package.json`, `scripts/smoke/README.md`, `.github/workflows/qa-gate.yml`)
