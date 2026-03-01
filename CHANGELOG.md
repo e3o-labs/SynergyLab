@@ -4,6 +4,7 @@
 - Added WG-3 operations stabilization plan with execution scope, completion criteria, and risks for v1.2 preparation (`docs/plans/wg3-operations-stabilization-plan-2026-03-02.md`).
 - Added admin-console feedback log loop for team synergy operations: local accumulation on report export, recent log rendering, feedback-log JSON export, and clear action (`demo/src/SynergyLabDashboard.jsx`).
 - Expanded team synergy metrics spec with `team_synergy_feedback_log_v1` export format (`docs/specs/team-synergy-metrics.md`).
+- Added WG-3 v1.2 tuning recommendation baseline on admin console using feedback-log rules (lookback/min samples/category ratio/false-positive/false-negative triggers) and documented the same thresholds (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`).
 - Re-ran `npm --prefix demo run qa:smoke` and confirmed PASS after WG-3 feedback-loop integration.
 
 ## 2026-03-01

@@ -179,6 +179,8 @@ const TEAM_SYNERGY_FEEDBACK_CATEGORIES = [
     { value: 'good_signal', label: '경고 품질 양호' },
 ];
 const TEAM_SYNERGY_FEEDBACK_LOG_STORAGE_KEY = 'synergylab.team_synergy_feedback_log.v1';
+const TEAM_SYNERGY_TUNING_LOOKBACK_COUNT = 30;
+const TEAM_SYNERGY_TUNING_MIN_SAMPLES = 8;
 
 const formatMetricValue = (value) => {
     if (value === null || value === undefined) return '-';
@@ -1306,6 +1308,84 @@ export default function SynergyLabDashboard() {
         ),
         [adminTeamReportWarnings]
     );
+    const adminTeamFeedbackSummary = useMemo(() => {
+        const recent = Array.isArray(adminTeamSynergyFeedbackLog)
+            ? adminTeamSynergyFeedbackLog.slice(0, TEAM_SYNERGY_TUNING_LOOKBACK_COUNT)
+            : [];
+        const counts = TEAM_SYNERGY_FEEDBACK_CATEGORIES.reduce(
+            (acc, item) => ({ ...acc, [item.value]: 0 }),
+            {}
+        );
+        let scoreTotalSum = 0;
+        let scoreTotalCount = 0;
+        recent.forEach((entry) => {
+            const category = entry?.category;
+            if (category && Object.prototype.hasOwnProperty.call(counts, category)) {
+                counts[category] += 1;
+            }
+            const numericScore = Number(entry?.score_total);
+            if (!Number.isNaN(numericScore)) {
+                scoreTotalSum += numericScore;
+                scoreTotalCount += 1;
+            }
+        });
+        return {
+            recentCount: recent.length,
+            counts,
+            avgScoreTotal: scoreTotalCount > 0 ? Number((scoreTotalSum / scoreTotalCount).toFixed(1)) : null,
+        };
+    }, [adminTeamSynergyFeedbackLog]);
+    const adminTeamTuningRecommendations = useMemo(() => {
+        const recentCount = adminTeamFeedbackSummary.recentCount;
+        const counts = adminTeamFeedbackSummary.counts;
+        const avgScore = adminTeamFeedbackSummary.avgScoreTotal;
+        if (recentCount < TEAM_SYNERGY_TUNING_MIN_SAMPLES) {
+            return [
+                {
+                    level: 'info',
+                    message: `표본이 ${recentCount}건입니다. ${TEAM_SYNERGY_TUNING_MIN_SAMPLES}건 이상 누적 후 임계값 조정을 검토하세요.`,
+                },
+            ];
+        }
+
+        const ratio = (value) => value / recentCount;
+        const recommendations = [];
+
+        if (ratio(counts.threshold_adjustment) >= 0.35) {
+            recommendations.push({
+                level: 'high',
+                message: '임계값 조정 요청이 높습니다(35%+). W_BALANCE_LOW/W_SCORE_TOTAL_LOW 기준 상향 또는 하향을 v1.2 후보로 등록하세요.',
+            });
+        }
+        if (ratio(counts.message_clarity) >= 0.25) {
+            recommendations.push({
+                level: 'medium',
+                message: '문구 개선 요청이 누적되었습니다(25%+). 경고 메시지와 suggested_action 문구를 우선 정제하세요.',
+            });
+        }
+        if (counts.false_positive >= 3 && avgScore !== null && avgScore >= 60) {
+            recommendations.push({
+                level: 'medium',
+                message: '고득점 팀에서 과탐지 피드백이 반복됩니다. 경고 임계값 완화 후보를 검토하세요.',
+            });
+        }
+        if (counts.false_negative >= 3 && avgScore !== null && avgScore <= 50) {
+            recommendations.push({
+                level: 'medium',
+                message: '저득점 팀에서 미탐지 피드백이 반복됩니다. 경고 임계값 강화 후보를 검토하세요.',
+            });
+        }
+
+        if (recommendations.length === 0) {
+            return [
+                {
+                    level: 'good',
+                    message: '최근 피드백 기준으로 즉시 조정 필요 신호는 크지 않습니다. 현재 기준을 유지하고 로그를 계속 누적하세요.',
+                },
+            ];
+        }
+        return recommendations;
+    }, [adminTeamFeedbackSummary]);
     const adminTeamReportGeneratedAt = adminTeamSynergyReport?.generated_at
         ? new Date(adminTeamSynergyReport.generated_at).toLocaleString('ko-KR')
         : '-';
@@ -2817,6 +2897,37 @@ VITE_SUPABASE_ANON_KEY=
                                                         ))}
                                                     </div>
                                                 )}
+                                            </div>
+
+                                            <div className="mt-3 bg-slate-900/70 border border-slate-700 rounded p-2">
+                                                <p className="text-xs text-slate-400 mb-1">
+                                                    v1.2 튜닝 권고 (최근 {adminTeamFeedbackSummary.recentCount}건, 평균 총점 {formatMetricValue(adminTeamFeedbackSummary.avgScoreTotal)})
+                                                </p>
+                                                <div className="flex flex-wrap gap-1 mb-2">
+                                                    {TEAM_SYNERGY_FEEDBACK_CATEGORIES.map((item) => (
+                                                        <span key={item.value} className="text-[11px] px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">
+                                                            {item.label}: {adminTeamFeedbackSummary.counts[item.value] ?? 0}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                                <div className="space-y-1">
+                                                    {adminTeamTuningRecommendations.map((entry, index) => (
+                                                        <p
+                                                            key={`${entry.level}_${index}`}
+                                                            className={`text-xs ${
+                                                                entry.level === 'high'
+                                                                    ? 'text-rose-300'
+                                                                    : entry.level === 'medium'
+                                                                        ? 'text-amber-300'
+                                                                        : entry.level === 'good'
+                                                                            ? 'text-emerald-300'
+                                                                            : 'text-slate-300'
+                                                            }`}
+                                                        >
+                                                            - {entry.message}
+                                                        </p>
+                                                    ))}
+                                                </div>
                                             </div>
 
                                             {adminTeamSynergyStatus && (

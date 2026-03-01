@@ -253,3 +253,28 @@ score_total =
 - 저장 대상:
   - 최신 스냅샷: `team_synergy_scores`
   - 이력: `team_synergy_history`
+
+---
+
+## 11) 운영 튜닝 기준 (v1.2 준비, 2026-03-02)
+
+운영 콘솔 피드백 로그(`team_synergy_feedback_log_v1`)를 기준으로 아래 조건에서 v1.2 조정을 검토한다.
+
+- 분석 표본:
+  - 최근 30건(`lookback=30`)
+  - 최소 표본 8건(`min_samples=8`) 미만이면 조정 보류
+- 임계값 조정 트리거:
+  - `threshold_adjustment` 비율이 최근 표본의 35% 이상
+- 문구 조정 트리거:
+  - `message_clarity` 비율이 최근 표본의 25% 이상
+- 과탐지 완화 후보:
+  - `false_positive` 3건 이상
+  - 최근 표본 평균 `score_total >= 60`
+- 미탐지 강화 후보:
+  - `false_negative` 3건 이상
+  - 최근 표본 평균 `score_total <= 50`
+
+트리거 만족 시 우선순위:
+1. 문구 정제(`message`, `suggested_action`)
+2. 임계값 조정안 수립(v1.2 후보)
+3. `qa:smoke` 회귀 확인 후 반영
