@@ -59,6 +59,7 @@
 - WG-2: 운영 콘솔에 pre-user 스테이징 패널(조회/생성/계정매핑/매핑이력) 반영, `qa:admin`/`qa:smoke` PASS로 회귀 없음 확인.
 - WG-3: 팀 시너지 리포트 운영 고정 v1.1(경고 `metric_key` 정합화 + JSON export 메타 포맷 개선) 반영, `qa:admin`/`qa:smoke` PASS 확인.
 - 운영: `qa:ensure-db`를 통한 DB 스키마 자동 보정(다중 SQL + 적용 로그) 도입, DB URL 미설정 환경은 REST 마커 확인 모드로 안전 동작.
+- 운영: `schema_migration_log`를 별도 SQL 스펙으로 분리해 수동/자동 경로 모두에서 동일 정의 사용.
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
