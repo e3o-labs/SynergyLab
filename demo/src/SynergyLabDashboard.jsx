@@ -178,6 +178,7 @@ const TEAM_SYNERGY_FEEDBACK_CATEGORIES = [
     { value: 'false_negative', label: '경고 미탐지' },
     { value: 'good_signal', label: '경고 품질 양호' },
 ];
+const TEAM_SYNERGY_FEEDBACK_LOG_STORAGE_KEY = 'synergylab.team_synergy_feedback_log.v1';
 
 const formatMetricValue = (value) => {
     if (value === null || value === undefined) return '-';
@@ -289,6 +290,7 @@ export default function SynergyLabDashboard() {
     const [adminTeamSynergyReason, setAdminTeamSynergyReason] = useState('');
     const [adminTeamSynergyFeedbackCategory, setAdminTeamSynergyFeedbackCategory] = useState('threshold_adjustment');
     const [adminTeamSynergyFeedbackNote, setAdminTeamSynergyFeedbackNote] = useState('');
+    const [adminTeamSynergyFeedbackLog, setAdminTeamSynergyFeedbackLog] = useState([]);
     const [adminTeamSynergyRecomputing, setAdminTeamSynergyRecomputing] = useState(false);
     const [adminTeamSynergyStatus, setAdminTeamSynergyStatus] = useState(null);
     const [adminAuditLogs, setAdminAuditLogs] = useState([]);
@@ -370,6 +372,35 @@ export default function SynergyLabDashboard() {
             cancelled = true;
         };
     }, [authUser?.id]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        try {
+            const raw = window.localStorage.getItem(TEAM_SYNERGY_FEEDBACK_LOG_STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                setAdminTeamSynergyFeedbackLog(parsed.slice(0, 100));
+            }
+        } catch {
+            setAdminTeamSynergyFeedbackLog([]);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        try {
+            const normalized = Array.isArray(adminTeamSynergyFeedbackLog)
+                ? adminTeamSynergyFeedbackLog.slice(0, 100)
+                : [];
+            window.localStorage.setItem(
+                TEAM_SYNERGY_FEEDBACK_LOG_STORAGE_KEY,
+                JSON.stringify(normalized)
+            );
+        } catch {
+            // Ignore localStorage write failures (private mode/quota).
+        }
+    }, [adminTeamSynergyFeedbackLog]);
 
     const canUseAdminActions = authRole === 'manager' || authRole === 'admin';
     const canUseAdvancedDisplayMode = authRole === 'manager' || authRole === 'admin';
@@ -874,6 +905,11 @@ export default function SynergyLabDashboard() {
         ]);
     };
 
+    const appendAdminTeamSynergyFeedbackLog = (entry) => {
+        if (!entry || typeof entry !== 'object') return;
+        setAdminTeamSynergyFeedbackLog((prev) => [entry, ...prev].slice(0, 100));
+    };
+
     const recomputeAdminTeamSynergy = async () => {
         setAdminTeamSynergyStatus(null);
         if (!isAdmin) {
@@ -928,11 +964,12 @@ export default function SynergyLabDashboard() {
         const feedbackCategory = TEAM_SYNERGY_FEEDBACK_CATEGORIES.some((item) => item.value === adminTeamSynergyFeedbackCategory)
             ? adminTeamSynergyFeedbackCategory
             : 'threshold_adjustment';
+        const nowIso = new Date().toISOString();
         const reportVersionToken = String(adminTeamSynergyReport?.report_version || 'v1')
             .replace(/[^0-9a-zA-Z._-]/g, '_');
         const exportPayload = {
             export_version: 'team_synergy_export_v1',
-            exported_at: new Date().toISOString(),
+            exported_at: nowIso,
             team: {
                 team_id: selectedAdminTeam?.id ?? adminSelectedTeamId ?? null,
                 team_name: selectedAdminTeam?.name ?? null,
@@ -947,11 +984,25 @@ export default function SynergyLabDashboard() {
             operator_feedback: {
                 category: feedbackCategory,
                 note: feedbackNote || null,
-                recorded_at: new Date().toISOString(),
+                recorded_at: nowIso,
                 recorded_by: authUser?.id ?? null,
             },
             report: adminTeamSynergyReport,
         };
+        appendAdminTeamSynergyFeedbackLog({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            recorded_at: nowIso,
+            team_id: selectedAdminTeam?.id ?? adminSelectedTeamId ?? null,
+            team_name: selectedAdminTeam?.name ?? null,
+            report_version: adminTeamSynergyReport?.report_version ?? 'v1',
+            score_total: adminTeamSynergyReport?.score?.score_total ?? null,
+            warning_total: warnings.length,
+            warning_high: warningSummary.high,
+            warning_medium: warningSummary.medium,
+            category: feedbackCategory,
+            note: feedbackNote || null,
+            actor_id: authUser?.id ?? null,
+        });
         const reportJson = JSON.stringify(exportPayload, null, 2);
         const blob = new Blob([reportJson], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -971,6 +1022,43 @@ export default function SynergyLabDashboard() {
             type: 'success',
             message: `팀 시너지 리포트 JSON(v1 export)을 내보냈습니다. (경고 ${warnings.length}건)`,
         });
+    };
+
+    const exportAdminTeamSynergyFeedbackLogJson = () => {
+        setAdminTeamSynergyStatus(null);
+        if (!Array.isArray(adminTeamSynergyFeedbackLog) || adminTeamSynergyFeedbackLog.length === 0) {
+            setAdminTeamSynergyStatus({ type: 'error', message: '내보낼 운영 피드백 로그가 없습니다.' });
+            return;
+        }
+        const payload = {
+            export_version: 'team_synergy_feedback_log_v1',
+            exported_at: new Date().toISOString(),
+            count: adminTeamSynergyFeedbackLog.length,
+            feedback_log: adminTeamSynergyFeedbackLog,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        const dateToken = new Date().toISOString().slice(0, 10);
+        anchor.href = url;
+        anchor.download = `team-synergy-feedback-log-${dateToken}.json`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+        setAdminTeamSynergyStatus({ type: 'success', message: '운영 피드백 로그 JSON을 내보냈습니다.' });
+    };
+
+    const clearAdminTeamSynergyFeedbackLog = () => {
+        setAdminTeamSynergyStatus(null);
+        if (!Array.isArray(adminTeamSynergyFeedbackLog) || adminTeamSynergyFeedbackLog.length === 0) {
+            return;
+        }
+        if (typeof window !== 'undefined' && !window.confirm('운영 피드백 로그를 모두 삭제할까요?')) {
+            return;
+        }
+        setAdminTeamSynergyFeedbackLog([]);
+        setAdminTeamSynergyStatus({ type: 'success', message: '운영 피드백 로그를 초기화했습니다.' });
     };
 
     const submitCreateTeam = async () => {
@@ -2552,6 +2640,13 @@ VITE_SUPABASE_ANON_KEY=
                                                     >
                                                         JSON 내보내기
                                                     </button>
+                                                    <button
+                                                        onClick={exportAdminTeamSynergyFeedbackLogJson}
+                                                        disabled={adminTeamSynergyFeedbackLog.length === 0}
+                                                        className="px-2.5 py-1.5 text-xs rounded bg-cyan-600/90 hover:bg-cyan-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    >
+                                                        피드백 로그 내보내기
+                                                    </button>
                                                 </div>
                                             </div>
 
@@ -2682,6 +2777,42 @@ VITE_SUPABASE_ANON_KEY=
                                                                     {new Date(item.created_at).toLocaleString('ko-KR')} / 총점 {item.score_total}
                                                                 </p>
                                                                 <p className="text-slate-400">{item.reason || '-'}</p>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="mt-3">
+                                                <div className="flex items-center justify-between gap-2 mb-1">
+                                                    <p className="text-xs text-slate-400">
+                                                        운영 피드백 로그 (최근 {Math.min(adminTeamSynergyFeedbackLog.length, 5)} / 전체 {adminTeamSynergyFeedbackLog.length})
+                                                    </p>
+                                                    <button
+                                                        onClick={clearAdminTeamSynergyFeedbackLog}
+                                                        disabled={adminTeamSynergyFeedbackLog.length === 0}
+                                                        className="px-2 py-1 text-[11px] rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    >
+                                                        로그 초기화
+                                                    </button>
+                                                </div>
+                                                {adminTeamSynergyFeedbackLog.length === 0 ? (
+                                                    <p className="text-xs text-slate-500">아직 기록된 피드백 로그가 없습니다.</p>
+                                                ) : (
+                                                    <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
+                                                        {adminTeamSynergyFeedbackLog.slice(0, 5).map((entry) => (
+                                                            <div key={entry.id} className="text-xs bg-slate-800 border border-slate-700 rounded px-2 py-1.5">
+                                                                <p className="text-slate-200">
+                                                                    {new Date(entry.recorded_at).toLocaleString('ko-KR')}
+                                                                    {' / '}
+                                                                    {entry.team_name || entry.team_id || '-'}
+                                                                    {' / '}
+                                                                    {entry.category}
+                                                                </p>
+                                                                <p className="text-slate-400">
+                                                                    총점 {formatMetricValue(entry.score_total)} / 경고 {formatMetricValue(entry.warning_total)}건
+                                                                </p>
+                                                                <p className="text-slate-400">{entry.note || '-'}</p>
                                                             </div>
                                                         ))}
                                                     </div>

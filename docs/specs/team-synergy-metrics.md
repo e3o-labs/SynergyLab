@@ -165,6 +165,31 @@ score_total =
 }
 ```
 
+운영 피드백 누적 로그 내보내기는 아래 포맷을 사용한다.
+```json
+{
+  "export_version": "team_synergy_feedback_log_v1",
+  "exported_at": "2026-03-02T00:00:00Z",
+  "count": 3,
+  "feedback_log": [
+    {
+      "id": "1700000000000_ab12cd",
+      "recorded_at": "2026-03-02T00:00:00Z",
+      "team_id": "uuid",
+      "team_name": "string",
+      "report_version": "v1.1",
+      "score_total": 72,
+      "warning_total": 2,
+      "warning_high": 1,
+      "warning_medium": 1,
+      "category": "threshold_adjustment",
+      "note": "W_BALANCE_LOW 기준 상향 검토",
+      "actor_id": "manager_or_admin_user_id"
+    }
+  ]
+}
+```
+
 ---
 
 ## 6) 경고 규칙 v1

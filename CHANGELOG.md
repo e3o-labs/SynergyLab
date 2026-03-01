@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-03-02
+- Added WG-3 operations stabilization plan with execution scope, completion criteria, and risks for v1.2 preparation (`docs/plans/wg3-operations-stabilization-plan-2026-03-02.md`).
+- Added admin-console feedback log loop for team synergy operations: local accumulation on report export, recent log rendering, feedback-log JSON export, and clear action (`demo/src/SynergyLabDashboard.jsx`).
+- Expanded team synergy metrics spec with `team_synergy_feedback_log_v1` export format (`docs/specs/team-synergy-metrics.md`).
+- Re-ran `npm --prefix demo run qa:smoke` and confirmed PASS after WG-3 feedback-loop integration.
+
 ## 2026-03-01
 - WG-3 운영 고정 미세조정: 팀 시너지 경고 카드에 지표 라벨/현재값 표시, 심각도 한글 라벨/요약 카운트(high/medium) 노출 추가 (`demo/src/SynergyLabDashboard.jsx`).
 - 팀 시너지 JSON 내보내기 포맷 확장: `team.member_count`, `summary.score_total`, `summary.warning_*` 메타를 추가해 운영 검토/공유 시 가독성 개선 (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`).
