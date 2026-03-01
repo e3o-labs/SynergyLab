@@ -14,6 +14,9 @@
 - Added pre-user staging API client methods (`getPreUsers`, `createPreUser`, `mapPreUserToAccount`, `getPreUserMappingHistory`) and integrated a minimal admin console panel for pre-user list/create/map/history flow (`demo/src/api/apiClient.js`, `demo/src/SynergyLabDashboard.jsx`).
 - Expanded `qa:admin` with pre-user admin path checks (admin create/map success + normal user create forbidden) and confirmed `qa:admin`/`qa:smoke` PASS.
 - Updated API contract with WG-2 pre-user staging endpoints and RPC mapping behavior (`docs/specs/api-contract-v0.md`).
+- WG-3 운영 고정 v1.1: 팀 시너지 경고 `metric_key`를 `avg_y`로 정합화하고 `report_version`을 `v1.1`로 상향 (`docs/specs/team-synergy-report-update-2026-02-28.sql`, `docs/specs/team-synergy-metrics.md`).
+- 운영 콘솔 팀 시너지 JSON 내보내기에 export 메타(`export_version`, `exported_at`, `team`)를 추가하고 파일명에 `report_version`을 반영 (`demo/src/SynergyLabDashboard.jsx`).
+- v1.1 반영 후 `npm --prefix demo run qa:admin` 및 `npm --prefix demo run qa:smoke` 재검증 PASS.
 
 ## 2026-02-27
 - Confirmed pre-user staging schema application on Supabase and re-ran QA gates to green: `npm --prefix demo run qa:rls` PASS, `npm --prefix demo run qa:smoke` PASS (`docs/reports/qa-report-2026-02-26.md`).

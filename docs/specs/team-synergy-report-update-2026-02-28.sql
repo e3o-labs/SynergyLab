@@ -1,5 +1,6 @@
 -- Team synergy report v1 update (additive)
 -- Generated: 2026-02-28
+-- Updated: 2026-02-28 (v1.1 stabilization)
 -- Prerequisite:
 --   - docs/specs/supabase-schema.sql applied
 --   - docs/specs/display-mode-aggregation-update-2026-02-27.sql applied
@@ -199,7 +200,7 @@ begin
       5,
       'W_TRAIT_BIAS_HIGH',
       'medium',
-      'mean_y',
+      'avg_y',
       '진취 성향 편중이 높습니다.',
       '안정성 강점을 가진 역할을 보강해 리스크를 상쇄하세요.'
     where avg_y > 70
@@ -211,7 +212,7 @@ begin
       6,
       'W_TRAIT_BIAS_LOW',
       'medium',
-      'mean_y',
+      'avg_y',
       '보수 성향 편중이 높습니다.',
       '실험/탐색 성향 역할을 보강해 변화 대응력을 높이세요.'
     where avg_y < 30
@@ -250,7 +251,7 @@ begin
   end if;
 
   return jsonb_build_object(
-    'report_version', 'v1',
+    'report_version', 'v1.1',
     'generated_at', now(),
     'generated_by', auth.uid(),
     'team', jsonb_build_object(
@@ -329,7 +330,7 @@ begin
     next_role_diversity,
     next_psych_safety,
     now(),
-    'report_v1',
+    'report_v1_1',
     false
   )
   on conflict (team_id) do update

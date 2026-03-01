@@ -871,21 +871,33 @@ export default function SynergyLabDashboard() {
             setAdminTeamSynergyStatus({ type: 'error', message: '내보낼 팀 시너지 리포트가 없습니다.' });
             return;
         }
-        const reportJson = JSON.stringify(adminTeamSynergyReport, null, 2);
+        const reportVersionToken = String(adminTeamSynergyReport?.report_version || 'v1')
+            .replace(/[^0-9a-zA-Z._-]/g, '_');
+        const exportPayload = {
+            export_version: 'team_synergy_export_v1',
+            exported_at: new Date().toISOString(),
+            team: {
+                team_id: selectedAdminTeam?.id ?? adminSelectedTeamId ?? null,
+                team_name: selectedAdminTeam?.name ?? null,
+            },
+            report: adminTeamSynergyReport,
+        };
+        const reportJson = JSON.stringify(exportPayload, null, 2);
         const blob = new Blob([reportJson], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
         const dateToken = new Date().toISOString().slice(0, 10);
-        const teamToken = selectedAdminTeam?.name
+        const rawTeamToken = selectedAdminTeam?.name
             ? selectedAdminTeam.name.replace(/\s+/g, '-').toLowerCase()
-            : adminSelectedTeamId;
+            : (adminSelectedTeamId || 'team');
+        const teamToken = rawTeamToken.replace(/[^a-z0-9-_]/g, '') || 'team';
         anchor.href = url;
-        anchor.download = `team-synergy-report-v1-${teamToken}-${dateToken}.json`;
+        anchor.download = `team-synergy-report-${reportVersionToken}-${teamToken}-${dateToken}.json`;
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
         URL.revokeObjectURL(url);
-        setAdminTeamSynergyStatus({ type: 'success', message: '팀 시너지 리포트 JSON을 내보냈습니다.' });
+        setAdminTeamSynergyStatus({ type: 'success', message: '팀 시너지 리포트 JSON(v1 export)을 내보냈습니다.' });
     };
 
     const submitCreateTeam = async () => {

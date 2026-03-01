@@ -13,6 +13,7 @@
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 
 ## done (2026-01-30~2026-02-28)
+- [WG-3/P1] 팀 시너지 리포트 운영 고정 v1.1 반영: `metric_key` 정합화(`avg_y`), `report_version v1.1`, 운영 콘솔 JSON export 메타 포맷 개선 + `qa:admin`/`qa:smoke` PASS (`docs/specs/team-synergy-report-update-2026-02-28.sql`, `docs/specs/team-synergy-metrics.md`, `demo/src/SynergyLabDashboard.jsx`)
 - [WG-2/P1] 비계정 대상 데이터 등록 모델(v1) 운영 콘솔 반영 완료: pre-user 조회/생성/계정매핑/매핑이력 UI + API 메서드 + `qa:admin`/`qa:smoke` 통과 (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `scripts/smoke/admin-console-smoke.mjs`)
 - [WG-2/P1] 등록자/관리자/일반 사용자 pre-user 권한 경계 스모크 자동화 확장 (`map_pre_user_to_account` 매핑/매핑 후 수정 차단/이력 접근 경계) + `qa:rls`/`qa:smoke` PASS (`scripts/smoke/rls-smoke.mjs`)
 - [WG-3/P1] `team-synergy-report-update-2026-02-28.sql` Supabase 적용 완료 + 실환경 기준 `qa:admin`/`qa:smoke` 통과 확인

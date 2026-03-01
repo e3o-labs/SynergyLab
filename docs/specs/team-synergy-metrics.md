@@ -102,10 +102,10 @@ score_total =
 - 팀 시너지 점수 결과를 운영/검토/이력 관리에 공통 포맷으로 남긴다.
 - MVP 단계에서는 DB 저장 전, UI/콘솔에서 동일 구조로 렌더링 가능한 형태를 표준으로 정의한다.
 
-### 5-2) JSON 템플릿 (v1)
+### 5-2) JSON 템플릿 (v1.1)
 ```json
 {
-  "report_version": "v1",
+  "report_version": "v1.1",
   "generated_at": "2026-02-26T00:00:00Z",
   "generated_by": "manager_or_admin_user_id",
   "team": {
@@ -142,6 +142,17 @@ score_total =
 - 필수: `report_version`, `generated_at`, `team.team_id`, `team.member_count`, `score.*`, `warnings`
 - 선택: `insight_summary`, `generated_by`, `team.team_name`
 
+### 5-4) JSON 내보내기 포맷 (운영 콘솔)
+운영 콘솔 JSON 내보내기 파일은 아래 export 메타를 포함한다.
+```json
+{
+  "export_version": "team_synergy_export_v1",
+  "exported_at": "2026-02-28T00:00:00Z",
+  "team": { "team_id": "uuid", "team_name": "string" },
+  "report": { "...": "team synergy report payload" }
+}
+```
+
 ---
 
 ## 6) 경고 규칙 v1
@@ -151,8 +162,8 @@ score_total =
 - `W_BALANCE_LOW` (high): `balance_index < 40`
 - `W_ROLE_DIVERSITY_LOW` (medium): `role_diversity < 40`
 - `W_PSYCH_SAFETY_LOW` (medium): `psychological_safety_proxy < 40`
-- `W_TRAIT_BIAS_HIGH` (medium): `meanY > 70`
-- `W_TRAIT_BIAS_LOW` (medium): `meanY < 30`
+- `W_TRAIT_BIAS_HIGH` (medium): `avgY > 70` (`metric_key=avg_y`)
+- `W_TRAIT_BIAS_LOW` (medium): `avgY < 30` (`metric_key=avg_y`)
 
 ### 6-2) 우선순위 규칙
 1. `high` 경고가 하나라도 있으면 `medium`보다 상단 표시
@@ -194,10 +205,14 @@ score_total =
 
 ---
 
-## 10) 구현 메모 (v1, 2026-02-28)
+## 10) 구현 메모 (v1.1, 2026-02-28)
 - SQL/RPC 업데이트 파일: `docs/specs/team-synergy-report-update-2026-02-28.sql`
 - 조회 RPC: `get_team_synergy_report(target_team_id uuid)`
 - 재계산 RPC: `recompute_team_synergy_report(target_team_id uuid, reason text)`
+- v1.1 정리:
+  - warning `metric_key`를 `mean_y` -> `avg_y`로 정합화
+  - `report_version`을 `v1.1`로 상향
+  - 운영 콘솔 JSON 내보내기 포맷에 export 메타(`export_version`, `exported_at`) 추가
 - 저장 대상:
   - 최신 스냅샷: `team_synergy_scores`
   - 이력: `team_synergy_history`
