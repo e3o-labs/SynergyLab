@@ -148,7 +148,13 @@ score_total =
 {
   "export_version": "team_synergy_export_v1",
   "exported_at": "2026-02-28T00:00:00Z",
-  "team": { "team_id": "uuid", "team_name": "string" },
+  "team": { "team_id": "uuid", "team_name": "string", "member_count": 6 },
+  "summary": {
+    "score_total": 72,
+    "warning_total": 2,
+    "warning_high": 1,
+    "warning_medium": 1
+  },
   "report": { "...": "team synergy report payload" }
 }
 ```

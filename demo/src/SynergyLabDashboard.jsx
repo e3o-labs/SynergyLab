@@ -160,6 +160,37 @@ const MATRIX_DISPLAY_OPTIONS = [
     { value: 'weighted_mix', label: 'Weighted mix' },
     { value: 'manager_only', label: 'Manager only' },
 ];
+const TEAM_SYNERGY_WARNING_METRIC_LABELS = {
+    score_total: '총점',
+    balance_index: '분면 균형',
+    role_diversity: '역할 다양성',
+    psychological_safety_proxy: '심리적 안전',
+    avg_y: '평균 성향(Y)',
+};
+const TEAM_SYNERGY_WARNING_SEVERITY_LABELS = {
+    high: '높음',
+    medium: '중간',
+};
+
+const formatMetricValue = (value) => {
+    if (value === null || value === undefined) return '-';
+    const numeric = Number(value);
+    if (Number.isNaN(numeric)) return String(value);
+    return Number.isInteger(numeric) ? `${numeric}` : numeric.toFixed(2);
+};
+
+const getWarningMetricValue = (report, metricKey) => {
+    if (!report || !metricKey) return null;
+    const scoreValue = report?.score?.[metricKey];
+    if (scoreValue !== undefined && scoreValue !== null) {
+        return scoreValue;
+    }
+    const statValue = report?.stats?.[metricKey];
+    if (statValue !== undefined && statValue !== null) {
+        return statValue;
+    }
+    return null;
+};
 
 // --- 2. Helper Components ---
 
@@ -871,6 +902,17 @@ export default function SynergyLabDashboard() {
             setAdminTeamSynergyStatus({ type: 'error', message: '내보낼 팀 시너지 리포트가 없습니다.' });
             return;
         }
+        const warnings = Array.isArray(adminTeamSynergyReport?.warnings)
+            ? adminTeamSynergyReport.warnings
+            : [];
+        const warningSummary = warnings.reduce(
+            (acc, warning) => {
+                if (warning?.severity === 'high') acc.high += 1;
+                if (warning?.severity === 'medium') acc.medium += 1;
+                return acc;
+            },
+            { high: 0, medium: 0 }
+        );
         const reportVersionToken = String(adminTeamSynergyReport?.report_version || 'v1')
             .replace(/[^0-9a-zA-Z._-]/g, '_');
         const exportPayload = {
@@ -879,6 +921,13 @@ export default function SynergyLabDashboard() {
             team: {
                 team_id: selectedAdminTeam?.id ?? adminSelectedTeamId ?? null,
                 team_name: selectedAdminTeam?.name ?? null,
+                member_count: adminTeamSynergyReport?.team?.member_count ?? null,
+            },
+            summary: {
+                score_total: adminTeamSynergyReport?.score?.score_total ?? null,
+                warning_total: warnings.length,
+                warning_high: warningSummary.high,
+                warning_medium: warningSummary.medium,
             },
             report: adminTeamSynergyReport,
         };
@@ -897,7 +946,10 @@ export default function SynergyLabDashboard() {
         anchor.click();
         anchor.remove();
         URL.revokeObjectURL(url);
-        setAdminTeamSynergyStatus({ type: 'success', message: '팀 시너지 리포트 JSON(v1 export)을 내보냈습니다.' });
+        setAdminTeamSynergyStatus({
+            type: 'success',
+            message: `팀 시너지 리포트 JSON(v1 export)을 내보냈습니다. (경고 ${warnings.length}건)`,
+        });
     };
 
     const submitCreateTeam = async () => {
@@ -1130,9 +1182,21 @@ export default function SynergyLabDashboard() {
 
     const adminTeamReportScore = adminTeamSynergyReport?.score ?? {};
     const adminTeamReportQuadrant = adminTeamSynergyReport?.quadrant_distribution ?? {};
-    const adminTeamReportWarnings = Array.isArray(adminTeamSynergyReport?.warnings)
-        ? adminTeamSynergyReport.warnings
-        : [];
+    const adminTeamReportWarnings = useMemo(
+        () => (Array.isArray(adminTeamSynergyReport?.warnings) ? adminTeamSynergyReport.warnings : []),
+        [adminTeamSynergyReport]
+    );
+    const adminTeamWarningSummary = useMemo(
+        () => adminTeamReportWarnings.reduce(
+            (acc, warning) => {
+                if (warning?.severity === 'high') acc.high += 1;
+                if (warning?.severity === 'medium') acc.medium += 1;
+                return acc;
+            },
+            { high: 0, medium: 0 }
+        ),
+        [adminTeamReportWarnings]
+    );
     const adminTeamReportGeneratedAt = adminTeamSynergyReport?.generated_at
         ? new Date(adminTeamSynergyReport.generated_at).toLocaleString('ko-KR')
         : '-';
@@ -2516,6 +2580,7 @@ VITE_SUPABASE_ANON_KEY=
 
                                                     <div className="text-xs text-slate-300">
                                                         <p>생성 시각: {adminTeamReportGeneratedAt}</p>
+                                                        <p>버전: {adminTeamSynergyReport?.report_version ?? '-'}</p>
                                                         <p>팀: {selectedAdminTeam?.name ?? '-'} / 인원: {adminTeamSynergyReport?.team?.member_count ?? 0}</p>
                                                     </div>
 
@@ -2525,14 +2590,29 @@ VITE_SUPABASE_ANON_KEY=
                                                     </div>
 
                                                     <div className="space-y-1">
-                                                        <p className="text-xs text-slate-400">Warnings</p>
+                                                        <p className="text-xs text-slate-400">
+                                                            Warnings
+                                                            {' '}
+                                                            (high {adminTeamWarningSummary.high} / medium {adminTeamWarningSummary.medium})
+                                                        </p>
                                                         {adminTeamReportWarnings.length === 0 ? (
                                                             <p className="text-xs text-emerald-300">경고 없음</p>
                                                         ) : (
                                                             adminTeamReportWarnings.map((warning) => (
                                                                 <div key={warning.warning_id} className="text-xs bg-slate-800 border border-slate-700 rounded px-2 py-2">
                                                                     <p className={`${warning.severity === 'high' ? 'text-rose-300' : 'text-amber-300'} font-semibold`}>
-                                                                        {warning.warning_id} ({warning.severity})
+                                                                        {warning.warning_id}
+                                                                        {' '}
+                                                                        ({TEAM_SYNERGY_WARNING_SEVERITY_LABELS[warning.severity] ?? warning.severity})
+                                                                    </p>
+                                                                    <p className="text-slate-400">
+                                                                        지표:
+                                                                        {' '}
+                                                                        {TEAM_SYNERGY_WARNING_METRIC_LABELS[warning.metric_key] ?? warning.metric_key ?? '-'}
+                                                                        {' '}
+                                                                        (
+                                                                        {formatMetricValue(getWarningMetricValue(adminTeamSynergyReport, warning.metric_key))}
+                                                                        )
                                                                     </p>
                                                                     <p className="text-slate-200">{warning.message}</p>
                                                                     <p className="text-slate-400">{warning.suggested_action}</p>
