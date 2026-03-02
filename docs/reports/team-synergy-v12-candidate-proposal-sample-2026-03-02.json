@@ -1,0 +1,103 @@
+{
+  "report_version": "wg3_v12_candidate_proposal_v1",
+  "generated_at": "2026-03-02T10:41:00.936Z",
+  "source_recommendation": {
+    "input_file": "C:\\Users\\user\\oxp_workspace\\SynergyLab\\docs\\reports\\team-synergy-tuning-recommendation-sample-2026-03-02.json",
+    "report_version": "wg3_tuning_recommendation_v1",
+    "generated_at": "2026-03-02T10:27:15.752Z"
+  },
+  "safety": {
+    "auto_apply": false,
+    "requires_manual_review": true,
+    "requires_qa_smoke": true,
+    "rollback_plan_required": true
+  },
+  "summary": {
+    "signals": {
+      "thresholdReview": true,
+      "messageRewrite": true,
+      "relaxFalsePositive": true,
+      "strengthenFalseNegative": false
+    },
+    "message_policy": "message/suggested_action 문구 정제 필수"
+  },
+  "baseline_thresholds": {
+    "score_total_low": 40,
+    "balance_index_low": 40,
+    "role_diversity_low": 40,
+    "psychological_safety_low": 40,
+    "trait_bias_high": 70,
+    "trait_bias_low": 30
+  },
+  "candidate_profiles": [
+    {
+      "candidate_id": "v1_2_conservative",
+      "intent": "Small delta, lower regression risk",
+      "thresholds": {
+        "score_total_low": 37,
+        "balance_index_low": 37,
+        "role_diversity_low": 37,
+        "psychological_safety_low": 37,
+        "trait_bias_high": 73,
+        "trait_bias_low": 27
+      },
+      "expected_effect": [
+        "경고 과탐지 감소(완화)"
+      ],
+      "sql_target_preview": {
+        "warning_rules": {
+          "W_SCORE_TOTAL_LOW": "score_total < 37",
+          "W_BALANCE_LOW": "balance_index < 37",
+          "W_ROLE_DIVERSITY_LOW": "role_diversity < 37",
+          "W_PSYCH_SAFETY_LOW": "psychological_safety_proxy < 37",
+          "W_TRAIT_BIAS_HIGH": "avg_y > 73",
+          "W_TRAIT_BIAS_LOW": "avg_y < 27"
+        },
+        "insight_branching": {
+          "balance_index": "< 37",
+          "role_diversity": "< 37",
+          "psychological_safety_proxy": "< 37",
+          "avg_y_high": "> 73",
+          "avg_y_low": "< 27"
+        }
+      }
+    },
+    {
+      "candidate_id": "v1_2_aggressive",
+      "intent": "Larger delta, faster behavior shift",
+      "thresholds": {
+        "score_total_low": 35,
+        "balance_index_low": 35,
+        "role_diversity_low": 35,
+        "psychological_safety_low": 35,
+        "trait_bias_high": 75,
+        "trait_bias_low": 25
+      },
+      "expected_effect": [
+        "경고 발생량 유의미 감소(강한 완화)"
+      ],
+      "sql_target_preview": {
+        "warning_rules": {
+          "W_SCORE_TOTAL_LOW": "score_total < 35",
+          "W_BALANCE_LOW": "balance_index < 35",
+          "W_ROLE_DIVERSITY_LOW": "role_diversity < 35",
+          "W_PSYCH_SAFETY_LOW": "psychological_safety_proxy < 35",
+          "W_TRAIT_BIAS_HIGH": "avg_y > 75",
+          "W_TRAIT_BIAS_LOW": "avg_y < 25"
+        },
+        "insight_branching": {
+          "balance_index": "< 35",
+          "role_diversity": "< 35",
+          "psychological_safety_proxy": "< 35",
+          "avg_y_high": "> 75",
+          "avg_y_low": "< 25"
+        }
+      }
+    }
+  ],
+  "next_steps": [
+    "후보안 2개 중 하나를 수동 검토로 선택",
+    "선택안 기준 SQL 초안 작성(create or replace)",
+    "qa:smoke 통과 후에만 적용"
+  ]
+}

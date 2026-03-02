@@ -286,6 +286,14 @@ node scripts/ops/analyze-team-synergy-feedback-log.mjs \
   --output <wg3_tuning_recommendation_v1.json>
 ```
 
+후보안 자동 생성(비파괴, 적용 없음):
+```bash
+node scripts/ops/generate-team-synergy-v12-candidates.mjs \
+  --input <wg3_tuning_recommendation_v1.json> \
+  --output <wg3_v12_candidate_proposal_v1.json>
+```
+
 샘플 입력/출력:
 - 입력 샘플: `docs/specs/team-synergy-feedback-log-sample-2026-03-02.json`
 - 출력 샘플: `docs/reports/team-synergy-tuning-recommendation-sample-2026-03-02.json`
+- 후보안 샘플: `docs/reports/team-synergy-v12-candidate-proposal-sample-2026-03-02.json`
