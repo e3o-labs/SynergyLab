@@ -278,3 +278,14 @@ score_total =
 1. 문구 정제(`message`, `suggested_action`)
 2. 임계값 조정안 수립(v1.2 후보)
 3. `qa:smoke` 회귀 확인 후 반영
+
+권고안 자동 생성(비파괴, 적용 없음):
+```bash
+node scripts/ops/analyze-team-synergy-feedback-log.mjs \
+  --input <team_synergy_feedback_log_v1.json> \
+  --output <wg3_tuning_recommendation_v1.json>
+```
+
+샘플 입력/출력:
+- 입력 샘플: `docs/specs/team-synergy-feedback-log-sample-2026-03-02.json`
+- 출력 샘플: `docs/reports/team-synergy-tuning-recommendation-sample-2026-03-02.json`

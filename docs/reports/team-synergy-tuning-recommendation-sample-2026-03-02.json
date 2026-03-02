@@ -1,0 +1,60 @@
+{
+  "report_version": "wg3_tuning_recommendation_v1",
+  "generated_at": "2026-03-02T10:27:15.752Z",
+  "source": {
+    "input_file": "C:\\Users\\user\\oxp_workspace\\SynergyLab\\docs\\specs\\team-synergy-feedback-log-sample-2026-03-02.json",
+    "source_export_version": "team_synergy_feedback_log_v1",
+    "total_entries": 12,
+    "recent_entries": 12
+  },
+  "assumptions": {
+    "lookback": 30,
+    "min_samples": 8,
+    "category_keys": [
+      "threshold_adjustment",
+      "message_clarity",
+      "false_positive",
+      "false_negative",
+      "good_signal"
+    ]
+  },
+  "summary": {
+    "avg_score_total": 66.25,
+    "counts": {
+      "threshold_adjustment": 5,
+      "message_clarity": 3,
+      "false_positive": 3,
+      "false_negative": 0,
+      "good_signal": 1
+    },
+    "ratios": {
+      "threshold_adjustment": 0.4167,
+      "message_clarity": 0.25,
+      "false_positive": 0.25,
+      "false_negative": 0,
+      "good_signal": 0.0833
+    }
+  },
+  "recommendations": [
+    {
+      "id": "R_THRESHOLD_REVIEW",
+      "level": "high",
+      "message": "임계값 조정 요청 비율이 높습니다(35%+). W_BALANCE_LOW/W_SCORE_TOTAL_LOW 기준 조정을 후보로 등록하세요."
+    },
+    {
+      "id": "R_MESSAGE_REWRITE",
+      "level": "medium",
+      "message": "문구 개선 요청 비율이 높습니다(25%+). warning message/suggested_action 정제를 우선 진행하세요."
+    },
+    {
+      "id": "R_RELAX_FALSE_POSITIVE",
+      "level": "medium",
+      "message": "고득점 구간에서 과탐지 피드백이 반복됩니다. 임계값 완화 후보를 검토하세요."
+    }
+  ],
+  "next_steps": [
+    "권고안 검토 후 보수/공격 임계값 후보안을 각각 작성",
+    "후보안별 qa:smoke 실행 및 결과 비교",
+    "승인 후에만 SQL/문구 변경 적용"
+  ]
+}

@@ -1,6 +1,8 @@
 # CHANGELOG
 
 ## 2026-03-02
+- Added WG-3 safe-change plan for v1.2 rollout with freeze gates, staged apply flow, and rollback checklist (`docs/plans/wg3-v12-safe-change-plan-2026-03-02.md`).
+- Added non-destructive WG-3 feedback-log analyzer that outputs recommendation JSON only (no auto-apply), with sample input/output artifacts (`scripts/ops/analyze-team-synergy-feedback-log.mjs`, `scripts/ops/README.md`, `docs/specs/team-synergy-feedback-log-sample-2026-03-02.json`, `docs/reports/team-synergy-tuning-recommendation-sample-2026-03-02.json`).
 - Added WG-3 operations stabilization plan with execution scope, completion criteria, and risks for v1.2 preparation (`docs/plans/wg3-operations-stabilization-plan-2026-03-02.md`).
 - Added admin-console feedback log loop for team synergy operations: local accumulation on report export, recent log rendering, feedback-log JSON export, and clear action (`demo/src/SynergyLabDashboard.jsx`).
 - Expanded team synergy metrics spec with `team_synergy_feedback_log_v1` export format (`docs/specs/team-synergy-metrics.md`).

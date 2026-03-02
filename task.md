@@ -13,6 +13,7 @@
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 
 ## done (2026-01-30~2026-03-02)
+- [WG-3/P1] v1.2 안전 변경 기반 추가: 비파괴 분석 스크립트(`analyze-team-synergy-feedback-log.mjs`)로 운영 피드백 로그에서 권고안 JSON 생성, 적용 단계 분리 (`scripts/ops/analyze-team-synergy-feedback-log.mjs`, `docs/plans/wg3-v12-safe-change-plan-2026-03-02.md`, `docs/reports/team-synergy-tuning-recommendation-sample-2026-03-02.json`)
 - [WG-3/P1] v1.2 준비 기준 고정: 피드백 로그(최근 30건) 기반 튜닝 권고 산출(표본수/카테고리 비율/과탐지·미탐지 조건) 및 관리자 콘솔 표시 (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`)
 - [WG-3/P1] 운영 피드백 로그 루프 추가: 팀 시너지 JSON 내보내기 시 피드백 로그를 로컬에 누적하고 최근 로그 조회/로그 JSON 내보내기/초기화 지원 + `qa:smoke` PASS (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`)
 - [WG-3/P1] 운영 피드백 수집 보강: 팀 시너지 내보내기 전에 카테고리/메모 입력을 받아 `operator_feedback` 메타로 JSON에 기록 (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`)
