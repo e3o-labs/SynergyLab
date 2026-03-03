@@ -13,6 +13,7 @@
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 
 ## done (2026-01-30~2026-03-03)
+- [운영/P0] 프로젝트 완성 시 역할별 사용자 여정(일반/등록자/관리자/운영) 문서화 및 통합 시나리오 정리 (`docs/reports/project-complete-user-journey-2026-03-03.md`, `README.md`)
 - [WG-3/P1] conservative 기준 v1.2 SQL 드래프트 작성(미적용): 경고/인사이트 임계값 37/73/27 및 `report_version=v1.2-rc-conservative` 반영 초안 (`docs/specs/team-synergy-report-v1-2-conservative-draft-2026-03-03.sql`)
 - [WG-3/P1] 권고안 기반 v1.2 후보 자동생성(비파괴): 보수/공격 임계값 프로파일 + SQL 타깃 프리뷰 JSON 생성 스크립트 추가 (`scripts/ops/generate-team-synergy-v12-candidates.mjs`, `docs/reports/team-synergy-v12-candidate-proposal-sample-2026-03-02.json`)
 - [WG-3/P1] v1.2 안전 변경 기반 추가: 비파괴 분석 스크립트(`analyze-team-synergy-feedback-log.mjs`)로 운영 피드백 로그에서 권고안 JSON 생성, 적용 단계 분리 (`scripts/ops/analyze-team-synergy-feedback-log.mjs`, `docs/plans/wg3-v12-safe-change-plan-2026-03-02.md`, `docs/reports/team-synergy-tuning-recommendation-sample-2026-03-02.json`)
