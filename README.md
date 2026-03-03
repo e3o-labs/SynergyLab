@@ -42,6 +42,7 @@ npm run dev
 - Plans: `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`
 - Plans: `docs/plans/public-release-process.md`
 - Plans: `docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`
+- Plans: `docs/plans/project-complete-uat-checklist-2026-03-03.md`
 - Reports: `docs/reports/project-complete-user-journey-2026-03-03.md`
 
 ## Agent Governance
