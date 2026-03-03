@@ -44,6 +44,7 @@ npm run dev
 - Plans: `docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`
 - Plans: `docs/plans/project-complete-uat-checklist-2026-03-03.md`
 - Reports: `docs/reports/project-complete-user-journey-2026-03-03.md`
+- Reports: `docs/reports/project-complete-uat-execution-2026-03-03.md`
 
 ## Agent Governance
 - Policy: `.agent/agent.md`

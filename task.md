@@ -13,6 +13,7 @@
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 
 ## done (2026-01-30~2026-03-03)
+- [운영/P0] 프로젝트 완성 UAT 자동 실행 1차: `qa:smoke` PASS + Ops 분석/후보 생성 스크립트 재실행 + 실행 리포트 작성 (`docs/reports/project-complete-uat-execution-2026-03-03.md`, `docs/reports/team-synergy-tuning-recommendation-sample-2026-03-03.json`, `docs/reports/team-synergy-v12-candidate-proposal-sample-2026-03-03.json`)
 - [운영/P0] 프로젝트 완성 UAT 체크리스트(역할별 + E2E + Go/No-Go 기준) 작성 및 문서 연결 (`docs/plans/project-complete-uat-checklist-2026-03-03.md`, `README.md`)
 - [운영/P0] 프로젝트 완성 시 역할별 사용자 여정(일반/등록자/관리자/운영) 문서화 및 통합 시나리오 정리 (`docs/reports/project-complete-user-journey-2026-03-03.md`, `README.md`)
 - [WG-3/P1] conservative 기준 v1.2 SQL 드래프트 작성(미적용): 경고/인사이트 임계값 37/73/27 및 `report_version=v1.2-rc-conservative` 반영 초안 (`docs/specs/team-synergy-report-v1-2-conservative-draft-2026-03-03.sql`)
