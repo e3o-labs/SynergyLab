@@ -297,3 +297,4 @@ node scripts/ops/generate-team-synergy-v12-candidates.mjs \
 - 입력 샘플: `docs/specs/team-synergy-feedback-log-sample-2026-03-02.json`
 - 출력 샘플: `docs/reports/team-synergy-tuning-recommendation-sample-2026-03-02.json`
 - 후보안 샘플: `docs/reports/team-synergy-v12-candidate-proposal-sample-2026-03-02.json`
+- SQL 드래프트(미적용): `docs/specs/team-synergy-report-v1-2-conservative-draft-2026-03-03.sql`

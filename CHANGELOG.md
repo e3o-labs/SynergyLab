@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-03-03
+- Added non-applied conservative v1.2 SQL draft for team synergy report thresholds (`37/73/27`) with `report_version=v1.2-rc-conservative` and `computed_by=report_v1_2_rc_conservative` (`docs/specs/team-synergy-report-v1-2-conservative-draft-2026-03-03.sql`).
+
 ## 2026-03-02
 - Added non-destructive WG-3 candidate generator to produce conservative/aggressive v1.2 threshold profiles with SQL target preview from recommendation reports (`scripts/ops/generate-team-synergy-v12-candidates.mjs`, `docs/reports/team-synergy-v12-candidate-proposal-sample-2026-03-02.json`).
 - Added WG-3 safe-change plan for v1.2 rollout with freeze gates, staged apply flow, and rollback checklist (`docs/plans/wg3-v12-safe-change-plan-2026-03-02.md`).

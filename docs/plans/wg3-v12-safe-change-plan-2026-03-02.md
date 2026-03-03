@@ -48,4 +48,7 @@
 
 ## 6) 현재 진행
 - Phase A 완료(피드백 로그 -> 권고안 JSON 자동 생성)
-- Phase B 착수(권고안 -> 보수/공격 후보안 JSON 자동 생성, 적용은 미실행)
+- Phase B 진행 중
+  - 완료: 권고안 -> 보수/공격 후보안 JSON 자동 생성
+  - 완료: conservative SQL 드래프트 파일 작성(`docs/specs/team-synergy-report-v1-2-conservative-draft-2026-03-03.sql`)
+  - 미완료: 후보안 선택 확정 및 실제 적용

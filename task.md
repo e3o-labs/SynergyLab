@@ -12,7 +12,8 @@
 - [Release/P1] `LICENSE` 최종 라이선스 유형 확정(법무/운영 승인)
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 
-## done (2026-01-30~2026-03-02)
+## done (2026-01-30~2026-03-03)
+- [WG-3/P1] conservative 기준 v1.2 SQL 드래프트 작성(미적용): 경고/인사이트 임계값 37/73/27 및 `report_version=v1.2-rc-conservative` 반영 초안 (`docs/specs/team-synergy-report-v1-2-conservative-draft-2026-03-03.sql`)
 - [WG-3/P1] 권고안 기반 v1.2 후보 자동생성(비파괴): 보수/공격 임계값 프로파일 + SQL 타깃 프리뷰 JSON 생성 스크립트 추가 (`scripts/ops/generate-team-synergy-v12-candidates.mjs`, `docs/reports/team-synergy-v12-candidate-proposal-sample-2026-03-02.json`)
 - [WG-3/P1] v1.2 안전 변경 기반 추가: 비파괴 분석 스크립트(`analyze-team-synergy-feedback-log.mjs`)로 운영 피드백 로그에서 권고안 JSON 생성, 적용 단계 분리 (`scripts/ops/analyze-team-synergy-feedback-log.mjs`, `docs/plans/wg3-v12-safe-change-plan-2026-03-02.md`, `docs/reports/team-synergy-tuning-recommendation-sample-2026-03-02.json`)
 - [WG-3/P1] v1.2 준비 기준 고정: 피드백 로그(최근 30건) 기반 튜닝 권고 산출(표본수/카테고리 비율/과탐지·미탐지 조건) 및 관리자 콘솔 표시 (`demo/src/SynergyLabDashboard.jsx`, `docs/specs/team-synergy-metrics.md`)
