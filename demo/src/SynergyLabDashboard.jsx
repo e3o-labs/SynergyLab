@@ -2012,8 +2012,26 @@ VITE_SUPABASE_ANON_KEY=
                         <ResponsiveContainer width="100%" height="100%">
                             <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                                <XAxis type="number" dataKey="x" name="역량" unit="점" stroke="#94a3b8" domain={[0, 100]} label={{ value: 'Junior ──── Skill Level ──── Master', position: 'bottom', fill: '#94a3b8', offset: 0 }} />
-                                <YAxis type="number" dataKey="y" name="성향" unit="점" stroke="#94a3b8" domain={[0, 100]} label={{ value: 'Guardian ──── Work Trait ──── Explorer', angle: -90, position: 'left', fill: '#94a3b8' }} />
+                                <XAxis
+                                    type="number"
+                                    dataKey="x"
+                                    name="역량"
+                                    stroke="#94a3b8"
+                                    domain={[0, 100]}
+                                    tick={false}
+                                    tickLine={false}
+                                    label={{ value: 'Junior ──── Skill Level ──── Master', position: 'bottom', fill: '#94a3b8', offset: 0 }}
+                                />
+                                <YAxis
+                                    type="number"
+                                    dataKey="y"
+                                    name="성향"
+                                    stroke="#94a3b8"
+                                    domain={[0, 100]}
+                                    tick={false}
+                                    tickLine={false}
+                                    label={{ value: 'Guardian ──── Work Trait ──── Explorer', angle: -90, position: 'left', fill: '#94a3b8' }}
+                                />
                                 <Tooltip content={<CustomTooltip />} cursor={{ strokeDasharray: '3 3' }} />
 
                                 {/* Quadrant Backgrounds */}
