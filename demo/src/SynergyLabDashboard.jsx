@@ -181,6 +181,14 @@ const TEAM_SYNERGY_FEEDBACK_CATEGORIES = [
 const TEAM_SYNERGY_FEEDBACK_LOG_STORAGE_KEY = 'synergylab.team_synergy_feedback_log.v1';
 const TEAM_SYNERGY_TUNING_LOOKBACK_COUNT = 30;
 const TEAM_SYNERGY_TUNING_MIN_SAMPLES = 8;
+const DASHBOARD_TEAM_DRAFT_DEFAULT = { name: '', purpose: '', status: 'active' };
+const DASHBOARD_TEAM_SOURCE_DEFAULT = { kind: 'simulation', teamId: '', teamName: '' };
+const DASHBOARD_QUADRANT_META = [
+    { key: 'q1', label: '개척자', tone: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-100' },
+    { key: 'q2', label: '루키', tone: 'border-amber-500/40 bg-amber-500/10 text-amber-100' },
+    { key: 'q3', label: '수호자', tone: 'border-slate-500/40 bg-slate-500/10 text-slate-100' },
+    { key: 'q4', label: '전략가', tone: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100' },
+];
 
 const formatMetricValue = (value) => {
     if (value === null || value === undefined) return '-';
@@ -228,6 +236,12 @@ export default function SynergyLabDashboard() {
     const [people, setPeople] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
     const [team, setTeam] = useState([]);
+    const [dashboardTeamStatus, setDashboardTeamStatus] = useState(null);
+    const [dashboardTeamLoading, setDashboardTeamLoading] = useState(false);
+    const [dashboardTeamSaving, setDashboardTeamSaving] = useState(false);
+    const [dashboardTeamSelectionId, setDashboardTeamSelectionId] = useState('');
+    const [dashboardTeamDraft, setDashboardTeamDraft] = useState({ ...DASHBOARD_TEAM_DRAFT_DEFAULT });
+    const [dashboardTeamSource, setDashboardTeamSource] = useState({ ...DASHBOARD_TEAM_SOURCE_DEFAULT });
     const [surveyId, setSurveyId] = useState(DEFAULT_SURVEY_ID);
     const [userId, setUserId] = useState('');
     const [surveyValues, setSurveyValues] = useState(
@@ -407,6 +421,7 @@ export default function SynergyLabDashboard() {
     const canUseAdminActions = authRole === 'manager' || authRole === 'admin';
     const canUseAdvancedDisplayMode = authRole === 'manager' || authRole === 'admin';
     const isAdmin = authRole === 'admin';
+    const dashboardCanManageTeams = isAdmin;
     const effectiveMatrixDisplayMode = useMemo(
         () => normalizeMatrixDisplayMode(matrixDisplayMode, authRole ?? 'user'),
         [matrixDisplayMode, authRole]
@@ -481,6 +496,22 @@ export default function SynergyLabDashboard() {
         status: TEAM_STATUS_OPTIONS.includes(row?.status) ? row.status : 'active',
     });
 
+    const buildDashboardTeamFromMembers = (rows) => normalizeRows(rows).map((row) => {
+        const sourceId = row.user_id ?? row.id;
+        const matched = people.find((person) => person.id === sourceId);
+        if (matched) {
+            return matched;
+        }
+        return normalizeUser({
+            id: sourceId,
+            name: row.profiles?.name ?? row.name ?? 'Unknown',
+            role: row.profiles?.role ?? row.role ?? 'Unknown',
+            x: row.x ?? row.x_score ?? 0,
+            y: row.y ?? row.y_score ?? 0,
+            avatar: row.avatar ?? '👤',
+        });
+    });
+
     const buildAdminPreUserDraft = (row) => ({
         display_name: row?.display_name ?? '',
         email: row?.email ?? '',
@@ -546,11 +577,21 @@ export default function SynergyLabDashboard() {
         () => adminTeams.find((row) => row.id === adminSelectedTeamId) ?? null,
         [adminTeams, adminSelectedTeamId]
     );
+    const selectedDashboardTeam = useMemo(
+        () => adminTeams.find((row) => row.id === dashboardTeamSelectionId) ?? null,
+        [adminTeams, dashboardTeamSelectionId]
+    );
 
     const selectedAdminPreUser = useMemo(
         () => adminPreUsers.find((row) => row.id === adminSelectedPreUserId) ?? null,
         [adminPreUsers, adminSelectedPreUserId]
     );
+    const dashboardTeamSourceMessage = useMemo(() => {
+        if (dashboardTeamSource.kind === 'operations' && dashboardTeamSource.teamName) {
+            return `운영 팀 "${dashboardTeamSource.teamName}"에서 불러온 복사본입니다. 저장 전까지 실제 팀은 바뀌지 않습니다.`;
+        }
+        return '현재 조합은 대시보드 임시 시뮬레이션입니다. 저장 전까지 실제 운영 팀은 바뀌지 않습니다.';
+    }, [dashboardTeamSource]);
 
     const filteredAdminAuditLogs = useMemo(() => {
         const query = adminAuditQuery.trim().toLowerCase();
@@ -639,7 +680,7 @@ export default function SynergyLabDashboard() {
         }
     };
 
-    const loadAdminTeams = async () => {
+    const loadAdminTeams = async (preferredTeamId = null) => {
         if (!isAdmin) return;
         setAdminTeamsLoading(true);
         setAdminTeamsError(null);
@@ -655,7 +696,7 @@ export default function SynergyLabDashboard() {
                 setAdminTeamSynergyError(null);
                 return;
             }
-            const target = rows.find((row) => row.id === adminSelectedTeamId) ?? rows[0];
+            const target = rows.find((row) => row.id === (preferredTeamId ?? adminSelectedTeamId)) ?? rows[0];
             setAdminSelectedTeamId(target.id);
             setAdminTeamDraft(buildAdminTeamDraft(target));
             await Promise.all([
@@ -682,6 +723,12 @@ export default function SynergyLabDashboard() {
             setAdminAuditLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (!dashboardCanManageTeams || !isConfigured) return;
+        if (adminTeams.length > 0 || adminTeamsLoading) return;
+        loadAdminTeams();
+    }, [dashboardCanManageTeams, isConfigured]);
 
     const loadAdminPreUserHistory = async (preUserId) => {
         if (!isAdmin) return;
@@ -1075,13 +1122,14 @@ export default function SynergyLabDashboard() {
         }
         setAdminTeamCreating(true);
         try {
-            await createTeam({
+            const rows = await createTeam({
                 name: adminTeamDraft.name.trim(),
                 purpose: adminTeamDraft.purpose.trim() || null,
                 status: adminTeamDraft.status,
             });
+            const created = normalizeRows(rows)[0];
             setAdminTeamStatus({ type: 'success', message: '팀이 생성되었습니다.' });
-            await Promise.all([loadAdminTeams(), loadAdminAudit()]);
+            await Promise.all([loadAdminTeams(created?.id ?? null), loadAdminAudit()]);
         } catch (err) {
             setAdminTeamStatus({ type: 'error', message: `팀 생성 실패: ${err.message}` });
         } finally {
@@ -1116,7 +1164,7 @@ export default function SynergyLabDashboard() {
                 setAdminTeamDraft(buildAdminTeamDraft(updated));
             }
             setAdminTeamStatus({ type: 'success', message: '팀 정보가 저장되었습니다.' });
-            await loadAdminAudit();
+            await Promise.all([loadAdminTeams(adminSelectedTeamId), loadAdminAudit()]);
         } catch (err) {
             setAdminTeamStatus({ type: 'error', message: `팀 저장 실패: ${err.message}` });
         } finally {
@@ -1195,13 +1243,154 @@ export default function SynergyLabDashboard() {
         await refreshAdminConsole();
     };
 
+    const resetDashboardTeamSimulator = () => {
+        setTeam([]);
+        setDashboardTeamSelectionId('');
+        setDashboardTeamDraft({ ...DASHBOARD_TEAM_DRAFT_DEFAULT });
+        setDashboardTeamSource({ ...DASHBOARD_TEAM_SOURCE_DEFAULT });
+        setDashboardTeamStatus(null);
+    };
+
+    const loadDashboardOperationTeam = async () => {
+        setDashboardTeamStatus(null);
+        if (!dashboardCanManageTeams) {
+            setDashboardTeamStatus({ type: 'error', message: '운영 팀 불러오기는 admin 계정에서만 지원합니다.' });
+            return;
+        }
+        if (!dashboardTeamSelectionId) {
+            setDashboardTeamStatus({ type: 'error', message: '불러올 운영 팀을 선택하세요.' });
+            return;
+        }
+        setDashboardTeamLoading(true);
+        try {
+            const rows = normalizeRows(await getTeamMembers(dashboardTeamSelectionId));
+            const members = buildDashboardTeamFromMembers(rows);
+            const teamRow = selectedDashboardTeam;
+            setTeam(members);
+            setSelectedUser(members[0] ?? null);
+            if (teamRow) {
+                setDashboardTeamDraft(buildAdminTeamDraft(teamRow));
+            }
+            setDashboardTeamSource({
+                kind: 'operations',
+                teamId: dashboardTeamSelectionId,
+                teamName: teamRow?.name ?? dashboardTeamSelectionId,
+            });
+            setDashboardTeamStatus({
+                type: 'success',
+                message: `운영 팀 "${teamRow?.name ?? dashboardTeamSelectionId}"을 대시보드 조합으로 불러왔습니다.`,
+            });
+        } catch (err) {
+            setDashboardTeamStatus({ type: 'error', message: `운영 팀 불러오기 실패: ${err.message}` });
+        } finally {
+            setDashboardTeamLoading(false);
+        }
+    };
+
+    const syncDashboardTeamToOperations = async ({ createNew = false } = {}) => {
+        setDashboardTeamStatus(null);
+        if (!isAdmin) {
+            setDashboardTeamStatus({ type: 'error', message: '운영 팀 저장은 admin 계정에서만 지원합니다.' });
+            return;
+        }
+        if (team.length === 0) {
+            setDashboardTeamStatus({ type: 'error', message: '저장할 시뮬레이션 조합이 없습니다.' });
+            return;
+        }
+        if (!dashboardTeamDraft.name.trim()) {
+            setDashboardTeamStatus({ type: 'error', message: '운영 팀 이름을 입력하세요.' });
+            return;
+        }
+        if (!createNew && !dashboardTeamSelectionId) {
+            setDashboardTeamStatus({ type: 'error', message: '업데이트할 운영 팀을 선택하세요.' });
+            return;
+        }
+
+        setDashboardTeamSaving(true);
+        try {
+            const payload = {
+                name: dashboardTeamDraft.name.trim(),
+                purpose: dashboardTeamDraft.purpose.trim() || null,
+                status: TEAM_STATUS_OPTIONS.includes(dashboardTeamDraft.status) ? dashboardTeamDraft.status : 'active',
+            };
+
+            let targetTeamId = createNew ? '' : dashboardTeamSelectionId;
+            let targetTeamRow = createNew ? null : selectedDashboardTeam;
+
+            if (createNew) {
+                const createdRows = await createTeam(payload);
+                targetTeamRow = normalizeRows(createdRows)[0] ?? null;
+                targetTeamId = targetTeamRow?.id ?? '';
+                if (!targetTeamId) {
+                    throw new Error('운영 팀 생성 결과를 확인할 수 없습니다.');
+                }
+            } else {
+                const updatedRows = await updateTeam(targetTeamId, payload);
+                targetTeamRow = normalizeRows(updatedRows)[0] ?? targetTeamRow;
+            }
+
+            const currentMembers = normalizeRows(await getTeamMembers(targetTeamId));
+            const currentMembersByUserId = new Map(currentMembers.map((member) => [member.user_id, member]));
+            const targetMemberIds = new Set(team.map((member) => member.id));
+
+            await Promise.all([
+                ...team.map((member) => upsertTeamMember({
+                    teamId: targetTeamId,
+                    userId: member.id,
+                    roleInTeam: currentMembersByUserId.get(member.id)?.role_in_team ?? member.role ?? null,
+                })),
+                ...currentMembers
+                    .filter((member) => !targetMemberIds.has(member.user_id))
+                    .map((member) => deactivateTeamMember({
+                        teamId: targetTeamId,
+                        userId: member.user_id,
+                    })),
+            ]);
+
+            let recomputeError = null;
+            try {
+                await recomputeTeamSynergyReport({
+                    teamId: targetTeamId,
+                    reason: createNew ? 'dashboard_create' : 'dashboard_update',
+                });
+            } catch (err) {
+                recomputeError = err;
+            }
+
+            await Promise.all([loadAdminTeams(targetTeamId), loadAdminAudit()]);
+            const nextDraft = buildAdminTeamDraft(targetTeamRow ?? payload);
+            setAdminSelectedTeamId(targetTeamId);
+            setDashboardTeamSelectionId(targetTeamId);
+            setDashboardTeamDraft(nextDraft);
+            setDashboardTeamSource({
+                kind: 'operations',
+                teamId: targetTeamId,
+                teamName: nextDraft.name || targetTeamId,
+            });
+            setDashboardTeamStatus({
+                type: recomputeError ? 'error' : 'success',
+                message: recomputeError
+                    ? `운영 팀 저장은 완료했지만 리포트 재계산은 실패했습니다: ${recomputeError.message}`
+                    : createNew
+                        ? `현재 조합을 새 운영 팀 "${nextDraft.name}"으로 저장했습니다.`
+                        : `현재 조합으로 운영 팀 "${nextDraft.name}"을 업데이트했습니다.`,
+            });
+        } catch (err) {
+            setDashboardTeamStatus({ type: 'error', message: `운영 팀 저장 실패: ${err.message}` });
+        } finally {
+            setDashboardTeamSaving(false);
+        }
+    };
+
     // 팀에 멤버 추가/제거
     const toggleTeamMember = (user) => {
-        if (team.find(m => m.id === user.id)) {
-            setTeam(team.filter(m => m.id !== user.id));
-        } else {
-            setTeam([...team, user]);
-        }
+        setDashboardTeamStatus(null);
+        setTeam((prev) => {
+            if (prev.find((member) => member.id === user.id)) {
+                return prev.filter((member) => member.id !== user.id);
+            }
+            return [...prev, user];
+        });
     };
 
     // 팀 밸런스 계산
@@ -1224,6 +1413,11 @@ export default function SynergyLabDashboard() {
                 balanceIndex: 0,
                 roleDiversity: 0,
                 psychSafety: 0,
+                avgX: 0,
+                avgY: 0,
+                stdDevY: 0,
+                warnings: [],
+                insightSummary: '팀 멤버가 없어 시너지 리포트를 생성할 수 없습니다.',
                 quadrant: { q1: 0, q2: 0, q3: 0, q4: 0 },
             };
         }
@@ -1275,21 +1469,101 @@ export default function SynergyLabDashboard() {
         const scoreTotal = clampPercent(
             (balanceIndex * 0.4) + (roleDiversity * 0.3) + (psychSafety * 0.3)
         );
+        const warnings = [];
+        if (scoreTotal < 40) {
+            warnings.push({
+                warning_id: 'W_SCORE_TOTAL_LOW',
+                severity: 'high',
+                metric_key: 'score_total',
+                message: '총합 점수가 낮습니다. 팀 구성 재설계가 필요합니다.',
+                suggested_action: '분면/역할 편중을 함께 점검하고 최소 1개 축부터 보강하세요.',
+            });
+        }
+        if (balanceIndex < 40) {
+            warnings.push({
+                warning_id: 'W_BALANCE_LOW',
+                severity: 'high',
+                metric_key: 'balance_index',
+                message: '분면 편중이 큽니다. 특정 유형에 인원이 몰려 있습니다.',
+                suggested_action: '부족한 분면 유형을 1명 이상 보강하세요.',
+            });
+        }
+        if (roleDiversity < 40) {
+            warnings.push({
+                warning_id: 'W_ROLE_DIVERSITY_LOW',
+                severity: 'medium',
+                metric_key: 'role_diversity',
+                message: '역할 다양성이 낮아 단일 직군 의존 리스크가 있습니다.',
+                suggested_action: '다른 직무/역할을 보강해 역할 다양성을 높이세요.',
+            });
+        }
+        if (psychSafety < 40) {
+            warnings.push({
+                warning_id: 'W_PSYCH_SAFETY_LOW',
+                severity: 'medium',
+                metric_key: 'psychological_safety_proxy',
+                message: '성향 분산이 커 협업 마찰 위험이 있습니다.',
+                suggested_action: '의사소통 규칙과 협업 방식 정렬 세션을 수행하세요.',
+            });
+        }
+        if (meanY > 70) {
+            warnings.push({
+                warning_id: 'W_TRAIT_BIAS_HIGH',
+                severity: 'medium',
+                metric_key: 'avg_y',
+                message: '진취 성향 편중이 높습니다.',
+                suggested_action: '안정성 강점을 가진 역할을 보강해 리스크를 상쇄하세요.',
+            });
+        }
+        if (meanY < 30) {
+            warnings.push({
+                warning_id: 'W_TRAIT_BIAS_LOW',
+                severity: 'medium',
+                metric_key: 'avg_y',
+                message: '보수 성향 편중이 높습니다.',
+                suggested_action: '실험/탐색 성향 역할을 보강해 변화 대응력을 높이세요.',
+            });
+        }
+
+        let insightSummary = '매우 균형 잡힌 팀입니다. 신규 개발과 운영 업무를 함께 수행하기에 적합합니다.';
+        if (balanceIndex < 40) {
+            insightSummary = '분면 편중이 큽니다. 부족한 분면 유형을 최소 1명 이상 보강하세요.';
+        } else if (roleDiversity < 40) {
+            insightSummary = '역할 다양성이 낮습니다. 직무 분포를 보강해 단일 역할 의존도를 낮추세요.';
+        } else if (psychSafety < 40) {
+            insightSummary = '성향 분산이 큽니다. 협업 규칙을 명확히 해 팀 마찰을 줄이세요.';
+        } else if (meanY > 70) {
+            insightSummary = '진취 성향이 높습니다. 안정성 역할 보강 시 실행 균형이 좋아집니다.';
+        } else if (meanY < 30) {
+            insightSummary = '안정 성향이 높습니다. 탐색 성향 보강 시 혁신 여지가 커집니다.';
+        }
 
         return {
             scoreTotal,
             balanceIndex,
             roleDiversity,
             psychSafety,
+            avgX: teamStats.avgX,
+            avgY: Number(meanY.toFixed(2)),
+            stdDevY: Number(stdDevY.toFixed(2)),
+            warnings,
+            insightSummary,
             quadrant,
         };
-    }, [team]);
+    }, [team, teamStats.avgX]);
 
     const synergyTone = teamSynergy.scoreTotal >= 70
         ? 'text-emerald-400'
         : teamSynergy.scoreTotal >= 40
             ? 'text-amber-400'
             : 'text-rose-400';
+    const dashboardQuadrantCards = useMemo(
+        () => DASHBOARD_QUADRANT_META.map((item) => ({
+            ...item,
+            count: teamSynergy.quadrant?.[item.key] ?? 0,
+        })),
+        [teamSynergy]
+    );
 
     const adminTeamReportScore = adminTeamSynergyReport?.score ?? {};
     const adminTeamReportQuadrant = adminTeamSynergyReport?.quadrant_distribution ?? {};
@@ -1782,17 +2056,17 @@ VITE_SUPABASE_ANON_KEY=
                             <div className="animate-fade-in">
                                 <div className="flex items-center gap-4 mb-4">
                                     <div className="text-4xl">{activeSelectedUser.avatar}</div>
-                                    <div>
-                                        <h3 className="text-xl font-bold text-white">{activeSelectedUser.name}</h3>
-                                        <span className="text-sm bg-indigo-900 text-indigo-200 px-2 py-1 rounded">{activeSelectedUser.role}</span>
+                                        <div>
+                                            <h3 className="text-xl font-bold text-white">{activeSelectedUser.name}</h3>
+                                            <span className="text-sm bg-indigo-900 text-indigo-200 px-2 py-1 rounded">{activeSelectedUser.role}</span>
+                                        </div>
+                                        <button
+                                            onClick={() => toggleTeamMember(activeSelectedUser)}
+                                            className={`ml-auto px-3 py-1 rounded text-sm font-bold flex items-center gap-1 ${team.find(m => m.id === activeSelectedUser.id) ? 'bg-red-500 hover:bg-red-600' : 'bg-emerald-500 hover:bg-emerald-600'}`}
+                                        >
+                                            {team.find(m => m.id === activeSelectedUser.id) ? <><X size={14} /> 제외</> : <><Plus size={14} /> 조합 추가</>}
+                                        </button>
                                     </div>
-                                    <button
-                                        onClick={() => toggleTeamMember(activeSelectedUser)}
-                                        className={`ml-auto px-3 py-1 rounded text-sm font-bold flex items-center gap-1 ${team.find(m => m.id === activeSelectedUser.id) ? 'bg-red-500 hover:bg-red-600' : 'bg-emerald-500 hover:bg-emerald-600'}`}
-                                    >
-                                        {team.find(m => m.id === activeSelectedUser.id) ? <><X size={14} /> 제외</> : <><Plus size={14} /> 팀 추가</>}
-                                    </button>
-                                </div>
 
                                 <div className="h-[200px] w-full">
                                     <ResponsiveContainer width="100%" height="100%">
@@ -1817,12 +2091,140 @@ VITE_SUPABASE_ANON_KEY=
                     {/* 2. Team Builder Simulator */}
                     <div className="bg-slate-800 rounded-xl p-5 shadow-lg border border-slate-700 flex-1 flex flex-col">
                         <h2 className="font-bold text-lg mb-4 flex items-center gap-2 text-slate-200">
-                            <FlaskConical className="w-5 h-5 text-indigo-400" /> 팀 시뮬레이터 (Alchemy Pot)
+                            <FlaskConical className="w-5 h-5 text-indigo-400" /> 간단 대시보드 팀 시뮬레이터
                         </h2>
+                        <p className="text-xs text-slate-400 mb-4">
+                            대시보드는 현재 프로필을 빠르게 조합해 보는 화면입니다. 저장 전까지 실제 운영 팀 데이터는 변경되지 않습니다.
+                        </p>
+
+                        <div className="mb-4 rounded-lg border border-indigo-500/20 bg-indigo-950/20 p-3 space-y-3">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <p className="text-sm font-semibold text-slate-100">현재 조합 상태</p>
+                                    <p className="text-[11px] text-slate-400">{dashboardTeamSourceMessage}</p>
+                                </div>
+                                <button
+                                    onClick={resetDashboardTeamSimulator}
+                                    className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600"
+                                >
+                                    조합 초기화
+                                </button>
+                            </div>
+
+                            {dashboardCanManageTeams ? (
+                                <>
+                                    <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-2 items-end">
+                                        <label className="text-xs">
+                                            운영 팀 불러오기
+                                            <select
+                                                value={dashboardTeamSelectionId}
+                                                onChange={(e) => {
+                                                    const nextId = e.target.value;
+                                                    const nextTeam = adminTeams.find((row) => row.id === nextId) ?? null;
+                                                    setDashboardTeamSelectionId(nextId);
+                                                    if (nextTeam) {
+                                                        setDashboardTeamDraft(buildAdminTeamDraft(nextTeam));
+                                                    }
+                                                    setDashboardTeamStatus(null);
+                                                }}
+                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
+                                            >
+                                                <option value="">운영 팀 선택</option>
+                                                {adminTeams.map((row) => (
+                                                    <option key={row.id} value={row.id}>
+                                                        {row.name} ({row.status})
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                        <button
+                                            onClick={loadDashboardOperationTeam}
+                                            disabled={!dashboardTeamSelectionId || dashboardTeamLoading || adminTeamsLoading}
+                                            className="h-10 px-3 rounded bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold"
+                                        >
+                                            {dashboardTeamLoading ? '불러오는 중...' : '운영 팀 불러오기'}
+                                        </button>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr_140px] gap-2 items-end">
+                                        <label className="text-xs">
+                                            운영 팀 이름
+                                            <input
+                                                value={dashboardTeamDraft.name}
+                                                onChange={(e) => {
+                                                    setDashboardTeamDraft((prev) => ({ ...prev, name: e.target.value }));
+                                                    setDashboardTeamStatus(null);
+                                                }}
+                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
+                                                placeholder="예: Demo Tiger Team"
+                                            />
+                                        </label>
+                                        <label className="text-xs">
+                                            목적
+                                            <input
+                                                value={dashboardTeamDraft.purpose}
+                                                onChange={(e) => {
+                                                    setDashboardTeamDraft((prev) => ({ ...prev, purpose: e.target.value }));
+                                                    setDashboardTeamStatus(null);
+                                                }}
+                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
+                                                placeholder="운영 팀 목적"
+                                            />
+                                        </label>
+                                        <label className="text-xs">
+                                            상태
+                                            <select
+                                                value={dashboardTeamDraft.status}
+                                                onChange={(e) => {
+                                                    setDashboardTeamDraft((prev) => ({ ...prev, status: e.target.value }));
+                                                    setDashboardTeamStatus(null);
+                                                }}
+                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
+                                            >
+                                                {TEAM_STATUS_OPTIONS.map((status) => (
+                                                    <option key={status} value={status}>{status}</option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-2">
+                                        <button
+                                            onClick={() => syncDashboardTeamToOperations({ createNew: true })}
+                                            disabled={dashboardTeamSaving || dashboardTeamLoading}
+                                            className="px-3 py-2 rounded bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold"
+                                        >
+                                            {dashboardTeamSaving ? '저장 중...' : '새 운영 팀 저장'}
+                                        </button>
+                                        <button
+                                            onClick={() => syncDashboardTeamToOperations({ createNew: false })}
+                                            disabled={!dashboardTeamSelectionId || dashboardTeamSaving || dashboardTeamLoading}
+                                            className="px-3 py-2 rounded bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold"
+                                        >
+                                            선택 팀 업데이트
+                                        </button>
+                                    </div>
+
+                                    {adminTeamsLoading && (
+                                        <p className="text-[11px] text-slate-500">운영 팀 목록을 불러오는 중입니다.</p>
+                                    )}
+                                </>
+                            ) : (
+                                <p className="text-[11px] text-slate-500">
+                                    일반 사용자 대시보드는 본인 결과 조회와 로컬 조합 보기만 제공합니다.
+                                </p>
+                            )}
+
+                            {dashboardTeamStatus && (
+                                <p className={`text-xs ${dashboardTeamStatus.type === 'error' ? 'text-rose-300' : 'text-emerald-300'}`}>
+                                    {dashboardTeamStatus.message}
+                                </p>
+                            )}
+                        </div>
 
                         <div className="flex-1 overflow-y-auto mb-4 bg-slate-900/50 rounded-lg p-2 border border-slate-700">
                             {team.length === 0 ? (
-                                <p className="text-center text-slate-500 text-sm py-8">팀원이 없습니다. 구성원을 추가해보세요.</p>
+                                <p className="text-center text-slate-500 text-sm py-8">조합된 인원이 없습니다. 구성원을 추가하거나 운영 팀을 불러오세요.</p>
                             ) : (
                                 <div className="space-y-2">
                                     {team.map(member => (
@@ -1905,24 +2307,24 @@ VITE_SUPABASE_ANON_KEY=
                                 </div>
                             </div>
 
+                            <div className="mt-4 border-t border-slate-700/70 pt-4">
+                                <p className="text-[11px] uppercase tracking-wide text-slate-500 mb-2">분면 분포</p>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {dashboardQuadrantCards.map((item) => (
+                                        <div key={item.key} className={`rounded border px-3 py-2 ${item.tone}`}>
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[11px]">{item.label}</span>
+                                                <span className="text-sm font-bold">{item.count}명</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
                             {/* AI Insight */}
                             <div className="mt-4 p-3 bg-indigo-900/30 border border-indigo-500/30 rounded text-xs text-indigo-200 flex gap-2">
                                 <Zap className="w-4 h-4 shrink-0" />
-                                <p>
-                                    {team.length === 0
-                                        ? "팀을 구성하면 AI 분석이 제공됩니다."
-                                        : teamSynergy.balanceIndex < 40
-                                            ? "분면 편중이 큽니다. 다른 분면 유형을 1명 이상 추가해 균형을 맞추세요."
-                                            : teamSynergy.roleDiversity < 40
-                                                ? "역할 다양성이 낮습니다. 다른 직무/역할을 보강해 리스크를 낮추세요."
-                                                : teamSynergy.psychSafety < 40
-                                                    ? "성향 분산이 커 협업 마찰 위험이 있습니다. 커뮤니케이션 규칙을 명확히 하세요."
-                                                    : teamStats.avgY > 70
-                                                        ? "진취 성향이 높습니다. 안정성 확보를 위해 '전략가(Guardian)' 유형을 보강하세요."
-                                                        : teamStats.avgY < 30
-                                                            ? "안정적인 운영에 최적화된 팀입니다. 혁신이 필요하면 '개척자(Pioneer)'를 추가하세요."
-                                                            : "매우 균형 잡힌 팀입니다. 신규 프로젝트와 유지보수 모두 적합합니다."}
-                                </p>
+                                <p>{teamSynergy.insightSummary}</p>
                             </div>
 
                         </div>
@@ -2538,7 +2940,7 @@ VITE_SUPABASE_ANON_KEY=
                             <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
                                 <div className="flex items-center justify-between mb-4">
                                     <h2 className="font-bold text-lg flex items-center gap-2">
-                                        <Users className="w-5 h-5 text-emerald-400" /> 팀 운영
+                                        <Users className="w-5 h-5 text-emerald-400" /> 실제 운영 팀 관리
                                     </h2>
                                     <button
                                         onClick={loadAdminTeams}
@@ -2548,6 +2950,9 @@ VITE_SUPABASE_ANON_KEY=
                                         <RefreshCcw size={14} /> 새로고침
                                     </button>
                                 </div>
+                                <p className="text-xs text-slate-400 mb-4">
+                                    이 영역은 실제 저장된 운영 팀을 관리합니다. 대시보드 조합은 저장 버튼을 누르기 전까지 로컬 시뮬레이션 상태로 유지됩니다.
+                                </p>
                                 {adminTeamsError && (
                                     <p className="text-xs text-rose-300 mb-3">팀 조회 실패: {adminTeamsError}</p>
                                 )}
