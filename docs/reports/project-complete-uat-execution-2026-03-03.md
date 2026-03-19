@@ -49,3 +49,26 @@
 2. `project-complete-uat-checklist-2026-03-03.md` 템플릿 기준으로 PASS/FAIL 확정
 3. 최종 Go/No-Go 기록 후 v1.2 적용 여부 결정
 
+## 8) 추가 실행 기록 (개발 서버 기동, 2026-03-03 22시)
+- 실행 일시: 2026-03-03 22:14 +09:00 ~ 2026-03-03 22:21 +09:00
+- 실행자: Codex
+- 작업 목표: 수동 UI 검증(UAT) 진입을 위한 개발 서버 기동/접속 확인
+
+실행 결과:
+1. 사전 확인
+   - `git status -sb`: clean (`main...origin/main`)
+   - `node -v`: `v22.18.0`
+   - `npm -v`: `11.6.2`
+   - `demo/node_modules`: 존재
+2. 환경 변수 확인
+   - `demo/.env`에서 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 확인
+3. 서버 기동
+   - 실행 명령: `npm --prefix demo run dev -- --host 127.0.0.1 --port 5173 --strictPort`
+   - Vite ready 로그 확인, Local URL `http://127.0.0.1:5173/`
+4. 기동 성공 판정
+   - `http://127.0.0.1:5173` 응답 코드 `200` 확인
+   - 시작 단계 치명 에러(Critical) 없음
+
+현재 상태:
+- 수동 UAT 진입 가능 URL: `http://127.0.0.1:5173`
+- 역할별 수동 검증(user -> registrar -> manager/admin -> ops)은 아직 실행 전(Pending)
