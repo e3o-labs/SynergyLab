@@ -174,6 +174,7 @@ const advisoryLockKey = '91827645';
 
 const migrations = [
   'docs/specs/schema-migration-log-update-2026-03-01.sql',
+  'docs/specs/schema-migration-log-rls-update-2026-03-04.sql',
   'docs/specs/pre-user-update-2026-02-26.sql',
   'docs/specs/display-mode-update-2026-02-27.sql',
   'docs/specs/display-mode-aggregation-update-2026-02-27.sql',

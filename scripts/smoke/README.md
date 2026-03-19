@@ -34,6 +34,7 @@ Notes:
   - `SUPABASE_DB_HOST` 미지정 시 `SUPABASE_URL`에서 project ref를 추출해 `db.<project-ref>.supabase.co`를 기본값으로 사용
 - 자동 적용 대상 SQL:
   - `docs/specs/schema-migration-log-update-2026-03-01.sql`
+  - `docs/specs/schema-migration-log-rls-update-2026-03-04.sql`
   - `docs/specs/pre-user-update-2026-02-26.sql`
   - `docs/specs/display-mode-update-2026-02-27.sql`
   - `docs/specs/display-mode-aggregation-update-2026-02-27.sql`

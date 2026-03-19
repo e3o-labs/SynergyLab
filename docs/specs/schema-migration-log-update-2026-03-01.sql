@@ -2,6 +2,8 @@
 -- Generated: 2026-03-01
 -- Purpose:
 --   - Track applied SQL files (path + checksum) for automation safety.
+-- Follow-up:
+--   - docs/specs/schema-migration-log-rls-update-2026-03-04.sql
 
 begin;
 
