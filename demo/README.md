@@ -1,28 +1,55 @@
-# React + Vite
+# SynergyLab Demo
 
 ## Supabase 설정 (필수)
 
 `demo/.env` 파일을 만들고 아래 값을 입력하세요.
 
-```
+```bash
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
+VITE_PUBLIC_INTAKE_PAGE_BASE_URL=
+VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL=
 ```
 
-- Supabase 대시보드 → Settings → API에서 Project URL/Keys 확인
+- Supabase 대시보드 -> Settings -> API에서 Project URL/Keys 확인
 - 로그인은 Supabase Auth 이메일/비밀번호 계정을 사용하세요.
+- `VITE_PUBLIC_INTAKE_PAGE_BASE_URL`은 공개 설문 페이지 URL base입니다. 예: `https://<vercel-domain>/public/intake`
+- `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL`은 Supabase Edge Function URL base입니다. 예: `https://<supabase-project>.supabase.co/functions/v1/public-intake`
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Vercel 배포
 
-Currently, two official plugins are available:
+Vercel에서 GitHub repository를 import한 뒤 아래 값을 사용합니다.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Project Root: `demo`
+- Build Command: `npm run build`
+- Output Directory: `dist`
 
-## React Compiler
+Production 환경변수:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+VITE_SUPABASE_URL=<supabase-project-url>
+VITE_SUPABASE_ANON_KEY=<supabase-anon-key>
+VITE_PUBLIC_INTAKE_PAGE_BASE_URL=https://<vercel-domain>/public/intake
+VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL=https://<supabase-project>.supabase.co/functions/v1/public-intake
+```
 
-## Expanding the ESLint configuration
+`vercel.json`은 `/public/intake/:token` 직접 접속을 SPA entry로 rewrite합니다.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Supabase Edge Function 배포
+
+`public-intake` Edge Function은 Vercel이 아니라 Supabase에 별도로 배포합니다.
+
+```bash
+supabase functions deploy public-intake --no-verify-jwt
+```
+
+전역 Supabase CLI가 없는 환경에서는 `npx supabase functions deploy public-intake --no-verify-jwt`를 사용할 수 있습니다. 로컬 프로젝트가 Supabase project에 link되어 있지 않으면 CLI 로그인 후 project ref를 지정해야 합니다.
+
+## 배포 전 확인
+
+```bash
+npm --prefix demo run lint
+npm --prefix demo run build
+```
+
+Edge Function 배포 후 공개 설문 경로는 `npm --prefix demo run qa:public-intake`로 별도 확인합니다.
