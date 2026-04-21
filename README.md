@@ -14,6 +14,13 @@ Public intake route:
 - Backend validation/write path: `SUPABASE_URL/functions/v1/public-intake/{token}`
 - Optional env: `VITE_PUBLIC_INTAKE_PAGE_BASE_URL`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL`
 
+Vercel deployment for public intake:
+- Import this repository into Vercel with project root `demo`.
+- Use Vite defaults: build command `npm run build`, output directory `dist`.
+- Set Production env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PUBLIC_INTAKE_PAGE_BASE_URL=https://<vercel-domain>/public/intake`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL=https://<supabase-project>.supabase.co/functions/v1/public-intake`.
+- `demo/vercel.json` rewrites `/public/intake/{token}` to the SPA entry so message links can be opened directly.
+- Deploy the Supabase Edge Function separately: `supabase functions deploy public-intake --no-verify-jwt`.
+
 ## Documentation
 - Concepts: `docs/concepts/skill-trait-synergy.md`
 - Specs: `docs/specs/data-model.md`

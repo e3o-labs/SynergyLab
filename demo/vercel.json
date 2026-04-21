@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/public/intake/:token",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/public/intake/:token/",
+      "destination": "/index.html"
+    }
+  ]
+}
