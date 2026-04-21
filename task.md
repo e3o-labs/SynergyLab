@@ -1,6 +1,7 @@
 # task
 
-## now (2026-02-28 기준)
+## now (2026-04-21 기준)
+- [WG-2/P1] 비회원 공개 설문(public intake) 마무리 완료: 공개 설문 페이지(`/public/intake/{token}`) + respondent name 입력/저장 + staging submit + 관리자 recent raw submission preview 연결 + smoke 확장 (`demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/public-intake-update-2026-04-06.sql`, `scripts/smoke/public-intake-smoke.mjs`)
 - [WG-3/P1] 팀 시너지 리포트 v1 운영 고정(실사용 피드백 수집 + 경고 문구/내보내기 포맷 미세조정)
 - [WG-4/P3] 1인 개발 운영 기준에서 Branch Protection 보류/전환 조건 명시
 - [성능/P2] 번들 크기 경고 해소 (코드 스플리팅/청크 전략)
@@ -8,6 +9,7 @@
 - [운영/P0] 세션 시작 시 멀티에이전트 Go/No-Go 판정 기록 운영
 
 ## next
+- [WG-2/P1] public intake 운영 후속: 배포 환경 SPA rewrite(`/public/intake/*`) 확인, `public-intake --no-verify-jwt` 재배포 유지점검, 운영 문구 미세조정
 - [운영/P0] Phase B 병렬 트랙 실작업 착수(Policy API/UI 구현, Release 법무 확정, WG-4 설정 적용, Integrator 통합)
 - [Release/P1] `LICENSE` 최종 라이선스 유형 확정(법무/운영 승인)
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록

@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 2026-04-06
+- Added additive public-intake SQL scaffold for non-member self input: invite/submission staging tables, summary RPCs, admin invite issue/revoke RPCs, and source-preserving `map_pre_user_to_account` update (`docs/specs/public-intake-update-2026-04-06.sql`).
+- Extended DB schema ensure markers/migration list and smoke docs to cover the new public-intake SQL (`scripts/smoke/ensure-pre-user-schema.mjs`, `scripts/smoke/README.md`).
+- Updated API/doc index and roadmap/task references for public-intake Step 1 implementation (`docs/specs/api-contract-v0.md`, `docs/specs/public-intake-survey.md`, `README.md`, `ROADMAP.md`, `task.md`).
+- Added Supabase Edge Function scaffold for public-intake token resolve and submit routes, backed by SQL helper RPCs (`supabase/functions/public-intake/index.ts`, `supabase/functions/README.md`).
+- Added admin console/API client public-intake integration for invite issue/revoke, summary refresh, one-time link copy, and self preview display (`demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`).
+- Expanded smoke coverage with admin-side public-intake invite checks and a separate deployed Edge Function smoke script/command (`scripts/smoke/admin-console-smoke.mjs`, `scripts/smoke/public-intake-smoke.mjs`, `demo/package.json`, `scripts/smoke/README.md`).
+
+## 2026-04-02
+- Added concrete public-intake survey design for moving from demo seed data to real non-member self input, including invite token lifecycle, staging write path, source-preserving mapping changes, admin UI scope, and QA gates (`docs/specs/public-intake-survey.md`, `README.md`, `ROADMAP.md`, `task.md`).
+
 ## 2026-03-03
 - Added non-applied conservative v1.2 SQL draft for team synergy report thresholds (`37/73/27`) with `report_version=v1.2-rc-conservative` and `computed_by=report_v1_2_rc_conservative` (`docs/specs/team-synergy-report-v1-2-conservative-draft-2026-03-03.sql`).
 - Added end-state user journey report covering role-based flows (user/registrar/manager/admin/ops), integrated scenario, and remaining gaps (`docs/reports/project-complete-user-journey-2026-03-03.md`, `README.md`).

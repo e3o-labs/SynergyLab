@@ -86,6 +86,7 @@
 - 서버 동작:
   - `pre_trait_responses` -> `trait_responses` 이관
   - `pre_skill_assessments/items` -> `skill_assessments/items` 이관
+  - `public_intake_submissions`가 존재하면 latest accepted self submission 우선 + source 보존
   - `pre_user_mapping_history` + `admin_audit_log` 기록
 - 권한: `manager/admin`
 
@@ -94,6 +95,35 @@
 - 응답: `{ data: [{ id, pre_user_id, previous_user_id, mapped_user_id, mapped_by, reason, mapped_at }] }`
 - 구현(v1): Supabase REST `GET /pre_user_mapping_history`
 - 권한: `manager/admin`
+
+### POST /pre-users/{id}/public-invites
+- 설명: 비회원 공개 설문 링크 발급
+- Body: `{ survey_id?, expires_in_hours?, max_submission_count? }`
+- 구현(v1): Supabase RPC `POST /rpc/issue_public_intake_invite`
+- 응답: `{ invite_id, plain_token, survey_id, expires_at, status }`
+- 권한: `registrar/manager/admin`
+
+### POST /pre-users/{id}/public-invites/{invite_id}/revoke
+- 설명: 공개 설문 링크 회수
+- Body: `{ reason? }`
+- 구현(v1): Supabase RPC `POST /rpc/revoke_public_intake_invite`
+- 권한: `registrar/manager/admin`
+
+### GET /pre-users/{id}/public-intake-summary
+- 설명: 공개 설문 진행 상태/최근 제출 preview 조회
+- 구현(v1): Supabase RPC `POST /rpc/get_pre_user_public_intake_summary`
+- 권한: `registrar/manager/admin`
+
+### GET /pre-users/{id}/public-submissions/latest
+- 설명: 최근 public self 제출 원문/핵심 요약 조회
+- 구현(v1): Supabase RPC `POST /rpc/get_pre_user_public_submission_detail`
+- 응답: `{ submission, responses, skills }`
+- 권한: `registrar/manager/admin`
+
+### GET /pre-users/{id}/public-latest-self-scores
+- 설명: latest accepted self submission preview X/Y 조회
+- 구현(v1): Supabase RPC `POST /rpc/get_pre_user_latest_self_scores`
+- 권한: `registrar/manager/admin`
 
 ## 2) 설문 (Y축)
 
@@ -113,6 +143,17 @@
 - 설명: 설문 응답 제출
 - Body: `{ user_id, responses: [{ question_id, value }] }`
 - 서버 동작: Y 점수 계산 및 Matrix_Scores 갱신
+
+### GET /public/intake/{token}
+- 설명: 공개 설문 페이지 진입 경로. 앱은 이 경로에서 token을 읽고 Edge Function으로 링크 검증 + 설문 메타를 조회한다.
+- 구현(v1): Demo app route `/public/intake/{token}` + Supabase Edge Function `supabase/functions/public-intake/index.ts`
+- 권한: public
+
+### POST /public/intake/{token}/submit
+- 설명: 비회원 self 설문/스킬 제출
+- Body: `{ respondent_name, responses, skills, consent_version }`
+- 구현(v1): Public page -> Edge Function -> SQL helper RPC(`submit_public_intake`) -> `pre_*` staging write + `public_intake_submissions` 기록
+- 권한: public
 
 ## 3) 스킬 (X축)
 

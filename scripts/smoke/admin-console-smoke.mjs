@@ -114,6 +114,10 @@ async function requestWithToken(method, pathName, token, body, extraHeaders) {
   });
 }
 
+function firstRow(data) {
+  return Array.isArray(data) ? (data[0] ?? null) : data;
+}
+
 async function adminCreateUser(email, password) {
   try {
     return await request('POST', `${authBase}/admin/users`, {
@@ -338,6 +342,102 @@ async function main() {
     );
     const preUser = Array.isArray(preUserRows) && preUserRows.length ? preUserRows[0] : null;
     assert(preUser?.id, 'Failed to create pre-user as admin.');
+
+    await expectForbidden(
+      requestWithToken(
+        'POST',
+        'rpc/issue_public_intake_invite',
+        userAuth.access_token,
+        {
+          target_pre_user_id: preUser.id,
+          expires_in_hours: 24,
+          max_submission_count: 1,
+        }
+      ),
+      'Normal user should not issue public intake invite.'
+    );
+
+    const inviteIssueResult = firstRow(await requestWithToken(
+      'POST',
+      'rpc/issue_public_intake_invite',
+      managerAuth.access_token,
+      {
+        target_pre_user_id: preUser.id,
+        expires_in_hours: 24,
+        max_submission_count: 1,
+      }
+    ));
+    assert(
+      inviteIssueResult?.invite_id && inviteIssueResult?.plain_token,
+      'Failed to issue public intake invite as admin.'
+    );
+
+    const intakeSummary = await requestWithToken(
+      'POST',
+      'rpc/get_pre_user_public_intake_summary',
+      managerAuth.access_token,
+      { target_pre_user_id: preUser.id }
+    );
+    assert(
+      intakeSummary?.invite?.id === inviteIssueResult.invite_id
+        && intakeSummary?.invite?.status === 'issued'
+        && intakeSummary?.submission_count_total === 0,
+      'Failed to verify public intake summary after invite issue.'
+    );
+
+    const emptySubmissionDetail = await requestWithToken(
+      'POST',
+      'rpc/get_pre_user_public_submission_detail',
+      managerAuth.access_token,
+      { target_pre_user_id: preUser.id }
+    );
+    assert(
+      emptySubmissionDetail?.pre_user_id === preUser.id
+        && emptySubmissionDetail?.submission === null,
+      'Failed to verify empty public intake submission detail state.'
+    );
+
+    await expectForbidden(
+      requestWithToken(
+        'POST',
+        'rpc/get_pre_user_public_intake_summary',
+        userAuth.access_token,
+        { target_pre_user_id: preUser.id }
+      ),
+      'Normal user should not read pre-user public intake summary.'
+    );
+
+    await expectForbidden(
+      requestWithToken(
+        'POST',
+        'rpc/get_pre_user_public_submission_detail',
+        userAuth.access_token,
+        { target_pre_user_id: preUser.id }
+      ),
+      'Normal user should not read pre-user public intake submission detail.'
+    );
+
+    await requestWithToken(
+      'POST',
+      'rpc/revoke_public_intake_invite',
+      managerAuth.access_token,
+      {
+        target_invite_id: inviteIssueResult.invite_id,
+        reason: runId,
+      }
+    );
+
+    const revokedSummary = await requestWithToken(
+      'POST',
+      'rpc/get_pre_user_public_intake_summary',
+      managerAuth.access_token,
+      { target_pre_user_id: preUser.id }
+    );
+    assert(
+      revokedSummary?.invite?.id === inviteIssueResult.invite_id
+        && revokedSummary?.invite?.status === 'revoked',
+      'Failed to verify public intake revoke flow.'
+    );
 
     await requestWithToken(
       'POST',

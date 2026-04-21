@@ -17,6 +17,8 @@ import {
     Settings2,
     RefreshCcw,
     ClipboardList,
+    Link2,
+    Copy,
 } from 'lucide-react';
 import {
     postSurveyResponses,
@@ -44,6 +46,11 @@ import {
     createPreUser,
     mapPreUserToAccount,
     getPreUserMappingHistory,
+    issuePublicIntakeInvite,
+    revokePublicIntakeInvite,
+    getPreUserPublicIntakeSummary,
+    getPreUserPublicSubmissionDetail,
+    buildPublicIntakeUrl,
 } from './api/apiClient.js';
 import { supabase } from './api/supabaseClient.js';
 
@@ -155,6 +162,13 @@ const USER_STATUS_OPTIONS = ['active', 'inactive', 'leave'];
 const APP_ROLE_OPTIONS = ['user', 'registrar', 'manager', 'admin'];
 const TEAM_STATUS_OPTIONS = ['active', 'inactive', 'archived'];
 const PRE_USER_STATUS_OPTIONS = ['draft', 'staged'];
+const PUBLIC_INTAKE_STATUS_LABELS = {
+    issued: '발급됨',
+    opened: '열람됨',
+    submitted: '제출완료',
+    expired: '만료',
+    revoked: '회수됨',
+};
 const MATRIX_DISPLAY_OPTIONS = [
     { value: 'self_only', label: 'Self only' },
     { value: 'weighted_mix', label: 'Weighted mix' },
@@ -197,6 +211,12 @@ const formatMetricValue = (value) => {
     return Number.isInteger(numeric) ? `${numeric}` : numeric.toFixed(2);
 };
 
+const formatDateTime = (value) => {
+    if (!value) return '-';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('ko-KR');
+};
+
 const getWarningMetricValue = (report, metricKey) => {
     if (!report || !metricKey) return null;
     const scoreValue = report?.score?.[metricKey];
@@ -208,6 +228,79 @@ const getWarningMetricValue = (report, metricKey) => {
         return statValue;
     }
     return null;
+};
+
+const buildSurveyButterflyData = (surveyValues) => {
+    if (!surveyValues) return [];
+    return SURVEY_QUESTIONS.map((question, index) => {
+        const selectedValue = Number(surveyValues?.[question.id] ?? 3);
+        const leftValue = selectedValue < 3 ? (3 - selectedValue) * 50 : 0;
+        const rightValue = selectedValue > 3 ? (selectedValue - 3) * 50 : 0;
+        const tendencyLabel = selectedValue === 3
+            ? '중립'
+            : selectedValue < 3
+                ? `${question.left} 쪽`
+                : `${question.right} 쪽`;
+
+        return {
+            key: question.id,
+            title: `${index + 1}. ${question.text}`,
+            leftLabel: question.left,
+            rightLabel: question.right,
+            leftValue,
+            rightValue,
+            leftTone: 'bg-gradient-to-l from-sky-500 to-cyan-400',
+            rightTone: 'bg-gradient-to-r from-fuchsia-500 to-violet-400',
+            helper: `선택값 ${selectedValue}/5 · 현재 방향: ${tendencyLabel}`,
+        };
+    });
+};
+
+const ButterflyTraitRow = ({ item }) => {
+    const leftValue = Math.max(0, Math.min(100, Number(item?.leftValue ?? 0)));
+    const rightValue = Math.max(0, Math.min(100, Number(item?.rightValue ?? 0)));
+
+    return (
+        <div className="rounded-xl border border-slate-700 bg-slate-900/80 p-3">
+            {item.title && (
+                <p className="mb-3 text-sm font-semibold text-slate-100">{item.title}</p>
+            )}
+            <div className="flex items-center justify-between gap-3 text-xs">
+                <div>
+                    <p className="text-sky-200">{item.leftLabel}</p>
+                    <p className="mt-1 text-lg font-semibold text-white">{formatMetricValue(leftValue)}</p>
+                </div>
+                <div className="text-right">
+                    <p className="text-amber-200">{item.rightLabel}</p>
+                    <p className="mt-1 text-lg font-semibold text-white">{formatMetricValue(rightValue)}</p>
+                </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                <div className="h-3 rounded-full bg-slate-950 overflow-hidden flex justify-end">
+                    <div
+                        className={`h-full rounded-full ${item.leftTone}`}
+                        style={{ width: `${leftValue}%` }}
+                    />
+                </div>
+                <div className="flex flex-col items-center gap-1">
+                    <div className="h-3 w-px bg-slate-500" />
+                    <div className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] uppercase tracking-[0.22em] text-slate-400">
+                        Neutral
+                    </div>
+                    <div className="h-3 w-px bg-slate-500" />
+                </div>
+                <div className="h-3 rounded-full bg-slate-950 overflow-hidden">
+                    <div
+                        className={`h-full rounded-full ${item.rightTone}`}
+                        style={{ width: `${rightValue}%` }}
+                    />
+                </div>
+            </div>
+
+            <p className="mt-3 text-[11px] leading-5 text-slate-500">{item.helper}</p>
+        </div>
+    );
 };
 
 // --- 2. Helper Components ---
@@ -248,12 +341,14 @@ export default function SynergyLabDashboard() {
         SURVEY_QUESTIONS.reduce((acc, q) => ({ ...acc, [q.id]: 3 }), {})
     );
     const [surveyStatus, setSurveyStatus] = useState(null);
+    const [submittedSurveyResult, setSubmittedSurveyResult] = useState(null);
     const [skillItems, setSkillItems] = useState([
         { tag: 'React', proficiency: 7 },
         { tag: 'Node.js', proficiency: 6 },
         { tag: 'SQL', proficiency: 5 },
     ]);
     const [skillStatus, setSkillStatus] = useState(null);
+    const [submittedSkillResult, setSubmittedSkillResult] = useState(null);
     const [adminTargetId, setAdminTargetId] = useState('');
     const [adminXScore, setAdminXScore] = useState('');
     const [adminYScore, setAdminYScore] = useState('');
@@ -333,6 +428,17 @@ export default function SynergyLabDashboard() {
     const [adminPreUserHistory, setAdminPreUserHistory] = useState([]);
     const [adminPreUserHistoryLoading, setAdminPreUserHistoryLoading] = useState(false);
     const [adminPreUserHistoryError, setAdminPreUserHistoryError] = useState(null);
+    const [adminPreUserPublicIntakeSummary, setAdminPreUserPublicIntakeSummary] = useState(null);
+    const [adminPreUserPublicIntakeLoading, setAdminPreUserPublicIntakeLoading] = useState(false);
+    const [adminPreUserPublicIntakeError, setAdminPreUserPublicIntakeError] = useState(null);
+    const [adminPreUserPublicSubmissionDetail, setAdminPreUserPublicSubmissionDetail] = useState(null);
+    const [adminPreUserPublicSubmissionLoading, setAdminPreUserPublicSubmissionLoading] = useState(false);
+    const [adminPreUserPublicSubmissionError, setAdminPreUserPublicSubmissionError] = useState(null);
+    const [adminPreUserInviteExpiresHours, setAdminPreUserInviteExpiresHours] = useState('168');
+    const [adminPreUserInviteMaxSubmissionCount, setAdminPreUserInviteMaxSubmissionCount] = useState('1');
+    const [adminPreUserInviteIssuing, setAdminPreUserInviteIssuing] = useState(false);
+    const [adminPreUserInviteRevoking, setAdminPreUserInviteRevoking] = useState(false);
+    const [adminPreUserIssuedInvite, setAdminPreUserIssuedInvite] = useState(null);
     const [adminPreUserStatus, setAdminPreUserStatus] = useState(null);
     const hasSupabaseUrl = Boolean(import.meta.env.VITE_SUPABASE_URL);
     const hasSupabaseAnon = Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY);
@@ -479,6 +585,11 @@ export default function SynergyLabDashboard() {
         if (Array.isArray(res?.data)) return res.data;
         return Array.isArray(res) ? res : [];
     };
+    const normalizeSingleRow = (res) => {
+        if (Array.isArray(res?.data)) return res.data[0] ?? null;
+        if (Array.isArray(res)) return res[0] ?? null;
+        return res && typeof res === 'object' ? res : null;
+    };
 
     const buildAdminUserDraft = (row) => ({
         name: row?.name ?? '',
@@ -586,6 +697,9 @@ export default function SynergyLabDashboard() {
         () => adminPreUsers.find((row) => row.id === adminSelectedPreUserId) ?? null,
         [adminPreUsers, adminSelectedPreUserId]
     );
+    const activeIssuedInvite = useMemo(() => (
+        adminPreUserIssuedInvite?.preUserId === adminSelectedPreUserId ? adminPreUserIssuedInvite : null
+    ), [adminPreUserIssuedInvite, adminSelectedPreUserId]);
     const dashboardTeamSourceMessage = useMemo(() => {
         if (dashboardTeamSource.kind === 'operations' && dashboardTeamSource.teamName) {
             return `운영 팀 "${dashboardTeamSource.teamName}"에서 불러온 복사본입니다. 저장 전까지 실제 팀은 바뀌지 않습니다.`;
@@ -749,6 +863,44 @@ export default function SynergyLabDashboard() {
         }
     };
 
+    const loadAdminPreUserPublicIntakeSummary = async (preUserId) => {
+        if (!isAdmin) return;
+        if (!preUserId) {
+            setAdminPreUserPublicIntakeSummary(null);
+            setAdminPreUserPublicIntakeError(null);
+            return;
+        }
+        setAdminPreUserPublicIntakeLoading(true);
+        setAdminPreUserPublicIntakeError(null);
+        try {
+            const summary = await getPreUserPublicIntakeSummary(preUserId);
+            setAdminPreUserPublicIntakeSummary(summary && typeof summary === 'object' ? summary : null);
+        } catch (err) {
+            setAdminPreUserPublicIntakeError(err.message);
+        } finally {
+            setAdminPreUserPublicIntakeLoading(false);
+        }
+    };
+
+    const loadAdminPreUserPublicSubmissionDetail = async (preUserId) => {
+        if (!isAdmin) return;
+        if (!preUserId) {
+            setAdminPreUserPublicSubmissionDetail(null);
+            setAdminPreUserPublicSubmissionError(null);
+            return;
+        }
+        setAdminPreUserPublicSubmissionLoading(true);
+        setAdminPreUserPublicSubmissionError(null);
+        try {
+            const detail = await getPreUserPublicSubmissionDetail(preUserId);
+            setAdminPreUserPublicSubmissionDetail(detail && typeof detail === 'object' ? detail : null);
+        } catch (err) {
+            setAdminPreUserPublicSubmissionError(err.message);
+        } finally {
+            setAdminPreUserPublicSubmissionLoading(false);
+        }
+    };
+
     const loadAdminPreUsers = async () => {
         if (!isAdmin) return;
         setAdminPreUsersLoading(true);
@@ -761,12 +913,21 @@ export default function SynergyLabDashboard() {
                 setAdminPreUserDraft(buildAdminPreUserDraft(null));
                 setAdminPreUserHistory([]);
                 setAdminPreUserHistoryError(null);
+                setAdminPreUserPublicIntakeSummary(null);
+                setAdminPreUserPublicIntakeError(null);
+                setAdminPreUserPublicSubmissionDetail(null);
+                setAdminPreUserPublicSubmissionError(null);
+                setAdminPreUserIssuedInvite(null);
                 return;
             }
             const target = rows.find((row) => row.id === adminSelectedPreUserId) ?? rows[0];
             setAdminSelectedPreUserId(target.id);
             setAdminPreUserDraft(buildAdminPreUserDraft(target));
-            await loadAdminPreUserHistory(target.id);
+            await Promise.all([
+                loadAdminPreUserHistory(target.id),
+                loadAdminPreUserPublicIntakeSummary(target.id),
+                loadAdminPreUserPublicSubmissionDetail(target.id),
+            ]);
         } catch (err) {
             setAdminPreUsersError(err.message);
         } finally {
@@ -789,7 +950,12 @@ export default function SynergyLabDashboard() {
         setAdminSelectedPreUserId(row.id);
         setAdminPreUserDraft(buildAdminPreUserDraft(row));
         setAdminPreUserStatus(null);
-        await loadAdminPreUserHistory(row.id);
+        setAdminPreUserIssuedInvite(null);
+        await Promise.all([
+            loadAdminPreUserHistory(row.id),
+            loadAdminPreUserPublicIntakeSummary(row.id),
+            loadAdminPreUserPublicSubmissionDetail(row.id),
+        ]);
     };
 
     const createAdminPreUser = async () => {
@@ -823,7 +989,12 @@ export default function SynergyLabDashboard() {
             await Promise.all([loadAdminPreUsers(), loadAdminAudit()]);
             if (created?.id) {
                 setAdminSelectedPreUserId(created.id);
-                await loadAdminPreUserHistory(created.id);
+                setAdminPreUserIssuedInvite(null);
+                await Promise.all([
+                    loadAdminPreUserHistory(created.id),
+                    loadAdminPreUserPublicIntakeSummary(created.id),
+                    loadAdminPreUserPublicSubmissionDetail(created.id),
+                ]);
             }
         } catch (err) {
             setAdminPreUserStatus({ type: 'error', message: `pre-user 등록 실패: ${err.message}` });
@@ -860,11 +1031,115 @@ export default function SynergyLabDashboard() {
             setAdminPreUserMapReason('');
             setAdminPreUserStatus({ type: 'success', message: 'pre-user 계정 매핑을 완료했습니다.' });
             await Promise.all([loadAdminPreUsers(), loadAdminAudit()]);
-            await loadAdminPreUserHistory(adminSelectedPreUserId);
+            await Promise.all([
+                loadAdminPreUserHistory(adminSelectedPreUserId),
+                loadAdminPreUserPublicIntakeSummary(adminSelectedPreUserId),
+                loadAdminPreUserPublicSubmissionDetail(adminSelectedPreUserId),
+            ]);
         } catch (err) {
             setAdminPreUserStatus({ type: 'error', message: `pre-user 매핑 실패: ${err.message}` });
         } finally {
             setAdminPreUserMapping(false);
+        }
+    };
+
+    const issueAdminPreUserInvite = async () => {
+        setAdminPreUserStatus(null);
+        if (!isAdmin) {
+            setAdminPreUserStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        if (!selectedAdminPreUser) {
+            setAdminPreUserStatus({ type: 'error', message: '공개 설문 링크를 발급할 pre-user를 선택하세요.' });
+            return;
+        }
+        if (selectedAdminPreUser.mapped_user_id) {
+            setAdminPreUserStatus({ type: 'error', message: '이미 매핑된 pre-user에는 공개 링크를 발급할 수 없습니다.' });
+            return;
+        }
+        const expiresInHours = Number(adminPreUserInviteExpiresHours);
+        const maxSubmissionCount = Number(adminPreUserInviteMaxSubmissionCount);
+        if (!Number.isInteger(expiresInHours) || expiresInHours < 1 || expiresInHours > 720) {
+            setAdminPreUserStatus({ type: 'error', message: '만료 시간은 1~720시간 범위로 입력하세요.' });
+            return;
+        }
+        if (!Number.isInteger(maxSubmissionCount) || maxSubmissionCount < 1 || maxSubmissionCount > 10) {
+            setAdminPreUserStatus({ type: 'error', message: '제출 횟수는 1~10 범위로 입력하세요.' });
+            return;
+        }
+        setAdminPreUserInviteIssuing(true);
+        try {
+            const issued = normalizeSingleRow(await issuePublicIntakeInvite({
+                preUserId: selectedAdminPreUser.id,
+                expiresInHours,
+                maxSubmissionCount,
+            }));
+            const inviteUrl = buildPublicIntakeUrl(issued?.plain_token || '');
+            setAdminPreUserIssuedInvite({
+                preUserId: selectedAdminPreUser.id,
+                inviteId: issued?.invite_id ?? null,
+                plainToken: issued?.plain_token ?? '',
+                url: inviteUrl,
+                expiresAt: issued?.expires_at ?? null,
+                status: issued?.status ?? null,
+            });
+            setAdminPreUserStatus({ type: 'success', message: '공개 설문 링크를 발급했습니다. 토큰은 지금 한 번만 표시됩니다.' });
+            await Promise.all([
+                loadAdminPreUserPublicIntakeSummary(selectedAdminPreUser.id),
+                loadAdminPreUserPublicSubmissionDetail(selectedAdminPreUser.id),
+                loadAdminAudit(),
+            ]);
+        } catch (err) {
+            setAdminPreUserStatus({ type: 'error', message: `공개 링크 발급 실패: ${err.message}` });
+        } finally {
+            setAdminPreUserInviteIssuing(false);
+        }
+    };
+
+    const revokeAdminPreUserInvite = async () => {
+        setAdminPreUserStatus(null);
+        if (!isAdmin) {
+            setAdminPreUserStatus({ type: 'error', message: 'admin 권한이 필요합니다.' });
+            return;
+        }
+        const inviteId = adminPreUserPublicIntakeSummary?.invite?.id;
+        if (!selectedAdminPreUser || !inviteId) {
+            setAdminPreUserStatus({ type: 'error', message: '회수할 공개 설문 링크가 없습니다.' });
+            return;
+        }
+        setAdminPreUserInviteRevoking(true);
+        try {
+            await revokePublicIntakeInvite({ inviteId });
+            setAdminPreUserIssuedInvite(null);
+            setAdminPreUserStatus({ type: 'success', message: '공개 설문 링크를 회수했습니다.' });
+            await Promise.all([
+                loadAdminPreUserPublicIntakeSummary(selectedAdminPreUser.id),
+                loadAdminPreUserPublicSubmissionDetail(selectedAdminPreUser.id),
+                loadAdminAudit(),
+            ]);
+        } catch (err) {
+            setAdminPreUserStatus({ type: 'error', message: `공개 링크 회수 실패: ${err.message}` });
+        } finally {
+            setAdminPreUserInviteRevoking(false);
+        }
+    };
+
+    const copyAdminPreUserInviteLink = async () => {
+        setAdminPreUserStatus(null);
+        const targetText = activeIssuedInvite?.url || activeIssuedInvite?.plainToken || '';
+        if (!targetText) {
+            setAdminPreUserStatus({ type: 'error', message: '복사할 공개 링크가 없습니다. 발급 직후 링크를 복사하세요.' });
+            return;
+        }
+        if (!navigator?.clipboard?.writeText) {
+            setAdminPreUserStatus({ type: 'error', message: '현재 브라우저에서 클립보드 복사를 지원하지 않습니다.' });
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(targetText);
+            setAdminPreUserStatus({ type: 'success', message: '공개 설문 링크를 클립보드에 복사했습니다.' });
+        } catch (err) {
+            setAdminPreUserStatus({ type: 'error', message: `링크 복사 실패: ${err.message}` });
         }
     };
 
@@ -1754,7 +2029,12 @@ export default function SynergyLabDashboard() {
                 }
                 return next;
             });
-            setSurveyStatus({ type: 'success', message: `제출 완료. Y 점수 ${surveyScore}점` });
+            setSubmittedSurveyResult({
+                values: { ...surveyValues },
+                score: surveyScore,
+                submittedAt: new Date().toISOString(),
+            });
+            setSurveyStatus({ type: 'success', message: '설문 제출 완료. 결과 카드에서 확인하세요.' });
         } catch (err) {
             setSurveyStatus({ type: 'error', message: `제출 실패: ${err.message}` });
         }
@@ -1799,7 +2079,12 @@ export default function SynergyLabDashboard() {
                 }
                 return next;
             });
-            setSkillStatus({ type: 'success', message: `제출 완료. X 점수 ${skillScore}점` });
+            setSubmittedSkillResult({
+                items: trimmedItems,
+                score: skillScore,
+                submittedAt: new Date().toISOString(),
+            });
+            setSkillStatus({ type: 'success', message: '스킬 제출 완료. 결과 카드에서 확인하세요.' });
         } catch (err) {
             setSkillStatus({ type: 'error', message: `제출 실패: ${err.message}` });
         }
@@ -1885,7 +2170,12 @@ export default function SynergyLabDashboard() {
         }
     };
 
-    // 레이더 차트 데이터 변환
+    const submittedSurveyButterflyData = useMemo(
+        () => buildSurveyButterflyData(submittedSurveyResult?.values),
+        [submittedSurveyResult]
+    );
+    const hasSubmittedSelfResult = Boolean(submittedSurveyResult || submittedSkillResult);
+
     const radarData = activeSelectedUser ? [
         { subject: '기술력', A: activeSelectedUser.stats.tech, fullMark: 100 },
         { subject: '속도', A: activeSelectedUser.stats.speed, fullMark: 100 },
@@ -2455,8 +2745,8 @@ VITE_SUPABASE_ANON_KEY=
                                     </div>
                                 ))}
                             </div>
-                            <div className="mt-4 flex items-center justify-between">
-                                <span className="text-sm text-slate-400">예상 Y 점수: {surveyScore}점</span>
+                            <div className="mt-4 flex items-center justify-between gap-3">
+                                <span className="text-sm text-slate-500">결과는 제출 후 결과 카드에서 확인됩니다.</span>
                                 <button
                                     onClick={submitSurvey}
                                     className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 rounded text-sm font-semibold"
@@ -2505,8 +2795,8 @@ VITE_SUPABASE_ANON_KEY=
                             >
                                 + 스킬 추가
                             </button>
-                            <div className="mt-4 flex items-center justify-between">
-                                <span className="text-sm text-slate-400">예상 X 점수: {skillScore}점</span>
+                            <div className="mt-4 flex items-center justify-between gap-3">
+                                <span className="text-sm text-slate-500">결과는 제출 후 결과 카드에서 확인됩니다.</span>
                                 <button
                                     onClick={submitSkills}
                                     className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded text-sm font-semibold"
@@ -2521,6 +2811,62 @@ VITE_SUPABASE_ANON_KEY=
                             )}
                         </div>
                     </section>
+
+                    {hasSubmittedSelfResult && (
+                    <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+                        <div className="flex flex-col gap-2 mb-4">
+                            <h3 className="font-bold text-lg text-slate-100">제출 완료 결과</h3>
+                            <p className="text-xs text-slate-400">
+                                아래 결과는 현재 입력값이 아니라 마지막으로 제출된 값을 기준으로 표시됩니다. 왼쪽/오른쪽은 서로 다른 성향 방향일 뿐, 좋고 나쁨을 뜻하지 않습니다.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+                            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3">
+                                <p className="text-[11px] uppercase tracking-[0.24em] text-emerald-200/80">Submitted Y</p>
+                                <p className="mt-2 text-2xl font-bold text-emerald-300">
+                                    {submittedSurveyResult ? `${submittedSurveyResult.score}점` : '미제출'}
+                                </p>
+                                <p className="mt-1 text-xs text-slate-400">
+                                    {submittedSurveyResult ? `설문 제출: ${formatDateTime(submittedSurveyResult.submittedAt)}` : '설문 제출 후 표시'}
+                                </p>
+                            </div>
+                            <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3">
+                                <p className="text-[11px] uppercase tracking-[0.24em] text-indigo-200/80">Submitted X</p>
+                                <p className="mt-2 text-2xl font-bold text-indigo-300">
+                                    {submittedSkillResult ? `${submittedSkillResult.score}점` : '미제출'}
+                                </p>
+                                <p className="mt-1 text-xs text-slate-400">
+                                    {submittedSkillResult ? `스킬 제출: ${formatDateTime(submittedSkillResult.submittedAt)}` : '스킬 제출 후 표시'}
+                                </p>
+                            </div>
+                        </div>
+
+                        {submittedSurveyButterflyData.length > 0 && (
+                            <div className="space-y-3">
+                                {submittedSurveyButterflyData.map((item) => (
+                                    <ButterflyTraitRow key={item.key} item={item} />
+                                ))}
+                            </div>
+                        )}
+
+                        {submittedSkillResult?.items?.length > 0 && (
+                            <div className="mt-5 rounded-xl border border-slate-700 bg-slate-900/70 p-4">
+                                <p className="text-sm font-semibold text-slate-100">제출된 스킬</p>
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    {submittedSkillResult.items.map((item) => (
+                                        <span
+                                            key={`${item.tag}-${item.proficiency}`}
+                                            className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs text-indigo-100"
+                                        >
+                                            {item.tag} · {item.proficiency}/10
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </section>
+                    )}
 
                     {canUseAdminActions && (
                         <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
@@ -2873,6 +3219,211 @@ VITE_SUPABASE_ANON_KEY=
                                                     {adminPreUserCreating ? '등록 중...' : 'pre-user 등록'}
                                                 </button>
                                             </div>
+                                        </div>
+
+                                        <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                                            <div className="flex items-center justify-between mb-2 gap-2">
+                                                <p className="text-sm font-semibold flex items-center gap-2">
+                                                    <Link2 size={16} className="text-cyan-300" /> 공개 설문 링크 관리
+                                                </p>
+                                                <button
+                                                    onClick={() => Promise.all([
+                                                        loadAdminPreUserPublicIntakeSummary(adminSelectedPreUserId),
+                                                        loadAdminPreUserPublicSubmissionDetail(adminSelectedPreUserId),
+                                                    ])}
+                                                    disabled={!selectedAdminPreUser || adminPreUserPublicIntakeLoading || adminPreUserPublicSubmissionLoading}
+                                                    className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                >
+                                                    <RefreshCcw size={14} /> 상태 조회
+                                                </button>
+                                            </div>
+                                            {!selectedAdminPreUser ? (
+                                                <p className="text-xs text-slate-400">공개 설문 링크를 관리할 pre-user를 왼쪽 목록에서 선택하세요.</p>
+                                            ) : (
+                                                <div className="space-y-3">
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                        <label className="text-sm">
+                                                            링크 만료 시간(시간)
+                                                            <input
+                                                                value={adminPreUserInviteExpiresHours}
+                                                                onChange={(e) => setAdminPreUserInviteExpiresHours(e.target.value)}
+                                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                                inputMode="numeric"
+                                                                placeholder="168"
+                                                            />
+                                                        </label>
+                                                        <label className="text-sm">
+                                                            허용 제출 횟수
+                                                            <input
+                                                                value={adminPreUserInviteMaxSubmissionCount}
+                                                                onChange={(e) => setAdminPreUserInviteMaxSubmissionCount(e.target.value)}
+                                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                                inputMode="numeric"
+                                                                placeholder="1"
+                                                            />
+                                                        </label>
+                                                    </div>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        <button
+                                                            onClick={issueAdminPreUserInvite}
+                                                            disabled={adminPreUserInviteIssuing || Boolean(selectedAdminPreUser.mapped_user_id)}
+                                                            className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold text-slate-950"
+                                                        >
+                                                            {adminPreUserInviteIssuing ? '발급 중...' : '공개 링크 발급'}
+                                                        </button>
+                                                        <button
+                                                            onClick={revokeAdminPreUserInvite}
+                                                            disabled={
+                                                                !adminPreUserPublicIntakeSummary?.invite?.id
+                                                                || adminPreUserInviteRevoking
+                                                                || ['revoked', 'expired'].includes(adminPreUserPublicIntakeSummary?.invite?.status)
+                                                            }
+                                                            className="px-4 py-2 bg-rose-500 hover:bg-rose-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold"
+                                                        >
+                                                            {adminPreUserInviteRevoking ? '회수 중...' : '공개 링크 회수'}
+                                                        </button>
+                                                        <button
+                                                            onClick={copyAdminPreUserInviteLink}
+                                                            disabled={!activeIssuedInvite?.plainToken}
+                                                            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed rounded text-sm font-semibold flex items-center gap-2"
+                                                        >
+                                                            <Copy size={14} /> 발급 직후 링크 복사
+                                                        </button>
+                                                    </div>
+
+                                                    {activeIssuedInvite && (
+                                                        <div className="rounded border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-100 space-y-1">
+                                                            <p>방금 발급된 링크입니다. 새로고침 후에는 토큰을 다시 볼 수 없습니다.</p>
+                                                            <p className="break-all">URL: {activeIssuedInvite.url || '-'}</p>
+                                                            <p className="break-all text-cyan-200/80">token: {activeIssuedInvite.plainToken || '-'}</p>
+                                                            <p className="text-cyan-200/80">만료: {formatDateTime(activeIssuedInvite.expiresAt)}</p>
+                                                        </div>
+                                                    )}
+
+                                                    {adminPreUserPublicIntakeLoading ? (
+                                                        <p className="text-xs text-slate-400">공개 설문 상태 조회 중...</p>
+                                                    ) : adminPreUserPublicIntakeError ? (
+                                                        <p className="text-xs text-rose-300">상태 조회 실패: {adminPreUserPublicIntakeError}</p>
+                                                    ) : (
+                                                        <div className="space-y-3">
+                                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                                                <div className="bg-slate-800 border border-slate-700 rounded px-3 py-2 space-y-1">
+                                                                    <p className="text-slate-400">현재 invite 상태</p>
+                                                                    <p className="text-slate-100 font-semibold">
+                                                                        {PUBLIC_INTAKE_STATUS_LABELS[adminPreUserPublicIntakeSummary?.invite?.status] || adminPreUserPublicIntakeSummary?.invite?.status || '없음'}
+                                                                    </p>
+                                                                    <p className="text-slate-500">만료: {formatDateTime(adminPreUserPublicIntakeSummary?.invite?.expires_at)}</p>
+                                                                    <p className="text-slate-500">
+                                                                        제출 수: {adminPreUserPublicIntakeSummary?.invite?.submission_count ?? 0}
+                                                                        {' / '}
+                                                                        {adminPreUserPublicIntakeSummary?.invite?.max_submission_count ?? 0}
+                                                                    </p>
+                                                                </div>
+                                                                <div className="bg-slate-800 border border-slate-700 rounded px-3 py-2 space-y-1">
+                                                                    <p className="text-slate-400">최근 self preview</p>
+                                                                    <p className="text-slate-100 font-semibold">
+                                                                        X {formatMetricValue(adminPreUserPublicIntakeSummary?.latest_self_scores?.x_score)}
+                                                                        {' / '}
+                                                                        Y {formatMetricValue(adminPreUserPublicIntakeSummary?.latest_self_scores?.y_score)}
+                                                                    </p>
+                                                                    <p className="text-slate-500">
+                                                                        최근 제출: {formatDateTime(adminPreUserPublicIntakeSummary?.latest_submission?.submitted_at)}
+                                                                    </p>
+                                                                    <p className="text-slate-500">
+                                                                        누적 제출: {adminPreUserPublicIntakeSummary?.submission_count_total ?? 0}
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="bg-slate-800 border border-slate-700 rounded px-3 py-3 space-y-3 text-xs">
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <p className="text-sm font-semibold text-slate-100">최근 제출 원문 / 핵심 요약</p>
+                                                                    {adminPreUserPublicSubmissionLoading && (
+                                                                        <p className="text-slate-500">불러오는 중...</p>
+                                                                    )}
+                                                                </div>
+                                                                {adminPreUserPublicSubmissionError ? (
+                                                                    <p className="text-rose-300">제출 상세 조회 실패: {adminPreUserPublicSubmissionError}</p>
+                                                                ) : !adminPreUserPublicSubmissionDetail?.submission ? (
+                                                                    <p className="text-slate-500">아직 self 제출 원문이 없습니다.</p>
+                                                                ) : (
+                                                                    <div className="space-y-3">
+                                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                                            <div className="bg-slate-900 border border-slate-700 rounded px-3 py-2 space-y-1">
+                                                                                <p className="text-slate-400">응답자 / 제출 메타</p>
+                                                                                <p className="text-slate-100 font-semibold">
+                                                                                    {adminPreUserPublicSubmissionDetail.submission.respondent_name || '-'}
+                                                                                </p>
+                                                                                <p className="text-slate-500">
+                                                                                    제출 #{adminPreUserPublicSubmissionDetail.submission.submission_no || '-'}
+                                                                                    {' · '}
+                                                                                    {formatDateTime(adminPreUserPublicSubmissionDetail.submission.submitted_at)}
+                                                                                </p>
+                                                                                <p className="text-slate-500">
+                                                                                    문항 {adminPreUserPublicSubmissionDetail.submission.survey_answer_count ?? 0}
+                                                                                    {' / '}스킬 {adminPreUserPublicSubmissionDetail.submission.skill_item_count ?? 0}
+                                                                                </p>
+                                                                            </div>
+                                                                            <div className="bg-slate-900 border border-slate-700 rounded px-3 py-2 space-y-1">
+                                                                                <p className="text-slate-400">최근 preview 점수</p>
+                                                                                <p className="text-slate-100 font-semibold">
+                                                                                    X {formatMetricValue(adminPreUserPublicSubmissionDetail.submission.preview_x_score)}
+                                                                                    {' / '}
+                                                                                    Y {formatMetricValue(adminPreUserPublicSubmissionDetail.submission.preview_y_score)}
+                                                                                </p>
+                                                                                <p className="text-slate-500">
+                                                                                    상태: {adminPreUserPublicSubmissionDetail.submission.status || '-'}
+                                                                                </p>
+                                                                                <p className="text-slate-500 break-all">
+                                                                                    summary: {adminPreUserPublicSubmissionDetail.submission.skill_summary || 'public intake self submission'}
+                                                                                </p>
+                                                                            </div>
+                                                                        </div>
+
+                                                                        <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-3">
+                                                                            <div className="bg-slate-900 border border-slate-700 rounded px-3 py-2">
+                                                                                <p className="text-slate-400 mb-2">설문 응답 원문</p>
+                                                                                {Array.isArray(adminPreUserPublicSubmissionDetail.responses) && adminPreUserPublicSubmissionDetail.responses.length > 0 ? (
+                                                                                    <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                                                                                        {adminPreUserPublicSubmissionDetail.responses.map((item) => (
+                                                                                            <div key={`${item.question_id}-${item.order_index}`} className="rounded border border-slate-700 bg-slate-950 px-2 py-2">
+                                                                                                <p className="text-slate-200 font-medium">{item.category || 'question'}</p>
+                                                                                                <p className="text-slate-400">{item.prompt_left}</p>
+                                                                                                <p className="text-slate-500">{item.prompt_right}</p>
+                                                                                                <p className="text-cyan-200 mt-1">응답값: {item.value}</p>
+                                                                                            </div>
+                                                                                        ))}
+                                                                                    </div>
+                                                                                ) : (
+                                                                                    <p className="text-slate-500">응답 원문이 없습니다.</p>
+                                                                                )}
+                                                                            </div>
+                                                                            <div className="bg-slate-900 border border-slate-700 rounded px-3 py-2">
+                                                                                <p className="text-slate-400 mb-2">스킬 입력 원문</p>
+                                                                                {Array.isArray(adminPreUserPublicSubmissionDetail.skills) && adminPreUserPublicSubmissionDetail.skills.length > 0 ? (
+                                                                                    <div className="flex flex-wrap gap-2">
+                                                                                        {adminPreUserPublicSubmissionDetail.skills.map((item) => (
+                                                                                            <span
+                                                                                                key={`${item.tag}-${item.proficiency}`}
+                                                                                                className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-cyan-100"
+                                                                                            >
+                                                                                                {item.tag}
+                                                                                                <span className="text-cyan-200/80">{item.proficiency}/10</span>
+                                                                                            </span>
+                                                                                        ))}
+                                                                                    </div>
+                                                                                ) : (
+                                                                                    <p className="text-slate-500">스킬 원문이 없습니다.</p>
+                                                                                )}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
 
                                         <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-3">

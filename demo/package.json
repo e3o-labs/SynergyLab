@@ -13,6 +13,7 @@
     "qa:ensure-preuser": "npm run qa:ensure-db",
     "qa:rls": "npm run qa:ensure-db && node ../scripts/smoke/rls-smoke.mjs",
     "qa:admin": "node ../scripts/smoke/admin-console-smoke.mjs",
+    "qa:public-intake": "node ../scripts/smoke/public-intake-smoke.mjs",
     "qa:smoke": "npm run qa:fast && npm run qa:rls && npm run qa:admin",
     "qa:gate": "npm run qa:smoke"
   },

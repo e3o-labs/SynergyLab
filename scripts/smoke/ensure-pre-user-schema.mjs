@@ -176,6 +176,7 @@ const migrations = [
   'docs/specs/schema-migration-log-update-2026-03-01.sql',
   'docs/specs/schema-migration-log-rls-update-2026-03-04.sql',
   'docs/specs/pre-user-update-2026-02-26.sql',
+  'docs/specs/public-intake-update-2026-04-06.sql',
   'docs/specs/display-mode-update-2026-02-27.sql',
   'docs/specs/display-mode-aggregation-update-2026-02-27.sql',
   'docs/specs/matrix-score-sync-update-2026-02-27.sql',
@@ -244,6 +245,32 @@ async function hasMatrixRpcMarker() {
   }
 }
 
+async function hasPublicIntakeSchemaMarker() {
+  try {
+    await request('GET', `${restBase}/public_intake_invites?select=id&limit=1`, serviceHeaders);
+    return true;
+  } catch (err) {
+    if (err?.body?.code === 'PGRST205') {
+      return false;
+    }
+    throw err;
+  }
+}
+
+async function hasPublicIntakeSummaryRpcMarker() {
+  try {
+    await request('POST', `${restBase}/rpc/get_pre_user_public_intake_summary`, serviceHeaders, {
+      target_pre_user_id: precheckTargetUserId,
+    });
+    return true;
+  } catch (err) {
+    if (err?.body?.code === 'PGRST202') {
+      return false;
+    }
+    throw err;
+  }
+}
+
 async function hasSyncRpcMarker() {
   try {
     await request('POST', `${restBase}/rpc/sync_matrix_scores_from_display`, serviceHeaders, {
@@ -285,6 +312,8 @@ async function hasTeamSynergyRpcMarker() {
 async function verifySchemaMarkersViaRest() {
   const checks = [
     { name: 'table public.pre_users', fn: hasPreUserSchemaMarker },
+    { name: 'table public.public_intake_invites', fn: hasPublicIntakeSchemaMarker },
+    { name: 'rpc get_pre_user_public_intake_summary', fn: hasPublicIntakeSummaryRpcMarker },
     { name: 'rpc get_matrix_view', fn: hasMatrixRpcMarker },
     { name: 'rpc sync_matrix_scores_from_display', fn: hasSyncRpcMarker },
     { name: 'rpc recompute_team_synergy_report', fn: hasTeamSynergyRpcMarker },

@@ -9,6 +9,11 @@ npm install
 npm run dev
 ```
 
+Public intake route:
+- App page: `/public/intake/{token}`
+- Backend validation/write path: `SUPABASE_URL/functions/v1/public-intake/{token}`
+- Optional env: `VITE_PUBLIC_INTAKE_PAGE_BASE_URL`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL`
+
 ## Documentation
 - Concepts: `docs/concepts/skill-trait-synergy.md`
 - Specs: `docs/specs/data-model.md`
@@ -28,6 +33,8 @@ npm run dev
 - Specs: `docs/specs/member-card-foundation.md`
 - Specs: `docs/specs/member-card-update-2026-02-24.sql`
 - Specs: `docs/specs/pre-user-update-2026-02-26.sql`
+- Specs: `docs/specs/public-intake-update-2026-04-06.sql`
+- Specs: `docs/specs/public-intake-survey.md`
 - Specs: `docs/specs/display-mode-update-2026-02-27.sql`
 - Specs: `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
 - Specs: `docs/specs/matrix-score-sync-update-2026-02-27.sql`
@@ -50,6 +57,7 @@ npm run dev
 - Policy: `.agent/agent.md`
 - QA workflow: `.agent/workflows/qa_workflow.md`
 - CI gate workflow: `.github/workflows/qa-gate.yml`
+- Supabase functions: `supabase/functions/README.md`
 - Release docs: `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`
 
 ## Status

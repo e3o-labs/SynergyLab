@@ -22,6 +22,8 @@ TEST_USER_EMAIL=...
 TEST_USER_PASSWORD=...
 TEST_MANAGER_EMAIL=...
 TEST_MANAGER_PASSWORD=...
+PUBLIC_INTAKE_BASE_URL=... # optional, default: ${SUPABASE_URL}/functions/v1/public-intake
+VITE_PUBLIC_INTAKE_PAGE_BASE_URL=... # optional, app-issued survey page URL base
 SMOKE_CLEANUP=true
 ```
 
@@ -36,6 +38,7 @@ Notes:
   - `docs/specs/schema-migration-log-update-2026-03-01.sql`
   - `docs/specs/schema-migration-log-rls-update-2026-03-04.sql`
   - `docs/specs/pre-user-update-2026-02-26.sql`
+  - `docs/specs/public-intake-update-2026-04-06.sql`
   - `docs/specs/display-mode-update-2026-02-27.sql`
   - `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
   - `docs/specs/matrix-score-sync-update-2026-02-27.sql`
@@ -48,8 +51,10 @@ Notes:
 ```
 node scripts/smoke/rls-smoke.mjs
 node scripts/smoke/admin-console-smoke.mjs
+node scripts/smoke/public-intake-smoke.mjs
 node scripts/smoke/ensure-pre-user-schema.mjs
 npm --prefix demo run qa:ensure-db
+npm --prefix demo run qa:public-intake
 ```
 
 Recommended (from repo root):
@@ -76,7 +81,10 @@ npm --prefix demo run qa:smoke
 - The script creates two teams and assigns one user to team A only.
 - Manager role is set on the manager user profile.
 - The RLS smoke covers pre-user role boundaries and mapping RPC exception checks.
-- The admin smoke covers pre-user admin flow (create/map/history) and normal-user forbidden path.
+- The admin smoke covers pre-user admin flow (create/map/history), public intake invite issue/revoke/summary/detail, and normal-user forbidden paths.
+- The public-intake smoke covers the deployed Edge Function path (`GET /public-intake/{token}`, `POST /public-intake/{token}/submit`) including respondent name + raw detail verification and should be run after deploying `public-intake`.
+- The demo app issues message-safe page URLs as `/public/intake/{token}`; the backend function base remains `${SUPABASE_URL}/functions/v1/public-intake` unless overridden.
 - `qa:rls` first runs DB schema ensure (`qa:ensure-db`) and then executes RLS smoke.
+- `qa:public-intake` is intentionally separate from `qa:smoke` until the Edge Function is deployed in the target Supabase project.
 - Marker-only mode limitation: without DB connection, object existence is verified but in-function logic changes are not fully guaranteed.
 - By default, test data is cleaned up (set `SMOKE_CLEANUP=false` to keep).

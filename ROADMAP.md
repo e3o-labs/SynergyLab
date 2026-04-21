@@ -48,6 +48,10 @@
 ## Status (2026-03-13)
 - Phase 1: 스키마/권한/기본 백엔드 기반 구축 완료 + 멤버 카드/Pre-user 확장 SQL 적용 완료.
 - Phase 2: 설문/스킬 입력 → 저장 → 표시 스모크 통과, 관리자 보정/승인 흐름은 운영 콘솔/스모크까지 1차 연계 완료.
+- Phase 2 확장 설계: 실제 대상자 비회원 self 입력을 위한 public intake 설계안 추가(`pre_user + public invite token + staging write + admin review`) (`docs/specs/public-intake-survey.md`).
+- WG-2: public intake Step 1 additive SQL/RPC 스캐폴드 추가(`public_intake_invites`, `public_intake_submissions`, summary RPC, source 보존형 `map_pre_user_to_account`) 및 DB ensure 자동 적용 목록 반영 (`docs/specs/public-intake-update-2026-04-06.sql`, `scripts/smoke/ensure-pre-user-schema.mjs`).
+- WG-2: public intake 마무리 완료. 앱 공개 설문 페이지(`/public/intake/{token}`) + Edge Function submit 연동 + respondent name 저장 + 최근 제출 raw detail 조회를 기존 staging/admin review 흐름 위에 최소 변경으로 고정 (`demo/src/PublicIntakePage.jsx`, `supabase/functions/public-intake/index.ts`, `demo/src/SynergyLabDashboard.jsx`, `docs/specs/public-intake-update-2026-04-06.sql`).
+- WG-2: 관리자 스모크/공개 설문 스모크를 respondent name + recent submission detail 검증까지 확장 (`scripts/smoke/admin-console-smoke.mjs`, `scripts/smoke/public-intake-smoke.mjs`).
 - Phase 3: 매트릭스/레이더/팀 시뮬레이터 UI와 지표 계산 표시 완료, 팀 시너지 리포트 v1 산출물/경고 규칙 정의 완료(운영 콘솔 렌더링 구현 후속).
 - Phase 4: 운영 콘솔 고도화 1차와 QA 게이트(`qa:smoke`) 통합 PASS 상태 확보, Phase B 문서 트랙(Policy/Release/WG-4 Ops) 착수 완료.
 - 정책: `display_mode` 서버측 조회 경로 1차(RPC `get_matrix_view` + 모드 정규화 함수) 및 모드별 실산출 집계 1차(`weighted_mix`/`manager_only`) 연결 완료.
@@ -74,6 +78,7 @@
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
 ## Next (2026-03-13 우선순위)
+- WG-2/P1: public intake 운영 고정 후속: 배포 환경의 SPA rewrite(`/public/intake/*`) 확인 + Edge Function `--no-verify-jwt` 배포 유지 점검 + 운영 문구 미세조정
 - WG-3: 운영 고정 후속(실사용 피드백 수집 및 임계값/문구 미세조정, 필요 시 v1.2)
 - WG-2/WG-3 확장(P2): `pre_user` 후보군 직접 팀 시뮬레이션 설계/후속 구현 준비 (`docs/plans/pre-user-team-simulation-plan-2026-03-13.md`)
 - WG-4: 협업/배포 전환 시점에 GitHub Branch Protection `QA Gate` required checks 적용 및 검증 기록

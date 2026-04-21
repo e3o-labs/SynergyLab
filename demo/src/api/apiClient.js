@@ -2,6 +2,11 @@ import { getAccessToken } from './supabaseClient.js';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const PUBLIC_INTAKE_FUNCTION_BASE_URL = import.meta.env.VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL
+  ? import.meta.env.VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL.replace(/\/$/, '')
+  : import.meta.env.VITE_PUBLIC_INTAKE_BASE_URL
+    ? import.meta.env.VITE_PUBLIC_INTAKE_BASE_URL.replace(/\/$/, '')
+  : (SUPABASE_URL ? `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/public-intake` : '');
 
 const restBase = SUPABASE_URL ? `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1` : '';
 const MATRIX_DISPLAY_MODES = ['self_only', 'weighted_mix', 'manager_only'];
@@ -56,6 +61,54 @@ async function request(method, path, body, extraHeaders) {
   if (!res.ok) {
     const text = await res.text();
     throw new Error(formatErrorMessage(text, res.status));
+  }
+  const text = await res.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+function getPublicIntakePageBaseUrl() {
+  if (import.meta.env.VITE_PUBLIC_INTAKE_PAGE_BASE_URL) {
+    return import.meta.env.VITE_PUBLIC_INTAKE_PAGE_BASE_URL.replace(/\/$/, '');
+  }
+  if (typeof window === 'undefined') {
+    return '';
+  }
+  return `${window.location.origin.replace(/\/$/, '')}/public/intake`;
+}
+
+async function publicFunctionRequest(method, path, body) {
+  if (!PUBLIC_INTAKE_FUNCTION_BASE_URL) {
+    throw new Error('Public intake function URL is not configured.');
+  }
+  if (!SUPABASE_ANON_KEY) {
+    throw new Error('Supabase anon key is not configured.');
+  }
+  const res = await fetch(`${PUBLIC_INTAKE_FUNCTION_BASE_URL}${path}`, {
+    method,
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    const error = new Error(formatErrorMessage(text, res.status));
+    try {
+      const parsed = JSON.parse(text);
+      error.code = parsed?.error?.code ?? null;
+      error.details = parsed?.error?.details ?? null;
+    } catch {
+      error.code = null;
+      error.details = null;
+    }
+    throw error;
   }
   const text = await res.text();
   if (!text) return null;
@@ -272,6 +325,71 @@ export async function getPreUserMappingHistory(preUserId, limit = 20) {
     'GET',
     `/pre_user_mapping_history?select=id,pre_user_id,previous_user_id,mapped_user_id,mapped_by,reason,mapped_at&pre_user_id=eq.${encodeURIComponent(preUserId)}&order=mapped_at.desc&limit=${Number(limit)}`
   );
+}
+
+export async function issuePublicIntakeInvite({
+  preUserId,
+  surveyId = null,
+  expiresInHours = 168,
+  maxSubmissionCount = 1,
+}) {
+  return request('POST', '/rpc/issue_public_intake_invite', {
+    target_pre_user_id: preUserId,
+    target_survey_id: surveyId,
+    expires_in_hours: expiresInHours,
+    max_submission_count: maxSubmissionCount,
+  });
+}
+
+export async function revokePublicIntakeInvite({ inviteId, reason = null }) {
+  return request('POST', '/rpc/revoke_public_intake_invite', {
+    target_invite_id: inviteId,
+    reason,
+  });
+}
+
+export async function getPreUserPublicIntakeSummary(preUserId) {
+  return request('POST', '/rpc/get_pre_user_public_intake_summary', {
+    target_pre_user_id: preUserId,
+  });
+}
+
+export async function getPreUserPublicSubmissionDetail(preUserId, submissionId = null) {
+  return request('POST', '/rpc/get_pre_user_public_submission_detail', {
+    target_pre_user_id: preUserId,
+    target_submission_id: submissionId,
+  });
+}
+
+export function buildPublicIntakeUrl(token) {
+  const pageBaseUrl = getPublicIntakePageBaseUrl();
+  if (!token || !pageBaseUrl) return '';
+  return `${pageBaseUrl}/${encodeURIComponent(token)}`;
+}
+
+export async function getPublicIntakeLink(token) {
+  if (!token) {
+    throw new Error('Public intake token is required.');
+  }
+  return publicFunctionRequest('GET', `/${encodeURIComponent(token)}`);
+}
+
+export async function submitPublicIntake({
+  token,
+  respondentName,
+  responses,
+  skills,
+  consentVersion = 'public-intake-v1',
+}) {
+  if (!token) {
+    throw new Error('Public intake token is required.');
+  }
+  return publicFunctionRequest('POST', `/${encodeURIComponent(token)}/submit`, {
+    respondent_name: respondentName,
+    responses,
+    skills,
+    consent_version: consentVersion,
+  });
 }
 
 export async function getMemberCards(limit = 100) {
