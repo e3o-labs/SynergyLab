@@ -1,0 +1,10 @@
+contribution_key,reviewer_id,reviewer_role,reviewed_at,score_1_anchor_clarity,score_3_anchor_clarity,score_5_anchor_clarity,observability_score,bias_risk,not_observed_need,review_comment,recommended_decision,revision_suggestion
+idea_generation,,,,,,,,,,,,
+critical_evaluation,,,,,,,,,,,,
+execution_drive,,,,,,,,,,,,
+implementation_structure,,,,,,,,,,,,
+quality_completion,,,,,,,,,,,,
+coordination,,,,,,,,,,,,
+relationship_support,,,,,,,,,,,,
+external_exploration,,,,,,,,,,,,
+specialist_depth,,,,,,,,,,,,

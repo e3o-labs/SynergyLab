@@ -1,0 +1,10 @@
+contribution_key,reviewer_id,reviewer_role,reviewed_at,contribution_clarity_score,item_mapping_relevance_score,big_five_crosswalk_safety_score,behavior_rating_observability_score,outcome_collectability_score,product_language_safety_score,evidence_risk,review_comment,recommended_decision,revision_suggestion
+idea_generation,,,,,,,,,,,,,
+critical_evaluation,,,,,,,,,,,,,
+execution_drive,,,,,,,,,,,,,
+implementation_structure,,,,,,,,,,,,,
+quality_completion,,,,,,,,,,,,,
+coordination,,,,,,,,,,,,,
+relationship_support,,,,,,,,,,,,,
+external_exploration,,,,,,,,,,,,,
+specialist_depth,,,,,,,,,,,,,

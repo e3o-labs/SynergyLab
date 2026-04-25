@@ -45,6 +45,33 @@
 - `/admin` 운영 콘솔
 - 팀 시너지 분석 리포트
 
+### Algorithm Evidence Baseline (AEB): 알고리즘/이론/검증 베이스라인
+- 설문/점수화/팀 기준선/검증 절차를 일반 기능 개발과 분리해 제품의 과학적 베이스라인으로 관리
+- Theory Model, Measurement Model, Team Calibration Model, Validation Model 4개 축으로 산출물 분리
+- 검증되지 않은 알고리즘은 운영 `matrix_scores`에 자동 반영하지 않고 advisory/staging 경로에만 둠
+
+**산출물**
+- `docs/plans/algorithm-evidence-baseline-2026-04-21.md`
+- `docs/specs/algorithm-evidence-baseline-draft-2026-04-21.sql`
+- `docs/specs/algorithm-evidence-measurement-model-v1.md`
+- `docs/specs/algorithm-evidence-item-bank-v1-2.md`
+- `docs/specs/algorithm-evidence-item-review-log-v1.md`
+- `docs/specs/algorithm-evidence-ai-synthetic-reviewer-protocol-v1.md`
+- `docs/specs/algorithm-evidence-external-trait-observations-draft-2026-04-23.sql`
+- `docs/specs/team-contribution-balance-model-v1.md`
+- `docs/specs/team-contribution-balance-mapping-v1.md`
+- `docs/specs/team-contribution-behavior-rating-scale-v1.md`
+- `docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`
+- `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`
+- `docs/reviews/algorithm-evidence-item-review-log-template-v1-2026-04-23.csv`
+- `docs/reviews/algorithm-evidence-item-review-summary-template-v1-2026-04-23.csv`
+- `docs/reviews/nemotron-personas-korea-aeb-fit-review-2026-04-23.md`
+- `docs/reviews/big-five-belbin-aeb-fit-review-2026-04-23.md`
+- `docs/reviews/team-contribution-balance-review-packet-v1-2026-04-23.md`
+- `docs/reviews/team-contribution-balance-mapping-review-template-v1-2026-04-23.csv`
+- `docs/reviews/team-contribution-behavior-rating-review-template-v1-2026-04-23.csv`
+- `docs/reviews/survey-theory-scoring-review-2026-04-21.md`
+
 ## Status (2026-03-13)
 - Phase 1: 스키마/권한/기본 백엔드 기반 구축 완료 + 멤버 카드/Pre-user 확장 SQL 적용 완료.
 - Phase 2: 설문/스킬 입력 → 저장 → 표시 스모크 통과, 관리자 보정/승인 흐름은 운영 콘솔/스모크까지 1차 연계 완료.
@@ -70,6 +97,17 @@
 - WG-3: `profiles` 기준으로 대시보드(시뮬레이션/조회)와 운영(실제 팀 관리) UX를 분리하고, 운영 팀 불러오기/대시보드 조합 저장 흐름을 1차 연결.
 - 운영: `qa:ensure-db`를 통한 DB 스키마 자동 보정(다중 SQL + 적용 로그) 도입, DB URL 미설정 환경은 REST 마커 확인 모드로 안전 동작.
 - 운영: `schema_migration_log`를 별도 SQL 스펙으로 분리해 수동/자동 경로 모두에서 동일 정의 사용.
+- AEB: 알고리즘/이론/검증 작업을 별도 phase로 분리하고, 설문 v1.1 메타데이터와 team-local calibration/validation 데이터 표면을 미적용 SQL draft로 정의 (`docs/plans/algorithm-evidence-baseline-2026-04-21.md`, `docs/specs/algorithm-evidence-baseline-draft-2026-04-21.sql`).
+- AEB: 측정 모델 v1을 추가해 기존 9문항의 domain/construct mapping, item/domain/overall score, response quality, confidence, team-local calibration 산식을 문서화 (`docs/specs/algorithm-evidence-measurement-model-v1.md`).
+- AEB: v1.2 item bank 초안을 추가해 construct별 단일 문항 한계를 보완할 27개 후보 문항과 content validity review 기준을 정의 (`docs/specs/algorithm-evidence-item-bank-v1-2.md`).
+- AEB: content validity review packet과 item review log 스펙을 추가해 v1.2 문항은행을 L1 리뷰 가능한 실행 단위로 전환 (`docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`, `docs/specs/algorithm-evidence-item-review-log-v1.md`).
+- AEB: 리뷰어별 채점 CSV, candidate summary CSV, pre-review risk notes를 추가해 human review 실행 준비 완료 (`docs/reviews/algorithm-evidence-item-review-log-template-v1-2026-04-23.csv`, `docs/reviews/algorithm-evidence-item-review-summary-template-v1-2026-04-23.csv`, `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`).
+- AEB: Nemotron-Personas-Korea의 AI synthetic reviewer 활용 가능성을 검토하고, human review 대체가 아니라 AI-assisted pre-review로 제한하기로 정리 (`docs/reviews/nemotron-personas-korea-aeb-fit-review-2026-04-23.md`).
+- AEB: AI synthetic reviewer protocol v1을 추가해 persona panel, prompt guardrail, JSON/CSV 출력, evidence 제한, 실행 workflow를 정의 (`docs/specs/algorithm-evidence-ai-synthetic-reviewer-protocol-v1.md`).
+- AEB: Big Five/OCEAN, `big5_chat`, Belbin, Korean persona dataset 결합 가능성을 검토하고 Big Five는 optional external evidence, Belbin은 자체 `team_contribution_balance`로 일반화하는 방향을 정리 (`docs/reviews/big-five-belbin-aeb-fit-review-2026-04-23.md`).
+- AEB: Big Five/텍스트추정/AI리뷰/PM평가 등 외부 증빙을 운영 점수와 분리 저장하는 `external_trait_observations` SQL draft와 자체 `team_contribution_balance` 모델 후보를 추가 (`docs/specs/algorithm-evidence-external-trait-observations-draft-2026-04-23.sql`, `docs/specs/team-contribution-balance-model-v1.md`).
+- AEB: `team_contribution_balance` contribution key별 AEB item/Big Five 가설/manager rating/outcome mapping과 manager/PM 행동평가 척도 초안 추가 (`docs/specs/team-contribution-balance-mapping-v1.md`, `docs/specs/team-contribution-behavior-rating-scale-v1.md`).
+- AEB: `team_contribution_balance` mapping/rating human review packet과 CSV 템플릿을 추가해 contribution model을 L1 리뷰 가능한 실행 단위로 전환 (`docs/reviews/team-contribution-balance-review-packet-v1-2026-04-23.md`, `docs/reviews/team-contribution-balance-mapping-review-template-v1-2026-04-23.csv`, `docs/reviews/team-contribution-behavior-rating-review-template-v1-2026-04-23.csv`).
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -77,8 +115,17 @@
 - 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
-## Next (2026-03-13 우선순위)
+## Next (2026-04-23 우선순위)
 - WG-2/P1: public intake 운영 고정 후속: 배포 환경의 SPA rewrite(`/public/intake/*`) 확인 + Edge Function `--no-verify-jwt` 배포 유지 점검 + 운영 문구 미세조정
+- WG-2/P1: 공개 설문 문항 표시 보강: `trait_questions.prompt_text` 또는 동등한 문항 본문 메타데이터 추가 후 public intake 응답에 포함
+- WG-2/P1: 설문 해석 보수화: 개인/공개 결과를 "자동 판단"이 아니라 "응답 경향"으로 고정하고 Guardian/Explorer 양쪽 가치 설명 유지
+- AEB/P1: 설문 v1.1 메타데이터 SQL draft 리뷰 후 public intake 문항 본문 표시 구현 범위 확정
+- AEB/P1: v1.2 content validity review 실행: 최소 2명 리뷰어 독립 채점, 로그 통합, accept/revise/reject/needs_more_review 결정
+- AEB/P1: AI pre-review 실행 준비: protocol v1 기준으로 실행 방식 선택, selected persona 기록 방식 결정, 27개 문항 5-role synthetic review 실행 준비
+- AEB/P1: `team_contribution_balance` 리뷰 실행: mapping/rating template을 리뷰어별로 복제해 최소 2명 이상 독립 검토
+- AEB/P1: accepted item bank snapshot 작성: L1 리뷰 결과를 반영한 운영 미적용 문항은행 버전 고정
+- AEB/P1: team-local calibration profile과 validation outcome 수집 스펙을 운영 미적용 상태로 검토
+- Product/P1: SaaS 증빙 트랙은 AEB evidence level 기준으로 이론 백서, 파일럿 검증, 추천 정확도, 실무 outcome 수집 체계 준비
 - WG-3: 운영 고정 후속(실사용 피드백 수집 및 임계값/문구 미세조정, 필요 시 v1.2)
 - WG-2/WG-3 확장(P2): `pre_user` 후보군 직접 팀 시뮬레이션 설계/후속 구현 준비 (`docs/plans/pre-user-team-simulation-plan-2026-03-13.md`)
 - WG-4: 협업/배포 전환 시점에 GitHub Branch Protection `QA Gate` required checks 적용 및 검증 기록

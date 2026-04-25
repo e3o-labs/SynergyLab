@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## 2026-04-23
+- Added AEB content validity review packet for item bank v1.2, including reviewer roles, independent scoring workflow, decision rules, disagreement handling, and L1 exit criteria (`docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`).
+- Added AEB item review log spec with reviewer-level and candidate-summary grains, derived decision rules, CSV headers, and product safety notes (`docs/specs/algorithm-evidence-item-review-log-v1.md`).
+- Added human review execution templates for v1.2 item bank: reviewer-level CSV, candidate-summary CSV, and pre-review risk notes (`docs/reviews/algorithm-evidence-item-review-log-template-v1-2026-04-23.csv`, `docs/reviews/algorithm-evidence-item-review-summary-template-v1-2026-04-23.csv`, `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`).
+- Added Nemotron-Personas-Korea fit review for AEB, concluding it is useful for AI-assisted synthetic pre-review but not sufficient to replace human content validity evidence (`docs/reviews/nemotron-personas-korea-aeb-fit-review-2026-04-23.md`).
+- Added AI synthetic reviewer protocol v1 for AEB, covering Nemotron-Personas-Korea reviewer panel roles, prompt guardrails, JSON/CSV outputs, validation checks, and product safety constraints (`docs/specs/algorithm-evidence-ai-synthetic-reviewer-protocol-v1.md`).
+- Added Big Five/Belbin AEB fit review, limiting `big5_chat` to AI experiment/pre-review use, treating Big Five as optional external evidence, and avoiding direct Belbin implementation before license review (`docs/reviews/big-five-belbin-aeb-fit-review-2026-04-23.md`).
+- Added non-applied external trait observations SQL draft and SynergyLab-owned team contribution balance model candidate to keep Big Five/text-inferred/AI/manager evidence separate from operational `matrix_scores` (`docs/specs/algorithm-evidence-external-trait-observations-draft-2026-04-23.sql`, `docs/specs/team-contribution-balance-model-v1.md`).
+- Added team contribution balance mapping and manager/PM behavior rating scale drafts for AEB review, keeping all contribution signals advisory and non-operational (`docs/specs/team-contribution-balance-mapping-v1.md`, `docs/specs/team-contribution-behavior-rating-scale-v1.md`).
+- Added team contribution balance review packet and CSV templates for mapping and behavior rating anchor review (`docs/reviews/team-contribution-balance-review-packet-v1-2026-04-23.md`, `docs/reviews/team-contribution-balance-mapping-review-template-v1-2026-04-23.csv`, `docs/reviews/team-contribution-behavior-rating-review-template-v1-2026-04-23.csv`).
+- Updated README, ROADMAP, and task tracking to move v1.2 item bank from draft creation to content validity review execution.
+
+## 2026-04-21
+- Added Algorithm Evidence Baseline(AEB) phase plan to separate algorithm/theory/validation work from feature delivery, with Theory, Measurement, Team Calibration, and Validation model tracks (`docs/plans/algorithm-evidence-baseline-2026-04-21.md`).
+- Added non-applied AEB SQL draft for survey metadata, team-local calibration surfaces, qualitative ratings, project outcomes, recommendation feedback, and validation run registry (`docs/specs/algorithm-evidence-baseline-draft-2026-04-21.sql`).
+- Added AEB measurement model v1 with construct map, directional/intensity/domain/overall scoring, response quality, confidence, team-local calibration formula, and validation gates (`docs/specs/algorithm-evidence-measurement-model-v1.md`).
+- Added AEB item bank v1.2 draft with 27 legacy/candidate items, bipolar work-situation anchors, content validity review rubric, and pilot form gates (`docs/specs/algorithm-evidence-item-bank-v1-2.md`).
+- Added AEB survey theory/measurement review and SaaS evidence companion docs, keeping public intake/staging/admin review intact and prohibiting unvalidated automatic sync to operational `matrix_scores` (`docs/reviews/survey-theory-scoring-review-2026-04-21.md`, `docs/plans/saas-evidence-validation-plan-2026-04-21.md`).
+- Updated README, ROADMAP, and task tracking to show AEB as a separate product baseline phase.
+
 ## 2026-04-06
 - Added additive public-intake SQL scaffold for non-member self input: invite/submission staging tables, summary RPCs, admin invite issue/revoke RPCs, and source-preserving `map_pre_user_to_account` update (`docs/specs/public-intake-update-2026-04-06.sql`).
 - Extended DB schema ensure markers/migration list and smoke docs to cover the new public-intake SQL (`scripts/smoke/ensure-pre-user-schema.mjs`, `scripts/smoke/README.md`).
