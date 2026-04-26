@@ -55,6 +55,8 @@ Vercel deployment for public intake:
 - Specs: `docs/specs/team-contribution-balance-model-v1.md`
 - Specs: `docs/specs/team-contribution-balance-mapping-v1.md`
 - Specs: `docs/specs/team-contribution-behavior-rating-scale-v1.md`
+- Specs: `docs/specs/ax-capability-model-v1.md`
+- Specs: `docs/specs/ax-capability-team-contribution-crosswalk-v1.md`
 - Plans: `docs/plans/algorithm-evidence-baseline-2026-04-21.md`
 - Plans: `docs/plans/saas-evidence-validation-plan-2026-04-21.md`
 - Reviews: `docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`
@@ -66,6 +68,8 @@ Vercel deployment for public intake:
 - Reviews: `docs/reviews/team-contribution-balance-review-packet-v1-2026-04-23.md`
 - Reviews: `docs/reviews/team-contribution-balance-mapping-review-template-v1-2026-04-23.csv`
 - Reviews: `docs/reviews/team-contribution-behavior-rating-review-template-v1-2026-04-23.csv`
+- Reviews: `docs/reviews/ax-organization-fit-review-2026-04-26.md`
+- Reviews: `docs/reviews/ax-capability-theory-background-review-2026-04-26.md`
 - Reviews: `docs/reviews/survey-theory-scoring-review-2026-04-21.md`
 - Plans: `docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`
 - Plans: `docs/plans/mvp-roadmap.md`

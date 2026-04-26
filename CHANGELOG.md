@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2026-04-26
+- Added AX organization fit review to align AEB with SynergyLab's AI-native/AX role placement purpose, keeping the model as decision support rather than automatic selection (`docs/reviews/ax-organization-fit-review-2026-04-26.md`).
+- Added AX Capability Model v1 with capability keys for AI workflow fluency, automation judgment, context engineering, human-AI collaboration, AI output evaluation, risk/governance awareness, learning velocity, domain judgment, and change enablement (`docs/specs/ax-capability-model-v1.md`).
+- Added AX capability to team contribution crosswalk to connect AX behavior signals with `team_contribution_balance` without turning the crosswalk into an operating score (`docs/specs/ax-capability-team-contribution-crosswalk-v1.md`).
+- Added AX capability theory background review covering human-AI complementarity, human-AI interaction, responsible AI governance, future skills, team-local calibration, and testing standards (`docs/reviews/ax-capability-theory-background-review-2026-04-26.md`).
+- Updated README, ROADMAP, and task tracking to show AX as an AEB extension layer.
+
 ## 2026-04-23
 - Added AEB content validity review packet for item bank v1.2, including reviewer roles, independent scoring workflow, decision rules, disagreement handling, and L1 exit criteria (`docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`).
 - Added AEB item review log spec with reviewer-level and candidate-summary grains, derived decision rules, CSV headers, and product safety notes (`docs/specs/algorithm-evidence-item-review-log-v1.md`).

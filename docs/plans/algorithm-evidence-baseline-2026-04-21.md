@@ -156,6 +156,10 @@ Draft interface groups:
 - Team contribution balance mapping: `docs/specs/team-contribution-balance-mapping-v1.md`
 - Team contribution behavior rating scale: `docs/specs/team-contribution-behavior-rating-scale-v1.md`
 - Team contribution balance review packet: `docs/reviews/team-contribution-balance-review-packet-v1-2026-04-23.md`
+- AX organization fit review: `docs/reviews/ax-organization-fit-review-2026-04-26.md`
+- AX theory background review: `docs/reviews/ax-capability-theory-background-review-2026-04-26.md`
+- AX capability model: `docs/specs/ax-capability-model-v1.md`
+- AX capability/team contribution crosswalk: `docs/specs/ax-capability-team-contribution-crosswalk-v1.md`
 
 ## 8. Product Gate
 

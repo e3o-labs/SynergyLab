@@ -1,6 +1,6 @@
 # task
 
-## now (2026-04-23 기준)
+## now (2026-04-26 기준)
 - [WG-2/P1] 비회원 공개 설문(public intake) 마무리 완료: 공개 설문 페이지(`/public/intake/{token}`) + respondent name 입력/저장 + staging submit + 관리자 recent raw submission preview 연결 + smoke 확장 (`demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/public-intake-update-2026-04-06.sql`, `scripts/smoke/public-intake-smoke.mjs`)
 - [AEB/P1] Algorithm Evidence Baseline phase 신설: Theory/Measurement/Team Calibration/Validation 4개 모델로 알고리즘 증빙 베이스라인 분리 (`docs/plans/algorithm-evidence-baseline-2026-04-21.md`)
 - [AEB/P1] 설문 이론/측정 검토 완료: 현재 단일 Guardian↔Explorer 축의 한계, public intake 문항 본문 메타데이터 누락, 구성개념별 하위 점수/검증 루프 필요성을 문서화 (`docs/reviews/survey-theory-scoring-review-2026-04-21.md`)
@@ -15,6 +15,8 @@
 - [AEB/P1] Big Five/Belbin 후속 스펙 추가: `external_trait_observations` 미적용 SQL draft와 SynergyLab 자체 `team_contribution_balance` 모델 후보 정의 (`docs/specs/algorithm-evidence-external-trait-observations-draft-2026-04-23.sql`, `docs/specs/team-contribution-balance-model-v1.md`)
 - [AEB/P1] `team_contribution_balance` mapping/rating 초안 추가: contribution key별 item/Big Five/manager rating/outcome mapping과 manager/PM 행동평가 척도 정의 (`docs/specs/team-contribution-balance-mapping-v1.md`, `docs/specs/team-contribution-behavior-rating-scale-v1.md`)
 - [AEB/P1] `team_contribution_balance` 리뷰 패킷/템플릿 추가: mapping review와 behavior rating review를 위한 L1 review packet 및 CSV 템플릿 작성 (`docs/reviews/team-contribution-balance-review-packet-v1-2026-04-23.md`, `docs/reviews/team-contribution-balance-mapping-review-template-v1-2026-04-23.csv`, `docs/reviews/team-contribution-behavior-rating-review-template-v1-2026-04-23.csv`)
+- [AEB/AX/P1] AX 조직 목적 적합성 검토 및 모델 추가: AI-native/AX 조직의 역할 배치 의사결정 보조 목적에 맞춰 `AX Capability Model`과 `team_contribution_balance` crosswalk 정의 (`docs/reviews/ax-organization-fit-review-2026-04-26.md`, `docs/specs/ax-capability-model-v1.md`, `docs/specs/ax-capability-team-contribution-crosswalk-v1.md`)
+- [AEB/AX/P1] AX 이론 배경 리뷰 추가: Human-AI complementarity, interaction, governance, future skills, team-local calibration, testing standards 관점에서 AX capability 근거 정리 (`docs/reviews/ax-capability-theory-background-review-2026-04-26.md`)
 - [Product/P1] SaaS 증빙/검증 companion 정의: 긴급 팀 구성 SaaS 유스케이스, 정확도 정의, 파일럿 검증 단계, 실무 outcome 수집 계획 문서화 (`docs/plans/saas-evidence-validation-plan-2026-04-21.md`)
 - [WG-3/P1] 팀 시너지 리포트 v1 운영 고정(실사용 피드백 수집 + 경고 문구/내보내기 포맷 미세조정)
 - [WG-4/P3] 1인 개발 운영 기준에서 Branch Protection 보류/전환 조건 명시
@@ -29,6 +31,8 @@
 - [AEB/P1] v1.2 content validity review 실행: 템플릿을 리뷰어별로 복제해 최소 2명 이상 점수 수집, candidate summary 작성, accepted/revised/rejected snapshot 생성
 - [AEB/P1] AI pre-review 실행 준비: protocol v1 기준으로 실행 방식 선택, selected persona 기록 방식 결정, 27개 문항 5-role synthetic review 실행 준비
 - [AEB/P1] `team_contribution_balance` 리뷰 실행: mapping/rating template을 리뷰어별로 복제해 최소 2명 이상 독립 검토, disagreement/high-risk 항목 summary 작성
+- [AEB/AX/P1] AX capability model 리뷰 실행: capability key, crosswalk, 리포트 문구, organization AX maturity context를 human/domain reviewer 관점에서 검토
+- [AEB/AX/P1] AX behavior rating scale과 AX item bank v1.3 후보 문항 작성
 - [AEB/P1] accepted item bank snapshot 작성: content validity 통과 문항과 수정 필요 문항을 별도 버전으로 고정
 - [WG-3/P1] 분석 지표 보수화: `psychological_safety_proxy` 명칭/해석을 검토하고 실제 심리적 안전감으로 오인되지 않게 문서/UI 문구 조정
 - [Product/P1] 검증 데이터 수집 스펙: 팀 구성 추천 수용/거절, 프로젝트 outcome, 리더 사후 평가, 경고 과탐지/미탐지 로그 모델 설계
