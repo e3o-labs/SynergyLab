@@ -82,7 +82,7 @@ npm --prefix demo run qa:smoke
 - Manager role is set on the manager user profile.
 - The RLS smoke covers pre-user role boundaries and mapping RPC exception checks.
 - The admin smoke covers pre-user admin flow (create/map/history), public intake invite issue/revoke/summary/detail, and normal-user forbidden paths.
-- The public-intake smoke covers the deployed Edge Function path (`GET /public-intake/{token}`, `POST /public-intake/{token}/submit`) including respondent name + raw detail verification and should be run after deploying `public-intake`.
+- The public-intake smoke covers the deployed Edge Function path (`GET /public-intake/{token}`, `POST /public-intake/{token}/submit`) including respondent name, skill/raw detail, and AX self-observation verification. Run it after applying the public-intake SQL and deploying `public-intake`.
 - The demo app issues message-safe page URLs as `/public/intake/{token}`; the backend function base remains `${SUPABASE_URL}/functions/v1/public-intake` unless overridden.
 - `qa:rls` first runs DB schema ensure (`qa:ensure-db`) and then executes RLS smoke.
 - `qa:public-intake` is intentionally separate from `qa:smoke` until the Edge Function is deployed in the target Supabase project.

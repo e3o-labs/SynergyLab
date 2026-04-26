@@ -83,6 +83,7 @@
 - WG-2: public intake Step 1 additive SQL/RPC 스캐폴드 추가(`public_intake_invites`, `public_intake_submissions`, summary RPC, source 보존형 `map_pre_user_to_account`) 및 DB ensure 자동 적용 목록 반영 (`docs/specs/public-intake-update-2026-04-06.sql`, `scripts/smoke/ensure-pre-user-schema.mjs`).
 - WG-2: public intake 마무리 완료. 앱 공개 설문 페이지(`/public/intake/{token}`) + Edge Function submit 연동 + respondent name 저장 + 최근 제출 raw detail 조회를 기존 staging/admin review 흐름 위에 최소 변경으로 고정 (`demo/src/PublicIntakePage.jsx`, `supabase/functions/public-intake/index.ts`, `demo/src/SynergyLabDashboard.jsx`, `docs/specs/public-intake-update-2026-04-06.sql`).
 - WG-2: 관리자 스모크/공개 설문 스모크를 respondent name + recent submission detail 검증까지 확장 (`scripts/smoke/admin-console-smoke.mjs`, `scripts/smoke/public-intake-smoke.mjs`).
+- AEB/AX: public intake에 AX self-observation staging payload를 추가. 결과는 `public_intake_submissions.ax_observations`에만 저장하고 관리자 상세에서 원문을 확인하며 운영 `matrix_scores`에는 자동 반영하지 않음 (`demo/src/PublicIntakePage.jsx`, `supabase/functions/public-intake/index.ts`, `docs/specs/public-intake-update-2026-04-06.sql`).
 - Phase 3: 매트릭스/레이더/팀 시뮬레이터 UI와 지표 계산 표시 완료, 팀 시너지 리포트 v1 산출물/경고 규칙 정의 완료(운영 콘솔 렌더링 구현 후속).
 - Phase 4: 운영 콘솔 고도화 1차와 QA 게이트(`qa:smoke`) 통합 PASS 상태 확보, Phase B 문서 트랙(Policy/Release/WG-4 Ops) 착수 완료.
 - 정책: `display_mode` 서버측 조회 경로 1차(RPC `get_matrix_view` + 모드 정규화 함수) 및 모드별 실산출 집계 1차(`weighted_mix`/`manager_only`) 연결 완료.
@@ -130,7 +131,7 @@
 - AEB/P1: AI pre-review 실행 준비: protocol v1 기준으로 실행 방식 선택, selected persona 기록 방식 결정, 27개 문항 5-role synthetic review 실행 준비
 - AEB/P1: `team_contribution_balance` 리뷰 실행: mapping/rating template을 리뷰어별로 복제해 최소 2명 이상 독립 검토
 - AEB/AX/P1: AX capability model 리뷰: capability key, team contribution crosswalk, reporting wording, organization AX maturity context 검토
-- AEB/AX/P1: AX behavior rating scale과 AX item bank v1.3 후보 문항 작성
+- AEB/AX/P1: AX behavior rating scale과 AX item bank v1.3 후보 문항 작성. public intake의 AX self-observation은 검증 데이터 수집용 staging 신호로만 유지
 - AEB/P1: accepted item bank snapshot 작성: L1 리뷰 결과를 반영한 운영 미적용 문항은행 버전 고정
 - AEB/P1: team-local calibration profile과 validation outcome 수집 스펙을 운영 미적용 상태로 검토
 - Product/P1: SaaS 증빙 트랙은 AEB evidence level 기준으로 이론 백서, 파일럿 검증, 추천 정확도, 실무 outcome 수집 체계 준비

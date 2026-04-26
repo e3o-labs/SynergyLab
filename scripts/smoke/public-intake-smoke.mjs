@@ -180,6 +180,36 @@ function buildSmokeSkills(runId) {
   ];
 }
 
+function buildSmokeAxObservations(runId) {
+  const suffix = runId.slice(-6);
+  return [
+    {
+      capability_key: 'ai_workflow_fluency',
+      prompt_text: 'AI 도구를 업무 흐름에 맞게 선택하고 결과물을 실제 산출물로 연결한다.',
+      value: 4,
+      evidence_note: `smoke workflow ${suffix}`,
+      source: 'self_report',
+      model_version: 'ax-capability-v1',
+    },
+    {
+      capability_key: 'automation_judgment',
+      prompt_text: '반복 업무를 자동화할 때 비용, 위험, 사람 검토 필요성을 함께 판단한다.',
+      value: 3,
+      evidence_note: `smoke automation ${suffix}`,
+      source: 'self_report',
+      model_version: 'ax-capability-v1',
+    },
+    {
+      capability_key: 'ai_output_evaluation',
+      prompt_text: 'AI 결과를 그대로 쓰지 않고 근거, 오류, 보안/품질 위험을 확인한다.',
+      value: 5,
+      evidence_note: `smoke review ${suffix}`,
+      source: 'self_report',
+      model_version: 'ax-capability-v1',
+    },
+  ];
+}
+
 async function main() {
   const runId = `public_intake_smoke_${Date.now()}`;
   const respondentName = `Responder ${runId.slice(-6)}`;
@@ -239,6 +269,7 @@ async function main() {
       question_id: question.id,
       value: (index % 5) + 1,
     }));
+    const axObservations = buildSmokeAxObservations(runId);
 
     const submitResult = await request('POST', `${publicUrl}/submit`, {
       headers: {
@@ -249,6 +280,7 @@ async function main() {
         respondent_name: respondentName,
         responses,
         skills: buildSmokeSkills(runId),
+        ax_observations: axObservations,
         consent_version: 'smoke-v1',
       },
     });
@@ -274,6 +306,7 @@ async function main() {
     assert(
       summary?.latest_submission?.id === submitResult.data?.submission_id
         && summary?.latest_submission?.respondent_name === respondentName
+        && summary?.latest_submission?.ax_observation_count === axObservations.length
         && summary?.latest_self_scores?.submission_id === submitResult.data?.submission_id,
       'Public intake summary did not expose the accepted submission preview.'
     );
@@ -296,6 +329,12 @@ async function main() {
     assert(
       Array.isArray(detail?.skills) && detail.skills.length === 3,
       'Public intake detail did not expose the accepted skill items.'
+    );
+    assert(
+      detail?.submission?.ax_observation_count === axObservations.length
+        && Array.isArray(detail?.ax_observations)
+        && detail.ax_observations.length === axObservations.length,
+      'Public intake detail did not expose the accepted AX observations.'
     );
 
     const closedLinkResult = await request('GET', publicUrl, {

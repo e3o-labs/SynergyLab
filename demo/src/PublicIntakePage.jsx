@@ -4,6 +4,46 @@ import { getPublicIntakeLink, submitPublicIntake } from './api/apiClient.js';
 
 const SCALE_OPTIONS = [1, 2, 3, 4, 5];
 const PROFICIENCY_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const AX_OBSERVATION_MODEL_VERSION = 'ax-capability-v1';
+const AX_CAPABILITY_ITEMS = [
+  {
+    key: 'ai_workflow_fluency',
+    label: 'AI workflow fluency',
+    prompt: 'AI 도구를 업무 흐름에 맞게 선택하고 결과물을 실제 산출물로 연결한다.',
+  },
+  {
+    key: 'automation_judgment',
+    label: 'Automation judgment',
+    prompt: '반복 업무를 자동화할 때 비용, 위험, 사람 검토 필요성을 함께 판단한다.',
+  },
+  {
+    key: 'context_engineering',
+    label: 'Context engineering',
+    prompt: 'AI에게 필요한 배경, 제약, 예시를 구조화해서 전달한다.',
+  },
+  {
+    key: 'ai_output_evaluation',
+    label: 'AI output evaluation',
+    prompt: 'AI 결과를 그대로 쓰지 않고 근거, 오류, 보안/품질 위험을 확인한다.',
+  },
+  {
+    key: 'human_ai_collaboration',
+    label: 'Human-AI collaboration',
+    prompt: 'AI 결과를 팀원과 공유하고 사람의 판단과 조합해 의사결정에 활용한다.',
+  },
+  {
+    key: 'learning_velocity',
+    label: 'Learning velocity',
+    prompt: '새 도구나 방식이 나왔을 때 빠르게 실험하고 팀에 맞는 사용법을 정리한다.',
+  },
+];
+const AX_VALUE_LABELS = {
+  1: '거의 아니다',
+  2: '낮음',
+  3: '보통',
+  4: '높음',
+  5: '매우 높음',
+};
 const STATUS_MESSAGES = {
   not_found: '유효하지 않은 공개 설문 링크입니다.',
   revoked: '회수된 공개 설문 링크입니다.',
@@ -22,6 +62,27 @@ function buildSkillRow() {
 
 function buildInitialSkillRows() {
   return [buildSkillRow(), buildSkillRow(), buildSkillRow()];
+}
+
+function buildInitialAxResponses() {
+  return AX_CAPABILITY_ITEMS.reduce((acc, item) => ({
+    ...acc,
+    [item.key]: {
+      value: 3,
+      evidenceNote: '',
+    },
+  }), {});
+}
+
+function buildAxObservationPayload(axResponses) {
+  return AX_CAPABILITY_ITEMS.map((item) => ({
+    capability_key: item.key,
+    prompt_text: item.prompt,
+    value: Number(axResponses?.[item.key]?.value ?? 3),
+    evidence_note: String(axResponses?.[item.key]?.evidenceNote ?? '').trim(),
+    source: 'self_report',
+    model_version: AX_OBSERVATION_MODEL_VERSION,
+  }));
 }
 
 function formatDateTime(value) {
@@ -91,6 +152,7 @@ export default function PublicIntakePage({ token }) {
   const [respondentName, setRespondentName] = useState('');
   const [responses, setResponses] = useState({});
   const [skillItems, setSkillItems] = useState(buildInitialSkillRows);
+  const [axResponses, setAxResponses] = useState(buildInitialAxResponses);
   const [consentChecked, setConsentChecked] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
   const [submitResult, setSubmitResult] = useState(null);
@@ -109,6 +171,7 @@ export default function PublicIntakePage({ token }) {
         const resolved = await getPublicIntakeLink(token);
         if (cancelled) return;
         setLinkData(resolved);
+        setAxResponses(buildInitialAxResponses());
         const initialResponses = Array.isArray(resolved?.survey?.questions)
           ? resolved.survey.questions.reduce((acc, question) => ({
               ...acc,
@@ -148,6 +211,10 @@ export default function PublicIntakePage({ token }) {
       .filter((item) => item.tag.length > 0),
     [skillItems]
   );
+  const axObservations = useMemo(
+    () => buildAxObservationPayload(axResponses),
+    [axResponses]
+  );
   const submittedDirectionRows = useMemo(
     () => buildPublicDirectionRows(questions, responses),
     [questions, responses]
@@ -160,6 +227,26 @@ export default function PublicIntakePage({ token }) {
     setResponses((prev) => ({
       ...prev,
       [questionId]: value,
+    }));
+  };
+
+  const setAxResponseValue = (capabilityKey, value) => {
+    setAxResponses((prev) => ({
+      ...prev,
+      [capabilityKey]: {
+        ...(prev[capabilityKey] || {}),
+        value,
+      },
+    }));
+  };
+
+  const setAxEvidenceNote = (capabilityKey, evidenceNote) => {
+    setAxResponses((prev) => ({
+      ...prev,
+      [capabilityKey]: {
+        ...(prev[capabilityKey] || {}),
+        evidenceNote,
+      },
     }));
   };
 
@@ -219,6 +306,16 @@ export default function PublicIntakePage({ token }) {
       setSubmitStatus({ type: 'error', message: '스킬명은 30자 이내로 입력하세요.' });
       return;
     }
+    const allAxResponsesValid = axObservations.length === AX_CAPABILITY_ITEMS.length
+      && axObservations.every((item) => item.value >= 1 && item.value <= 5);
+    if (!allAxResponsesValid) {
+      setSubmitStatus({ type: 'error', message: 'AI/AX 작업 방식 문항을 모두 응답하세요.' });
+      return;
+    }
+    if (axObservations.some((item) => item.evidence_note.length > 300)) {
+      setSubmitStatus({ type: 'error', message: 'AI/AX 사례 메모는 항목별 300자 이내로 입력하세요.' });
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -227,6 +324,7 @@ export default function PublicIntakePage({ token }) {
         respondentName: respondentNameValue,
         responses: responseRows,
         skills: validSkillItems,
+        axObservations,
       });
       setSubmitResult(result);
       setSubmitStatus({
@@ -253,7 +351,7 @@ export default function PublicIntakePage({ token }) {
           <p className="text-xs uppercase tracking-[0.28em] text-cyan-300/80">SynergyLab Public Intake</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">비회원 공개 설문</h1>
           <p className="max-w-3xl text-sm leading-6 text-slate-300">
-            링크 유효성을 확인한 뒤 이름, 성향 설문(Y), 스킬(X)을 staging 경로로 제출합니다. 제출 데이터는 바로 운영 점수에 반영되지 않고 관리 콘솔에서 검토됩니다.
+            링크 유효성을 확인한 뒤 이름, 성향 설문(Y), 스킬(X), AI/AX 작업 방식 응답을 staging 경로로 제출합니다. 제출 데이터는 바로 운영 점수에 반영되지 않고 관리 콘솔에서 검토됩니다.
           </p>
         </div>
 
@@ -295,7 +393,7 @@ export default function PublicIntakePage({ token }) {
               <div className="flex flex-col gap-2">
                 <p className="text-sm font-semibold text-slate-100">응답 방향 요약</p>
                 <p className="text-xs leading-5 text-slate-400">
-                  아래 요약은 점수나 판정이 아니라, 각 문항에서 어느 방향을 선택했는지 보여주는 가벼운 확인용입니다.
+                  아래 요약은 점수나 등급이 아니라, 각 문항에서 어느 방향을 선택했는지 보여주는 가벼운 확인용입니다.
                 </p>
               </div>
               <div className="mt-5 space-y-3">
@@ -315,6 +413,28 @@ export default function PublicIntakePage({ token }) {
                   >
                     {item.tag} · {item.proficiency}/10
                   </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
+              <p className="text-sm font-semibold text-slate-100">AI/AX 작업 방식 응답</p>
+              <p className="mt-1 text-xs leading-5 text-slate-400">
+                아래 내용은 평가나 등급이 아니라, 팀 기준선 검증을 위한 self observation 원문입니다.
+              </p>
+              <div className="mt-4 space-y-3">
+                {axObservations.map((item) => (
+                  <div key={item.capability_key} className="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                      <p className="text-sm font-medium text-slate-100">{item.prompt_text}</p>
+                      <p className="text-xs font-semibold text-cyan-100">{item.value}/5 · {AX_VALUE_LABELS[item.value]}</p>
+                    </div>
+                    {item.evidence_note ? (
+                      <p className="mt-2 text-xs leading-5 text-slate-400">사례: {item.evidence_note}</p>
+                    ) : (
+                      <p className="mt-2 text-xs leading-5 text-slate-600">사례 메모 없음</p>
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
@@ -357,6 +477,7 @@ export default function PublicIntakePage({ token }) {
                   <li>이름 1개</li>
                   <li>성향 설문 {questions.length}문항</li>
                   <li>스킬 3개 이상</li>
+                  <li>AI/AX 작업 방식 self observation</li>
                   <li>운영 반영 전 staging 검토</li>
                 </ul>
               </div>
@@ -375,6 +496,67 @@ export default function PublicIntakePage({ token }) {
                     maxLength={80}
                   />
                 </label>
+              </section>
+
+              <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-100">AI/AX 작업 방식</p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      조직별 AX 기준선을 만들기 위한 self observation입니다. 점수화가 아니라 실제 업무 신호를 수집합니다.
+                    </p>
+                  </div>
+                  <p className="text-xs text-slate-400">{AX_CAPABILITY_ITEMS.length}문항</p>
+                </div>
+                <div className="mt-6 space-y-4">
+                  {AX_CAPABILITY_ITEMS.map((item, index) => (
+                    <div key={item.key} className="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs uppercase tracking-[0.2em] text-emerald-300/70">
+                            AX{index + 1} {item.label}
+                          </p>
+                          <p className="mt-2 text-sm font-medium text-slate-100">{item.prompt}</p>
+                        </div>
+                        <p className="text-xs text-slate-500">1~5</p>
+                      </div>
+                      <div className="mt-4 grid grid-cols-5 gap-2">
+                        {SCALE_OPTIONS.map((option) => {
+                          const selected = Number(axResponses?.[item.key]?.value) === option;
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              onClick={() => setAxResponseValue(item.key, option)}
+                              className={`rounded-2xl border px-3 py-3 text-sm font-semibold transition ${
+                                selected
+                                  ? 'border-emerald-400 bg-emerald-400/20 text-emerald-50'
+                                  : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                              }`}
+                              title={AX_VALUE_LABELS[option]}
+                            >
+                              {option}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500">
+                        <span>거의 아니다</span>
+                        <span>매우 높음</span>
+                      </div>
+                      <label className="mt-4 block text-sm">
+                        <span className="text-slate-400">최근 사례 또는 근거 메모(선택)</span>
+                        <textarea
+                          value={axResponses?.[item.key]?.evidenceNote || ''}
+                          onChange={(event) => setAxEvidenceNote(item.key, event.target.value)}
+                          className="mt-2 min-h-20 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-emerald-400"
+                          placeholder="예: 고객 문의 분류 자동화 실험 후 오탐 케이스를 팀 기준으로 정리함"
+                          maxLength={300}
+                        />
+                      </label>
+                    </div>
+                  ))}
+                </div>
               </section>
 
               <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
@@ -488,7 +670,7 @@ export default function PublicIntakePage({ token }) {
                     className="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-400"
                   />
                   <span>
-                    본인은 이름, 설문 응답, 스킬 정보가 SynergyLab 운영 검토용 staging 데이터로 저장되고, 운영 점수에는 자동 반영되지 않는다는 점을 이해했습니다.
+                    본인은 이름, 설문 응답, 스킬 정보, AI/AX 작업 방식 응답이 SynergyLab 운영 검토용 staging 데이터로 저장되고, 운영 점수에는 자동 반영되지 않는다는 점을 이해했습니다.
                   </span>
                 </label>
                 {submitStatus && (

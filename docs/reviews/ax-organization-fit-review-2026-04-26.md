@@ -161,7 +161,7 @@ Team-local calibration
 1. `AX Capability Model v1` 스펙 작성.
 2. AX capability와 `team_contribution_balance` crosswalk 작성.
 3. AX manager/PM behavior rating scale 초안 작성.
-4. public intake 설문에는 바로 연결하지 않고 item bank v1.3 후보로만 둔다.
+4. public intake에는 scoring 문항이 아니라 staging-only AX self-observation payload로 먼저 연결한다.
 5. AI synthetic reviewer로 AX 문항/리포트 문구를 먼저 pre-review한다.
 
 ## 9. References

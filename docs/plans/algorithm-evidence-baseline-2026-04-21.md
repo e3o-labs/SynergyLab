@@ -137,7 +137,7 @@ AEB의 첫 구현 산출물은 미적용 SQL draft다.
 - SQL draft: `docs/specs/algorithm-evidence-baseline-draft-2026-04-21.sql`
 - 적용 상태: non-applied draft
 - 자동 DB ensure 적용 대상: 아님
-- public intake/staging/admin review 변경: 없음
+- public intake/staging/admin review 아키텍처 변경: 없음. 단, AX self-observation은 검증 데이터 수집을 위해 staging-only payload로 추가됨.
 - 운영 `matrix_scores` 자동 반영: 금지
 
 Draft interface groups:

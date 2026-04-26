@@ -379,6 +379,7 @@ export async function submitPublicIntake({
   respondentName,
   responses,
   skills,
+  axObservations = [],
   consentVersion = 'public-intake-v1',
 }) {
   if (!token) {
@@ -388,6 +389,7 @@ export async function submitPublicIntake({
     respondent_name: respondentName,
     responses,
     skills,
+    ax_observations: axObservations,
     consent_version: consentVersion,
   });
 }

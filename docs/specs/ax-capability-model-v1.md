@@ -6,7 +6,7 @@
 
 이 문서는 운영 알고리즘 적용안이 아니다.
 
-- public intake, staging, admin review 흐름을 변경하지 않는다.
+- public intake, staging, admin review 아키텍처는 유지하고 AX self-observation payload만 staging 원문으로 추가한다.
 - 운영 `matrix_scores`에 자동 반영하지 않는다.
 - 개인 자동 선별, 채용/보상/성과평가 자동 판단에 사용하지 않는다.
 - 검증 전에는 "AX 역할 배치 의사결정 보조"와 "응답/관찰 경향"으로만 표현한다.

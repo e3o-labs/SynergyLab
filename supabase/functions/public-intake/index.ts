@@ -133,6 +133,7 @@ function mapSubmitErrorToStatus(message: string) {
   if (
     normalized.includes("responses must be an array") ||
     normalized.includes("skills must be an array") ||
+    normalized.includes("ax observations must be an array") ||
     normalized.includes("invalid") ||
     normalized.includes("mismatch") ||
     normalized.includes("required") ||
@@ -141,6 +142,15 @@ function mapSubmitErrorToStatus(message: string) {
     return 400;
   }
   return 500;
+}
+
+function isMissingAxObservationRpcSignatureError(error: { code?: string; message?: string }) {
+  const normalized = String(error?.message || "").toLowerCase();
+  return (
+    error?.code === "PGRST202" &&
+    normalized.includes("submit_public_intake") &&
+    normalized.includes("ax_observations_json")
+  );
 }
 
 async function getPublicLink(token: string, markOpened: boolean) {
@@ -160,6 +170,7 @@ async function submitPublicIntake(
     respondent_name?: string | null;
     responses?: unknown;
     skills?: unknown;
+    ax_observations?: unknown;
     consent_version?: string | null;
   },
   meta: {
@@ -167,7 +178,7 @@ async function submitPublicIntake(
     userAgentHash: string | null;
   },
 ) {
-  const { data, error } = await supabaseAdmin.rpc("submit_public_intake", {
+  const baseArgs = {
     raw_token: token,
     responses_json: body.responses ?? null,
     skills_json: body.skills ?? null,
@@ -175,7 +186,18 @@ async function submitPublicIntake(
     consent_version: body.consent_version ?? null,
     client_ip_hash: meta.clientIpHash,
     user_agent_hash: meta.userAgentHash,
+  };
+  const { data, error } = await supabaseAdmin.rpc("submit_public_intake", {
+    ...baseArgs,
+    ax_observations_json: body.ax_observations ?? [],
   });
+  if (error && isMissingAxObservationRpcSignatureError(error)) {
+    const fallback = await supabaseAdmin.rpc("submit_public_intake", baseArgs);
+    if (fallback.error) {
+      throw new Error(fallback.error.message || "Failed to submit public intake");
+    }
+    return fallback.data;
+  }
   if (error) {
     throw new Error(error.message || "Failed to submit public intake");
   }
@@ -230,6 +252,7 @@ serve(async (req) => {
         respondent_name?: string | null;
         responses?: unknown;
         skills?: unknown;
+        ax_observations?: unknown;
         consent_version?: string | null;
       };
       try {

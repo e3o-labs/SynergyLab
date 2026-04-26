@@ -5,6 +5,7 @@
 - Added AX Capability Model v1 with capability keys for AI workflow fluency, automation judgment, context engineering, human-AI collaboration, AI output evaluation, risk/governance awareness, learning velocity, domain judgment, and change enablement (`docs/specs/ax-capability-model-v1.md`).
 - Added AX capability to team contribution crosswalk to connect AX behavior signals with `team_contribution_balance` without turning the crosswalk into an operating score (`docs/specs/ax-capability-team-contribution-crosswalk-v1.md`).
 - Added AX capability theory background review covering human-AI complementarity, human-AI interaction, responsible AI governance, future skills, team-local calibration, and testing standards (`docs/reviews/ax-capability-theory-background-review-2026-04-26.md`).
+- Added staging-only AX self-observation collection to public intake, including Edge Function/RPC payload support, admin raw detail display, and smoke validation expectations. Operational `matrix_scores` remain unchanged.
 - Updated README, ROADMAP, and task tracking to show AX as an AEB extension layer.
 
 ## 2026-04-23

@@ -177,12 +177,14 @@
   - `respondent_name`
   - `responses: [{ question_id, value }]`
   - `skills: [{ tag, proficiency }]`
+  - `ax_observations?: [{ capability_key, prompt_text, value, evidence_note?, source, model_version }]`
   - `consent_version`
 - 서버 동작:
   - token hash 검증
   - invite 만료/회수/제출 한도 확인
   - preview X/Y 계산
   - transaction 내부에서 `public_intake_submissions` 생성
+  - AX self observation은 `public_intake_submissions.ax_observations`에 staging 원문으로만 저장
   - `pre_trait_responses` / `pre_skill_assessments` / `pre_skill_items` 저장
   - invite `submission_count`, `submitted_at`, `status` 갱신
 
@@ -236,6 +238,7 @@ Step 1 SQL(`docs/specs/public-intake-update-2026-04-06.sql`)에서 source 보존
 - 응답 completeness
 - preview X/Y
 - self 제출 원문 보기
+- AI/AX self observation 원문 보기
 - manager 보정 입력과 나란히 비교
 - 계정 매핑 전환 액션
 
@@ -244,6 +247,7 @@ Step 1 SQL(`docs/specs/public-intake-update-2026-04-06.sql`)에서 source 보존
 - respondent_name 입력
 - 9문항 설문
 - 스킬 3개 이상 입력
+- AI/AX 작업 방식 self observation 입력
 - 제출 완료 확인
 - 재제출 허용 정책 안내
 

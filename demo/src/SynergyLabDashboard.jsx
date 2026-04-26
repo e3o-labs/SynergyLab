@@ -3330,6 +3330,9 @@ VITE_SUPABASE_ANON_KEY=
                                                                         최근 제출: {formatDateTime(adminPreUserPublicIntakeSummary?.latest_submission?.submitted_at)}
                                                                     </p>
                                                                     <p className="text-slate-500">
+                                                                        AX 응답: {adminPreUserPublicIntakeSummary?.latest_submission?.ax_observation_count ?? 0}
+                                                                    </p>
+                                                                    <p className="text-slate-500">
                                                                         누적 제출: {adminPreUserPublicIntakeSummary?.submission_count_total ?? 0}
                                                                     </p>
                                                                 </div>
@@ -3362,6 +3365,7 @@ VITE_SUPABASE_ANON_KEY=
                                                                                 <p className="text-slate-500">
                                                                                     문항 {adminPreUserPublicSubmissionDetail.submission.survey_answer_count ?? 0}
                                                                                     {' / '}스킬 {adminPreUserPublicSubmissionDetail.submission.skill_item_count ?? 0}
+                                                                                    {' / '}AX {adminPreUserPublicSubmissionDetail.submission.ax_observation_count ?? 0}
                                                                                 </p>
                                                                             </div>
                                                                             <div className="bg-slate-900 border border-slate-700 rounded px-3 py-2 space-y-1">
@@ -3416,6 +3420,30 @@ VITE_SUPABASE_ANON_KEY=
                                                                                     <p className="text-slate-500">스킬 원문이 없습니다.</p>
                                                                                 )}
                                                                             </div>
+                                                                        </div>
+
+                                                                        <div className="bg-slate-900 border border-slate-700 rounded px-3 py-2">
+                                                                            <p className="text-slate-400 mb-2">AI/AX self observation 원문</p>
+                                                                            {Array.isArray(adminPreUserPublicSubmissionDetail.ax_observations) && adminPreUserPublicSubmissionDetail.ax_observations.length > 0 ? (
+                                                                                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                                                                                    {adminPreUserPublicSubmissionDetail.ax_observations.map((item) => (
+                                                                                        <div key={item.capability_key} className="rounded border border-slate-700 bg-slate-950 px-2 py-2">
+                                                                                            <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                                                                                                <p className="text-slate-200 font-medium">{item.prompt_text || item.capability_key}</p>
+                                                                                                <p className="text-emerald-200">{item.value}/5</p>
+                                                                                            </div>
+                                                                                            <p className="text-slate-500 mt-1 break-all">{item.capability_key}</p>
+                                                                                            {item.evidence_note ? (
+                                                                                                <p className="text-slate-400 mt-1">사례: {item.evidence_note}</p>
+                                                                                            ) : (
+                                                                                                <p className="text-slate-600 mt-1">사례 메모 없음</p>
+                                                                                            )}
+                                                                                        </div>
+                                                                                    ))}
+                                                                                </div>
+                                                                            ) : (
+                                                                                <p className="text-slate-500">AI/AX self observation 원문이 없습니다.</p>
+                                                                            )}
                                                                         </div>
                                                                     </div>
                                                                 )}

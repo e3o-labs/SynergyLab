@@ -17,6 +17,7 @@
 - [AEB/P1] `team_contribution_balance` 리뷰 패킷/템플릿 추가: mapping review와 behavior rating review를 위한 L1 review packet 및 CSV 템플릿 작성 (`docs/reviews/team-contribution-balance-review-packet-v1-2026-04-23.md`, `docs/reviews/team-contribution-balance-mapping-review-template-v1-2026-04-23.csv`, `docs/reviews/team-contribution-behavior-rating-review-template-v1-2026-04-23.csv`)
 - [AEB/AX/P1] AX 조직 목적 적합성 검토 및 모델 추가: AI-native/AX 조직의 역할 배치 의사결정 보조 목적에 맞춰 `AX Capability Model`과 `team_contribution_balance` crosswalk 정의 (`docs/reviews/ax-organization-fit-review-2026-04-26.md`, `docs/specs/ax-capability-model-v1.md`, `docs/specs/ax-capability-team-contribution-crosswalk-v1.md`)
 - [AEB/AX/P1] AX 이론 배경 리뷰 추가: Human-AI complementarity, interaction, governance, future skills, team-local calibration, testing standards 관점에서 AX capability 근거 정리 (`docs/reviews/ax-capability-theory-background-review-2026-04-26.md`)
+- [AEB/AX/P1] AX self-observation 기능 추가: public intake에서 AX 작업 방식 응답을 수집해 `public_intake_submissions.ax_observations` staging 원문으로 저장하고 관리자 상세에서 확인. 운영 `matrix_scores` 자동 반영 없음 (`demo/src/PublicIntakePage.jsx`, `supabase/functions/public-intake/index.ts`, `docs/specs/public-intake-update-2026-04-06.sql`)
 - [Product/P1] SaaS 증빙/검증 companion 정의: 긴급 팀 구성 SaaS 유스케이스, 정확도 정의, 파일럿 검증 단계, 실무 outcome 수집 계획 문서화 (`docs/plans/saas-evidence-validation-plan-2026-04-21.md`)
 - [WG-3/P1] 팀 시너지 리포트 v1 운영 고정(실사용 피드백 수집 + 경고 문구/내보내기 포맷 미세조정)
 - [WG-4/P3] 1인 개발 운영 기준에서 Branch Protection 보류/전환 조건 명시
@@ -32,7 +33,7 @@
 - [AEB/P1] AI pre-review 실행 준비: protocol v1 기준으로 실행 방식 선택, selected persona 기록 방식 결정, 27개 문항 5-role synthetic review 실행 준비
 - [AEB/P1] `team_contribution_balance` 리뷰 실행: mapping/rating template을 리뷰어별로 복제해 최소 2명 이상 독립 검토, disagreement/high-risk 항목 summary 작성
 - [AEB/AX/P1] AX capability model 리뷰 실행: capability key, crosswalk, 리포트 문구, organization AX maturity context를 human/domain reviewer 관점에서 검토
-- [AEB/AX/P1] AX behavior rating scale과 AX item bank v1.3 후보 문항 작성
+- [AEB/AX/P1] AX behavior rating scale과 AX item bank v1.3 후보 문항 작성. 현재 public intake AX self-observation은 scoring이 아니라 검증 데이터 수집용으로 유지
 - [AEB/P1] accepted item bank snapshot 작성: content validity 통과 문항과 수정 필요 문항을 별도 버전으로 고정
 - [WG-3/P1] 분석 지표 보수화: `psychological_safety_proxy` 명칭/해석을 검토하고 실제 심리적 안전감으로 오인되지 않게 문서/UI 문구 조정
 - [Product/P1] 검증 데이터 수집 스펙: 팀 구성 추천 수용/거절, 프로젝트 outcome, 리더 사후 평가, 경고 과탐지/미탐지 로그 모델 설계

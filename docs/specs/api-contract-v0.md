@@ -150,9 +150,10 @@
 - 권한: public
 
 ### POST /public/intake/{token}/submit
-- 설명: 비회원 self 설문/스킬 제출
-- Body: `{ respondent_name, responses, skills, consent_version }`
+- 설명: 비회원 self 설문/스킬/AX 작업 방식 응답 제출
+- Body: `{ respondent_name, responses, skills, ax_observations?, consent_version }`
 - 구현(v1): Public page -> Edge Function -> SQL helper RPC(`submit_public_intake`) -> `pre_*` staging write + `public_intake_submissions` 기록
+- 비고: `ax_observations`는 검증 데이터 수집용 staging 원문이며 운영 `matrix_scores`에 자동 반영하지 않는다.
 - 권한: public
 
 ## 3) 스킬 (X축)

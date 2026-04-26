@@ -37,6 +37,8 @@ create table if not exists public.public_intake_submissions (
   consent_version text,
   survey_answer_count integer not null default 0 check (survey_answer_count >= 0),
   skill_item_count integer not null default 0 check (skill_item_count >= 0),
+  ax_observation_count integer not null default 0 check (ax_observation_count >= 0),
+  ax_observations jsonb not null default '[]'::jsonb,
   preview_x_score numeric(5, 2),
   preview_y_score numeric(5, 2),
   status text not null default 'accepted' check (status in ('accepted', 'rejected')),
@@ -55,6 +57,26 @@ alter table public.pre_skill_assessments
 
 alter table public.public_intake_submissions
   add column if not exists respondent_name text;
+
+alter table public.public_intake_submissions
+  add column if not exists ax_observation_count integer not null default 0;
+
+alter table public.public_intake_submissions
+  add column if not exists ax_observations jsonb not null default '[]'::jsonb;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'public_intake_submissions_ax_observation_count_check'
+      and conrelid = 'public.public_intake_submissions'::regclass
+  ) then
+    alter table public.public_intake_submissions
+      add constraint public_intake_submissions_ax_observation_count_check
+      check (ax_observation_count >= 0);
+  end if;
+end $$;
 
 drop trigger if exists trg_public_intake_invites_updated_at on public.public_intake_invites;
 create trigger trg_public_intake_invites_updated_at
@@ -439,6 +461,7 @@ $$;
 
 drop function if exists public.submit_public_intake(text, jsonb, jsonb, text, text, text);
 drop function if exists public.submit_public_intake(text, jsonb, jsonb, text, text, text, text);
+drop function if exists public.submit_public_intake(text, jsonb, jsonb, text, text, text, text, jsonb);
 
 create or replace function public.submit_public_intake(
   raw_token text,
@@ -447,7 +470,8 @@ create or replace function public.submit_public_intake(
   respondent_name text default null,
   consent_version text default null,
   client_ip_hash text default null,
-  user_agent_hash text default null
+  user_agent_hash text default null,
+  ax_observations_json jsonb default '[]'::jsonb
 )
 returns jsonb
 language plpgsql
@@ -464,6 +488,9 @@ declare
   skill_count integer := 0;
   distinct_skill_count integer := 0;
   skill_avg numeric := 0;
+  ax_observation_count integer := 0;
+  distinct_ax_key_count integer := 0;
+  normalized_ax_observations jsonb := '[]'::jsonb;
   new_submission_id uuid;
   new_assessment_id uuid;
   next_submission_no integer := 0;
@@ -606,6 +633,71 @@ begin
     raise exception 'duplicate skill tags are not allowed';
   end if;
 
+  if ax_observations_json is null then
+    ax_observations_json := '[]'::jsonb;
+  end if;
+
+  if jsonb_typeof(ax_observations_json) <> 'array' then
+    raise exception 'ax observations must be an array';
+  end if;
+
+  if jsonb_array_length(ax_observations_json) > 12 then
+    raise exception 'too many ax observations';
+  end if;
+
+  with ax_rows as (
+    select
+      elem.ordinality,
+      nullif(btrim(elem.value->>'capability_key'), '') as capability_key,
+      nullif(btrim(elem.value->>'prompt_text'), '') as prompt_text,
+      case
+        when coalesce(elem.value->>'value', '') ~ '^[1-5]$' then (elem.value->>'value')::integer
+        else null
+      end as value,
+      btrim(coalesce(elem.value->>'evidence_note', '')) as evidence_note,
+      nullif(btrim(elem.value->>'model_version'), '') as model_version
+    from jsonb_array_elements(ax_observations_json) with ordinality as elem(value, ordinality)
+  ),
+  valid_ax_rows as (
+    select *
+    from ax_rows
+    where capability_key ~ '^[a-z0-9_]{2,64}$'
+      and prompt_text is not null
+      and length(prompt_text) <= 240
+      and value between 1 and 5
+      and length(evidence_note) <= 300
+  )
+  select
+    count(*)::integer,
+    count(distinct capability_key)::integer,
+    coalesce(
+      jsonb_agg(
+        jsonb_build_object(
+          'capability_key', capability_key,
+          'prompt_text', prompt_text,
+          'value', value,
+          'evidence_note', nullif(evidence_note, ''),
+          'source', 'self_report',
+          'model_version', coalesce(model_version, 'ax-capability-v1')
+        )
+        order by ordinality
+      ),
+      '[]'::jsonb
+    )
+  into
+    ax_observation_count,
+    distinct_ax_key_count,
+    normalized_ax_observations
+  from valid_ax_rows;
+
+  if ax_observation_count <> jsonb_array_length(ax_observations_json) then
+    raise exception 'invalid ax observations';
+  end if;
+
+  if distinct_ax_key_count <> ax_observation_count then
+    raise exception 'duplicate ax capability keys are not allowed';
+  end if;
+
   computed_y_score := round((((survey_sum - question_count)::numeric) / ((question_count * 4)::numeric)) * 100, 2);
   computed_x_score := round((((skill_avg - 1)::numeric) / 9) * 100, 2);
   next_submission_no := invite_row.submission_count + 1;
@@ -619,6 +711,8 @@ begin
     consent_version,
     survey_answer_count,
     skill_item_count,
+    ax_observation_count,
+    ax_observations,
     preview_x_score,
     preview_y_score,
     status,
@@ -634,6 +728,8 @@ begin
     nullif(btrim(consent_version), ''),
     question_count,
     skill_count,
+    ax_observation_count,
+    normalized_ax_observations,
     computed_x_score,
     computed_y_score,
     'accepted',
@@ -710,6 +806,7 @@ begin
     'pre_user_id', invite_row.pre_user_id,
     'submission_no', next_submission_no,
     'respondent_name', normalized_respondent_name,
+    'ax_observation_count', ax_observation_count,
     'preview_x_score', computed_x_score,
     'preview_y_score', computed_y_score
   );
@@ -888,6 +985,7 @@ begin
           'status', latest_submission.status,
           'survey_answer_count', latest_submission.survey_answer_count,
           'skill_item_count', latest_submission.skill_item_count,
+          'ax_observation_count', latest_submission.ax_observation_count,
           'preview_x_score', latest_submission.preview_x_score,
           'preview_y_score', latest_submission.preview_y_score,
           'submitted_at', latest_submission.submitted_at
@@ -930,7 +1028,8 @@ begin
       'pre_user_id', null,
       'submission', null,
       'responses', '[]'::jsonb,
-      'skills', '[]'::jsonb
+      'skills', '[]'::jsonb,
+      'ax_observations', '[]'::jsonb
     );
   end if;
 
@@ -945,7 +1044,8 @@ begin
       'pre_user_id', target_pre_user_id,
       'submission', null,
       'responses', '[]'::jsonb,
-      'skills', '[]'::jsonb
+      'skills', '[]'::jsonb,
+      'ax_observations', '[]'::jsonb
     );
   end if;
 
@@ -971,7 +1071,8 @@ begin
       'display_name', pre_row.display_name,
       'submission', null,
       'responses', '[]'::jsonb,
-      'skills', '[]'::jsonb
+      'skills', '[]'::jsonb,
+      'ax_observations', '[]'::jsonb
     );
   end if;
 
@@ -1031,13 +1132,15 @@ begin
         'status', submission_row.status,
         'survey_answer_count', submission_row.survey_answer_count,
         'skill_item_count', submission_row.skill_item_count,
+        'ax_observation_count', submission_row.ax_observation_count,
         'preview_x_score', submission_row.preview_x_score,
         'preview_y_score', submission_row.preview_y_score,
         'submitted_at', submission_row.submitted_at,
         'skill_summary', assessment_row.summary
       ),
     'responses', responses_json,
-    'skills', skills_json
+    'skills', skills_json,
+    'ax_observations', coalesce(submission_row.ax_observations, '[]'::jsonb)
   );
 end;
 $$;
@@ -1206,7 +1309,7 @@ grant execute on function public.hash_public_intake_token(text) to authenticated
 grant execute on function public.issue_public_intake_invite(uuid, uuid, integer, integer) to authenticated;
 grant execute on function public.revoke_public_intake_invite(uuid, text) to authenticated;
 grant execute on function public.get_public_intake_link(text, boolean) to service_role;
-grant execute on function public.submit_public_intake(text, jsonb, jsonb, text, text, text, text) to service_role;
+grant execute on function public.submit_public_intake(text, jsonb, jsonb, text, text, text, text, jsonb) to service_role;
 grant execute on function public.get_pre_user_latest_self_scores(uuid) to authenticated;
 grant execute on function public.get_pre_user_public_intake_summary(uuid) to authenticated;
 grant execute on function public.get_pre_user_public_submission_detail(uuid, uuid) to authenticated;
