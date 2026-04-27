@@ -127,6 +127,10 @@ function runPsql(args, { captureOutput = false } = {}) {
   return captureOutput ? String(result.stdout || '').trim() : '';
 }
 
+function isPsqlMissingError(err) {
+  return String(err?.message || err).includes('Failed to execute psql');
+}
+
 function runPsqlQuery(dbUrl, sql) {
   return runPsql(['-v', 'ON_ERROR_STOP=1', '-d', dbUrl, '-t', '-A', '-c', sql], {
     captureOutput: true,
@@ -405,7 +409,25 @@ async function main() {
   const resolved = resolveDbConnection();
   if (resolved?.dbUrl) {
     console.log(`Using DB connection source: ${resolved.source}`);
-    applyAllMigrations(resolved.dbUrl);
+    try {
+      applyAllMigrations(resolved.dbUrl);
+    } catch (err) {
+      if (!isPsqlMissingError(err)) {
+        throw err;
+      }
+      console.log('PostgreSQL client is not available. Falling back to REST schema marker checks.');
+      const missingMarkers = await verifySchemaMarkersViaRest();
+      if (missingMarkers.length === 0) {
+        console.log('Required schema markers are present, skipping local psql auto-apply.');
+        console.log(
+          'Note: Without psql, content-level migration differences cannot be fully verified; marker checks only validate object presence.'
+        );
+        return;
+      }
+      throw new Error(
+        `Required schema markers are missing (${missingMarkers.join(', ')}). Install PostgreSQL client (psql), run the SQL manually in Supabase SQL Editor, or apply it with "npx supabase db query --linked -f <file>".`
+      );
+    }
     return;
   }
 

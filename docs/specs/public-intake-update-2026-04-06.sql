@@ -10,6 +10,9 @@
 
 begin;
 
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+
 create table if not exists public.public_intake_invites (
   id uuid primary key default gen_random_uuid(),
   pre_user_id uuid not null references public.pre_users(id) on delete cascade,
@@ -117,7 +120,7 @@ as $$
   select case
     when raw_token is null or length(trim(raw_token)) = 0 then null
     else encode(
-      digest(
+      extensions.digest(
         raw_token || coalesce(current_setting('app.settings.public_intake_token_pepper', true), ''),
         'sha256'
       ),
@@ -200,14 +203,14 @@ begin
     raise exception 'active survey not found';
   end if;
 
-  update public.public_intake_invites
+  update public.public_intake_invites pii
      set status = 'revoked',
          revoked_at = coalesce(revoked_at, now()),
          updated_at = now()
-   where pre_user_id = target_pre_user_id
-     and status in ('issued', 'opened');
+   where pii.pre_user_id = target_pre_user_id
+     and pii.status in ('issued', 'opened');
 
-  generated_token := 'pit_' || encode(gen_random_bytes(24), 'hex');
+  generated_token := 'pit_' || encode(extensions.gen_random_bytes(24), 'hex');
   new_expires_at := now() + make_interval(hours => expires_in_hours);
 
   insert into public.public_intake_invites (
@@ -230,7 +233,7 @@ begin
     0,
     auth.uid()
   )
-  returning id, status
+  returning public_intake_invites.id, public_intake_invites.status
     into new_invite_id, new_status;
 
   insert into public.admin_audit_log (
