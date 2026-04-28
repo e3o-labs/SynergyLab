@@ -160,6 +160,10 @@ Draft interface groups:
 - AX theory background review: `docs/reviews/ax-capability-theory-background-review-2026-04-26.md`
 - AX capability model: `docs/specs/ax-capability-model-v1.md`
 - AX capability/team contribution crosswalk: `docs/specs/ax-capability-team-contribution-crosswalk-v1.md`
+- AX evidence peer review: `docs/reviews/ax-evidence-peer-review-2026-04-28.md`
+- AX behavior rating scale: `docs/specs/ax-behavior-rating-scale-v1.md`
+- AX validation outcome schema: `docs/specs/ax-validation-outcome-schema-v1.md`
+- AX validation SQL draft: `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`
 
 ## 8. Product Gate
 

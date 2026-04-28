@@ -140,10 +140,10 @@ Claim boundary:
 ## 5. Next Work
 
 1. `AX Capability Model v1` human/domain review packet 작성.
-2. AX behavior rating scale v1 작성.
+2. AX behavior rating scale과 outcome schema를 reviewer template/CSV collection format으로 전환.
 3. AX item bank v1.3 후보 문항 작성.
 4. AI synthetic reviewer로 AX 리포트 문구와 문항 pre-review 실행.
-5. 파일럿에서 organization AX maturity context를 함께 수집한다.
+5. 파일럿에서 organization AX maturity context와 outcome dimension을 함께 수집한다.
 
 ## 6. References
 

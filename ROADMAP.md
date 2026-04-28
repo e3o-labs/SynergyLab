@@ -63,6 +63,9 @@
 - `docs/specs/team-contribution-behavior-rating-scale-v1.md`
 - `docs/specs/ax-capability-model-v1.md`
 - `docs/specs/ax-capability-team-contribution-crosswalk-v1.md`
+- `docs/specs/ax-behavior-rating-scale-v1.md`
+- `docs/specs/ax-validation-outcome-schema-v1.md`
+- `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`
 - `docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`
 - `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`
 - `docs/reviews/algorithm-evidence-item-review-log-template-v1-2026-04-23.csv`
@@ -74,6 +77,7 @@
 - `docs/reviews/team-contribution-behavior-rating-review-template-v1-2026-04-23.csv`
 - `docs/reviews/ax-organization-fit-review-2026-04-26.md`
 - `docs/reviews/ax-capability-theory-background-review-2026-04-26.md`
+- `docs/reviews/ax-evidence-peer-review-2026-04-28.md`
 - `docs/reviews/survey-theory-scoring-review-2026-04-21.md`
 
 ## Status (2026-03-13)
@@ -115,6 +119,8 @@
 - AEB: `team_contribution_balance` mapping/rating human review packet과 CSV 템플릿을 추가해 contribution model을 L1 리뷰 가능한 실행 단위로 전환 (`docs/reviews/team-contribution-balance-review-packet-v1-2026-04-23.md`, `docs/reviews/team-contribution-balance-mapping-review-template-v1-2026-04-23.csv`, `docs/reviews/team-contribution-behavior-rating-review-template-v1-2026-04-23.csv`).
 - AEB/AX: AI-native/AX 조직 목적 적합성을 검토하고, AEB 위에 `AX Capability Model`과 `team_contribution_balance` crosswalk를 별도 레이어로 추가 (`docs/reviews/ax-organization-fit-review-2026-04-26.md`, `docs/specs/ax-capability-model-v1.md`, `docs/specs/ax-capability-team-contribution-crosswalk-v1.md`).
 - AEB/AX: Human-AI complementarity, human-AI interaction, responsible AI governance, future skills, team-local calibration, testing standards를 AX capability 이론 배경으로 정리 (`docs/reviews/ax-capability-theory-background-review-2026-04-26.md`).
+- AEB/AX: peer review 관점에서 AX 이론/측정 베이스라인을 냉정하게 평가하고, construct boundary, self-report 한계, outcome linkage, role opportunity bias를 핵심 리스크로 정리 (`docs/reviews/ax-evidence-peer-review-2026-04-28.md`).
+- AEB/AX: manager/PM 관찰 근거 수집을 위한 AX behavior rating scale과 AX validation outcome schema, non-applied SQL draft를 추가해 self-report 이후 검증 데이터 구조를 확정 (`docs/specs/ax-behavior-rating-scale-v1.md`, `docs/specs/ax-validation-outcome-schema-v1.md`, `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`).
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -122,7 +128,7 @@
 - 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
-## Next (2026-04-26 우선순위)
+## Next (2026-04-28 우선순위)
 - WG-2/P1: public intake 운영 고정 후속: 배포 환경의 SPA rewrite(`/public/intake/*`) 확인 + Edge Function `--no-verify-jwt` 배포 유지 점검 + 운영 문구 미세조정
 - WG-2/P1: 공개 설문 문항 표시 보강: `trait_questions.prompt_text` 또는 동등한 문항 본문 메타데이터 추가 후 public intake 응답에 포함
 - WG-2/P1: 설문 해석 보수화: 개인/공개 결과를 "자동 판단"이 아니라 "응답 경향"으로 고정하고 Guardian/Explorer 양쪽 가치 설명 유지
@@ -131,7 +137,8 @@
 - AEB/P1: AI pre-review 실행 준비: protocol v1 기준으로 실행 방식 선택, selected persona 기록 방식 결정, 27개 문항 5-role synthetic review 실행 준비
 - AEB/P1: `team_contribution_balance` 리뷰 실행: mapping/rating template을 리뷰어별로 복제해 최소 2명 이상 독립 검토
 - AEB/AX/P1: AX capability model 리뷰: capability key, team contribution crosswalk, reporting wording, organization AX maturity context 검토
-- AEB/AX/P1: AX behavior rating scale과 AX item bank v1.3 후보 문항 작성. public intake의 AX self-observation은 검증 데이터 수집용 staging 신호로만 유지
+- AEB/AX/P1: AX item bank v1.3 후보 문항 작성. public intake의 AX self-observation은 검증 데이터 수집용 staging 신호로만 유지
+- AEB/AX/P1: AX behavior rating scale과 outcome schema를 리뷰어 템플릿/CSV 수집 포맷으로 전환하고 최소 2명 human/domain review 실행
 - AEB/P1: accepted item bank snapshot 작성: L1 리뷰 결과를 반영한 운영 미적용 문항은행 버전 고정
 - AEB/P1: team-local calibration profile과 validation outcome 수집 스펙을 운영 미적용 상태로 검토
 - Product/P1: SaaS 증빙 트랙은 AEB evidence level 기준으로 이론 백서, 파일럿 검증, 추천 정확도, 실무 outcome 수집 체계 준비

@@ -121,11 +121,11 @@ Calibration context 후보:
 
 ## 10. Next Work
 
-1. AX capability와 `team_contribution_balance` crosswalk 작성.
-2. AX behavior rating scale v1 작성.
-3. AX item bank v1.3 후보 문항 작성.
-4. AI synthetic reviewer로 AX 문항/리포트 문구 pre-review 실행.
-5. human/domain reviewer에게 AX capability model review 요청.
+1. AX item bank v1.3 후보 문항 작성.
+2. AX behavior rating scale과 outcome schema를 reviewer template/CSV collection format으로 전환.
+3. AI synthetic reviewer로 AX 문항/리포트 문구 pre-review 실행.
+4. human/domain reviewer에게 AX capability model, behavior rating, outcome schema review 요청.
+5. pilot 전 source agreement와 outcome linkage 분석 계획을 확정.
 
 ## 11. References
 

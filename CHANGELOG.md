@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-04-28
+- Added AX evidence peer review that treats the current theory/model as internal pilot-ready but not validated scoring, with major risks around construct overlap, self-report limits, outcome linkage, role opportunity bias, and product claim wording (`docs/reviews/ax-evidence-peer-review-2026-04-28.md`).
+- Added AX behavior rating scale v1 for manager/PM observed evidence, including `not_observed`, opportunity level, confidence, behavior anchors, source agreement, and bias controls (`docs/specs/ax-behavior-rating-scale-v1.md`).
+- Added AX validation outcome schema v1 and non-applied SQL draft for project context, role placement decisions, behavior ratings, outcomes, risk events, and recommendation feedback (`docs/specs/ax-validation-outcome-schema-v1.md`, `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`).
+- Updated README, ROADMAP, and task tracking to move AX work from theory-only review toward behavior/outcome validation design.
+
 ## 2026-04-26
 - Added AX organization fit review to align AEB with SynergyLab's AI-native/AX role placement purpose, keeping the model as decision support rather than automatic selection (`docs/reviews/ax-organization-fit-review-2026-04-26.md`).
 - Added AX Capability Model v1 with capability keys for AI workflow fluency, automation judgment, context engineering, human-AI collaboration, AI output evaluation, risk/governance awareness, learning velocity, domain judgment, and change enablement (`docs/specs/ax-capability-model-v1.md`).
