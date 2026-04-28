@@ -168,9 +168,11 @@
 1. `GET /public/intake/{token}`
 - 설명: 공개 설문 페이지 진입. 앱 라우트가 token을 읽고 Edge Function으로 token 유효성 + 설문 메타를 확인한다.
 - 응답: `{ pre_user_label, survey, invite_status, expires_at }`
+- 설문 문항: `questions: [{ id, category, prompt_text, prompt_left, prompt_right, domain_key?, construct_key?, score_direction?, weight?, interpretation_note?, order_index }]`
 - 비고:
   - `pre_user_id` 직접 노출 금지
   - 이름은 필요 시 마스킹 허용
+  - `prompt_text`/AEB 메타데이터는 표시와 관리자 검토 보조용이며 운영 점수 자동 반영 근거가 아니다.
 
 2. `POST /public/intake/{token}/submit`
 - Body:
@@ -245,7 +247,7 @@ Step 1 SQL(`docs/specs/public-intake-update-2026-04-06.sql`)에서 source 보존
 ### 11-3. Public 설문 UI
 - intro/동의
 - respondent_name 입력
-- 9문항 설문
+- 9문항 설문: `prompt_text` 질문 본문 + 양방향 anchor(`prompt_left`/`prompt_right`) 표시
 - 스킬 3개 이상 입력
 - AI/AX 작업 방식 self observation 입력
 - 제출 완료 확인

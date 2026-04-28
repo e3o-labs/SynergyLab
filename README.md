@@ -13,7 +13,7 @@ Public intake route:
 - App page: `/public/intake/{token}`
 - Backend validation/write path: `SUPABASE_URL/functions/v1/public-intake/{token}`
 - Optional env: `VITE_PUBLIC_INTAKE_PAGE_BASE_URL`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL`
-- Current scope: respondent name, Y-axis survey, X-axis skills, and AX self-observation are stored in staging/admin review; operational `matrix_scores` are not auto-updated.
+- Current scope: respondent name, Y-axis survey with respondent-facing `prompt_text`, X-axis skills, and AX self-observation are stored in staging/admin review; operational `matrix_scores` are not auto-updated.
 
 Vercel deployment for public intake:
 - Import this repository into Vercel with project root `demo`.

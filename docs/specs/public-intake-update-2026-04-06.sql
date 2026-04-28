@@ -13,6 +13,106 @@ begin;
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 
+-- Public intake display metadata. These columns are additive and do not change
+-- existing v1.0 scoring or any automatic matrix_scores flow.
+alter table public.trait_questions
+  add column if not exists prompt_text text,
+  add column if not exists domain_key text,
+  add column if not exists construct_key text,
+  add column if not exists score_direction text not null default 'right_positive',
+  add column if not exists weight numeric(8, 4) not null default 1,
+  add column if not exists interpretation_note text;
+
+alter table public.trait_questions
+  drop constraint if exists trait_questions_score_direction_check;
+
+alter table public.trait_questions
+  add constraint trait_questions_score_direction_check
+  check (score_direction in ('right_positive', 'left_positive', 'neutral'));
+
+alter table public.trait_questions
+  drop constraint if exists trait_questions_weight_check;
+
+alter table public.trait_questions
+  add constraint trait_questions_weight_check
+  check (weight > 0 and weight <= 5);
+
+comment on column public.trait_questions.prompt_text is
+  'Public intake/AEB display metadata: respondent-facing situation question. Existing prompt_left/right remain as bipolar anchors.';
+comment on column public.trait_questions.domain_key is
+  'AEB display metadata: measurement domain key. Does not change existing scoring automatically.';
+comment on column public.trait_questions.construct_key is
+  'AEB display metadata: construct key. Does not change existing scoring automatically.';
+comment on column public.trait_questions.score_direction is
+  'AEB display metadata: future scoring direction hint. Public intake v1.0 preview scoring remains unchanged.';
+comment on column public.trait_questions.weight is
+  'AEB display metadata: future item weight hint. Public intake v1.0 preview scoring remains unchanged.';
+comment on column public.trait_questions.interpretation_note is
+  'AEB display metadata: interpretation boundary shown in review surfaces.';
+
+update public.trait_questions
+   set prompt_text = case id
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f01' then '프로젝트에 새로운 라이브러리를 도입해야 할 때 기준은?'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f02' then '반복 업무를 처리할 때 선호하는 방식은?'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f03' then '업무 외 학습 주제를 고를 때 기준은?'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f04' then '마감 직전 사소한 버그가 발견되었다면?'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f05' then '레거시 코드를 개선해야 한다면?'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f06' then '요구사항이 모호할 때 선호하는 접근은?'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f07' then '팀의 프로세스나 규칙이 있을 때?'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f08' then '요구사항이 급변할 때 반응은?'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f09' then '회의 중 새로운 아이디어가 나오면?'
+       else prompt_text
+     end,
+     domain_key = case id
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f01' then 'technology'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f02' then 'technology'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f03' then 'technology'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f04' then 'risk_execution'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f05' then 'risk_execution'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f06' then 'risk_execution'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f07' then 'collaboration'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f08' then 'collaboration'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f09' then 'collaboration'
+       else domain_key
+     end,
+     construct_key = case id
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f01' then 'tech_adoption'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f02' then 'process_improvement'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f03' then 'learning_orientation'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f04' then 'release_risk'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f05' then 'refactor_risk'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f06' then 'ambiguity_response'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f07' then 'rule_flexibility'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f08' then 'change_response'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f09' then 'ideation_style'
+       else construct_key
+     end,
+     score_direction = coalesce(score_direction, 'right_positive'),
+     weight = coalesce(weight, 1),
+     interpretation_note = case id
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f01' then '기술 선택의 안정성/탐색성 선호를 본다. 기술 역량 점수가 아니다.'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f02' then '업무 개선 방식 선호를 본다. 자동화 역량을 직접 측정하지 않는다.'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f03' then '학습 방향 선호를 본다. 개인 생활 방식 평가는 아니다.'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f04' then '출시 의사결정의 안정/속도 균형을 본다. 품질 태도 우열이 아니다.'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f05' then '구조 개선 리스크 감수 성향을 본다. 정답 방향은 상황에 따라 달라진다.'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f06' then '불확실성 대응 방식을 본다. 계획형/탐색형 모두 유효하다.'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f07' then '규칙 운용 방식 선호를 본다. 조직 성숙도와 함께 해석해야 한다.'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f08' then '변경 대응 방식 선호를 본다. 무조건 수용/거절의 우열이 아니다.'
+       when 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f09' then '아이디어 처리 방식을 본다. 창의성 자체를 직접 측정하지 않는다.'
+       else interpretation_note
+     end
+ where id in (
+   'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f01',
+   'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f02',
+   'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f03',
+   'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f04',
+   'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f05',
+   'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f06',
+   'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f07',
+   'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f08',
+   'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f09'
+ );
+
 create table if not exists public.public_intake_invites (
   id uuid primary key default gen_random_uuid(),
   pre_user_id uuid not null references public.pre_users(id) on delete cascade,
@@ -414,8 +514,14 @@ begin
       jsonb_build_object(
         'id', tq.id,
         'category', tq.category,
+        'prompt_text', coalesce(nullif(btrim(tq.prompt_text), ''), tq.category),
         'prompt_left', tq.prompt_left,
         'prompt_right', tq.prompt_right,
+        'domain_key', tq.domain_key,
+        'construct_key', tq.construct_key,
+        'score_direction', tq.score_direction,
+        'weight', tq.weight,
+        'interpretation_note', tq.interpretation_note,
         'order_index', tq.order_index
       )
       order by tq.order_index
@@ -1093,8 +1199,14 @@ begin
         'value', ptr.value,
         'responded_at', ptr.responded_at,
         'category', tq.category,
+        'prompt_text', coalesce(nullif(btrim(tq.prompt_text), ''), tq.category),
         'prompt_left', tq.prompt_left,
         'prompt_right', tq.prompt_right,
+        'domain_key', tq.domain_key,
+        'construct_key', tq.construct_key,
+        'score_direction', tq.score_direction,
+        'weight', tq.weight,
+        'interpretation_note', tq.interpretation_note,
         'order_index', tq.order_index
       )
       order by tq.order_index, ptr.responded_at, ptr.id

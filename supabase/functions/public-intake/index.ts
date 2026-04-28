@@ -46,8 +46,14 @@ type LinkPayload = {
     questions?: Array<{
       id: string;
       category: string;
+      prompt_text?: string | null;
       prompt_left: string;
       prompt_right: string;
+      domain_key?: string | null;
+      construct_key?: string | null;
+      score_direction?: string | null;
+      weight?: number | null;
+      interpretation_note?: string | null;
       order_index: number;
     }>;
   } | null;

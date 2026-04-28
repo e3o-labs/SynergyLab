@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## 2026-04-28
+- Added public intake survey display metadata: `trait_questions.prompt_text` plus AEB display fields are returned through the Edge Function, shown on the public page/admin raw detail, and covered by public-intake smoke. This does not change operational `matrix_scores`.
 - Added AX evidence peer review that treats the current theory/model as internal pilot-ready but not validated scoring, with major risks around construct overlap, self-report limits, outcome linkage, role opportunity bias, and product claim wording (`docs/reviews/ax-evidence-peer-review-2026-04-28.md`).
 - Added AX behavior rating scale v1 for manager/PM observed evidence, including `not_observed`, opportunity level, confidence, behavior anchors, source agreement, and bias controls (`docs/specs/ax-behavior-rating-scale-v1.md`).
 - Added AX validation outcome schema v1 and non-applied SQL draft for project context, role placement decisions, behavior ratings, outcomes, risk events, and recommendation feedback (`docs/specs/ax-validation-outcome-schema-v1.md`, `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`).

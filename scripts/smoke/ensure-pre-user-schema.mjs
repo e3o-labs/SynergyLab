@@ -261,6 +261,18 @@ async function hasPublicIntakeSchemaMarker() {
   }
 }
 
+async function hasTraitQuestionPromptMetadataMarker() {
+  try {
+    await request('GET', `${restBase}/trait_questions?select=id,prompt_text,interpretation_note&limit=1`, serviceHeaders);
+    return true;
+  } catch (err) {
+    if (err?.status === 400 || err?.body?.code === 'PGRST204' || err?.body?.code === 'PGRST205') {
+      return false;
+    }
+    throw err;
+  }
+}
+
 async function hasPublicIntakeSummaryRpcMarker() {
   try {
     await request('POST', `${restBase}/rpc/get_pre_user_public_intake_summary`, serviceHeaders, {
@@ -317,6 +329,7 @@ async function verifySchemaMarkersViaRest() {
   const checks = [
     { name: 'table public.pre_users', fn: hasPreUserSchemaMarker },
     { name: 'table public.public_intake_invites', fn: hasPublicIntakeSchemaMarker },
+    { name: 'columns trait_questions.prompt_text/interpretation_note', fn: hasTraitQuestionPromptMetadataMarker },
     { name: 'rpc get_pre_user_public_intake_summary', fn: hasPublicIntakeSummaryRpcMarker },
     { name: 'rpc get_matrix_view', fn: hasMatrixRpcMarker },
     { name: 'rpc sync_matrix_scores_from_display', fn: hasSyncRpcMarker },

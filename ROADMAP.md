@@ -85,7 +85,7 @@
 - Phase 2: 설문/스킬 입력 → 저장 → 표시 스모크 통과, 관리자 보정/승인 흐름은 운영 콘솔/스모크까지 1차 연계 완료.
 - Phase 2 확장 설계: 실제 대상자 비회원 self 입력을 위한 public intake 설계안 추가(`pre_user + public invite token + staging write + admin review`) (`docs/specs/public-intake-survey.md`).
 - WG-2: public intake Step 1 additive SQL/RPC 스캐폴드 추가(`public_intake_invites`, `public_intake_submissions`, summary RPC, source 보존형 `map_pre_user_to_account`) 및 DB ensure 자동 적용 목록 반영 (`docs/specs/public-intake-update-2026-04-06.sql`, `scripts/smoke/ensure-pre-user-schema.mjs`).
-- WG-2: public intake 마무리 완료. 앱 공개 설문 페이지(`/public/intake/{token}`) + Edge Function submit 연동 + respondent name 저장 + 최근 제출 raw detail 조회를 기존 staging/admin review 흐름 위에 최소 변경으로 고정 (`demo/src/PublicIntakePage.jsx`, `supabase/functions/public-intake/index.ts`, `demo/src/SynergyLabDashboard.jsx`, `docs/specs/public-intake-update-2026-04-06.sql`).
+- WG-2: public intake 마무리 완료. 앱 공개 설문 페이지(`/public/intake/{token}`) + Edge Function submit 연동 + respondent name 저장 + `prompt_text` 문항 본문/AEB 표시 메타데이터 + 최근 제출 raw detail 조회를 기존 staging/admin review 흐름 위에 최소 변경으로 고정 (`demo/src/PublicIntakePage.jsx`, `supabase/functions/public-intake/index.ts`, `demo/src/SynergyLabDashboard.jsx`, `docs/specs/public-intake-update-2026-04-06.sql`).
 - WG-2: 관리자 스모크/공개 설문 스모크를 respondent name + recent submission detail 검증까지 확장 (`scripts/smoke/admin-console-smoke.mjs`, `scripts/smoke/public-intake-smoke.mjs`).
 - AEB/AX: public intake에 AX self-observation staging payload를 추가. 결과는 `public_intake_submissions.ax_observations`에만 저장하고 관리자 상세에서 원문을 확인하며 운영 `matrix_scores`에는 자동 반영하지 않음 (`demo/src/PublicIntakePage.jsx`, `supabase/functions/public-intake/index.ts`, `docs/specs/public-intake-update-2026-04-06.sql`).
 - Phase 3: 매트릭스/레이더/팀 시뮬레이터 UI와 지표 계산 표시 완료, 팀 시너지 리포트 v1 산출물/경고 규칙 정의 완료(운영 콘솔 렌더링 구현 후속).
@@ -130,9 +130,8 @@
 
 ## Next (2026-04-28 우선순위)
 - WG-2/P1: public intake 운영 고정 후속: 배포 환경의 SPA rewrite(`/public/intake/*`) 확인 + Edge Function `--no-verify-jwt` 배포 유지 점검 + 운영 문구 미세조정
-- WG-2/P1: 공개 설문 문항 표시 보강: `trait_questions.prompt_text` 또는 동등한 문항 본문 메타데이터 추가 후 public intake 응답에 포함
+- AEB/P1: 설문 v1.1 메타데이터 리뷰 계속: public intake에는 표시용 `prompt_text`/해석 주의문만 반영했고, weight/score_direction은 아직 운영 점수에 연결하지 않음
 - WG-2/P1: 설문 해석 보수화: 개인/공개 결과를 "자동 판단"이 아니라 "응답 경향"으로 고정하고 Guardian/Explorer 양쪽 가치 설명 유지
-- AEB/P1: 설문 v1.1 메타데이터 SQL draft 리뷰 후 public intake 문항 본문 표시 구현 범위 확정
 - AEB/P1: v1.2 content validity review 실행: 최소 2명 리뷰어 독립 채점, 로그 통합, accept/revise/reject/needs_more_review 결정
 - AEB/P1: AI pre-review 실행 준비: protocol v1 기준으로 실행 방식 선택, selected persona 기록 방식 결정, 27개 문항 5-role synthetic review 실행 준비
 - AEB/P1: `team_contribution_balance` 리뷰 실행: mapping/rating template을 리뷰어별로 복제해 최소 2명 이상 독립 검토

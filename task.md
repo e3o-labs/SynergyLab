@@ -1,7 +1,7 @@
 # task
 
 ## now (2026-04-28 기준)
-- [WG-2/P1] 비회원 공개 설문(public intake) 마무리 완료: 공개 설문 페이지(`/public/intake/{token}`) + respondent name 입력/저장 + staging submit + 관리자 recent raw submission preview 연결 + smoke 확장 (`demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/public-intake-update-2026-04-06.sql`, `scripts/smoke/public-intake-smoke.mjs`)
+- [WG-2/P1] 비회원 공개 설문(public intake) 마무리 완료: 공개 설문 페이지(`/public/intake/{token}`) + respondent name 입력/저장 + `prompt_text` 문항 본문/AEB 표시 메타데이터 + staging submit + 관리자 recent raw submission preview 연결 + smoke 확장 (`demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/public-intake-update-2026-04-06.sql`, `scripts/smoke/public-intake-smoke.mjs`)
 - [AEB/P1] Algorithm Evidence Baseline phase 신설: Theory/Measurement/Team Calibration/Validation 4개 모델로 알고리즘 증빙 베이스라인 분리 (`docs/plans/algorithm-evidence-baseline-2026-04-21.md`)
 - [AEB/P1] 설문 이론/측정 검토 완료: 현재 단일 Guardian↔Explorer 축의 한계, public intake 문항 본문 메타데이터 누락, 구성개념별 하위 점수/검증 루프 필요성을 문서화 (`docs/reviews/survey-theory-scoring-review-2026-04-21.md`)
 - [AEB/P1] 미적용 SQL draft 추가: `trait_questions` 메타데이터, `team_calibration_*`, `team_project_outcomes`, `team_recommendation_feedback`, `survey_validation_runs` 초안 (`docs/specs/algorithm-evidence-baseline-draft-2026-04-21.sql`)
@@ -29,8 +29,7 @@
 
 ## next
 - [WG-2/P1] public intake 운영 후속: 배포 환경 SPA rewrite(`/public/intake/*`) 확인, `public-intake --no-verify-jwt` 재배포 유지점검, 운영 문구 미세조정
-- [WG-2/P1] public intake 문항 표시 보강: `trait_questions.prompt_text` 또는 동등한 메타데이터를 추가하고 Edge Function/Public page에 실제 질문 본문을 표시
-- [AEB/P1] 설문 v1.1 설계 리뷰: 문항별 `construct_key`, `weight`, `score_direction`, `interpretation_note` 확정 및 기존 9문항 호환성 점검
+- [AEB/P1] 설문 v1.1 설계 리뷰 계속: public intake에는 표시용 `prompt_text`/해석 주의문을 반영했으나, `weight`/`score_direction`은 운영 점수에 연결하지 않고 기존 9문항 호환성 검토 유지
 - [AEB/P1] v1.2 content validity review 실행: 템플릿을 리뷰어별로 복제해 최소 2명 이상 점수 수집, candidate summary 작성, accepted/revised/rejected snapshot 생성
 - [AEB/P1] AI pre-review 실행 준비: protocol v1 기준으로 실행 방식 선택, selected persona 기록 방식 결정, 27개 문항 5-role synthetic review 실행 준비
 - [AEB/P1] `team_contribution_balance` 리뷰 실행: mapping/rating template을 리뷰어별로 복제해 최소 2명 이상 독립 검토, disagreement/high-risk 항목 summary 작성

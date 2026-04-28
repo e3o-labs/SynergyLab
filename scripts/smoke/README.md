@@ -44,7 +44,7 @@ Notes:
   - `docs/specs/matrix-score-sync-update-2026-02-27.sql`
   - `docs/specs/team-synergy-report-update-2026-02-28.sql`
 - 적용 이력은 `public.schema_migration_log`에 파일 경로 + SHA-256으로 기록됩니다.
-- DB 연결 정보가 없으면 REST 마커(테이블/RPC 존재 여부)만 확인합니다.
+- DB 연결 정보가 없으면 REST 마커(테이블/RPC 및 `trait_questions.prompt_text` 표시 메타데이터 존재 여부)만 확인합니다.
 - Start by copying `scripts/smoke/.env.example` to `scripts/smoke/.env` and filling values.
 
 ## Run
@@ -82,7 +82,7 @@ npm --prefix demo run qa:smoke
 - Manager role is set on the manager user profile.
 - The RLS smoke covers pre-user role boundaries and mapping RPC exception checks.
 - The admin smoke covers pre-user admin flow (create/map/history), public intake invite issue/revoke/summary/detail, and normal-user forbidden paths.
-- The public-intake smoke covers the deployed Edge Function path (`GET /public-intake/{token}`, `POST /public-intake/{token}/submit`) including respondent name, skill/raw detail, and AX self-observation verification. Run it after applying the public-intake SQL and deploying `public-intake`.
+- The public-intake smoke covers the deployed Edge Function path (`GET /public-intake/{token}`, `POST /public-intake/{token}/submit`) including respondent name, survey `prompt_text` metadata, skill/raw detail, and AX self-observation verification. Run it after applying the public-intake SQL and deploying `public-intake`.
 - The demo app issues message-safe page URLs as `/public/intake/{token}`; the backend function base remains `${SUPABASE_URL}/functions/v1/public-intake` unless overridden.
 - `qa:rls` first runs DB schema ensure (`qa:ensure-db`) and then executes RLS smoke.
 - `qa:public-intake` is intentionally separate from `qa:smoke` until the Edge Function is deployed in the target Supabase project.

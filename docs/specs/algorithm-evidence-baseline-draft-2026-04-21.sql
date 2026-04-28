@@ -8,6 +8,9 @@
 -- Status:
 --   - Draft only. Do not add this file to automatic DB ensure/apply lists yet.
 --   - Existing public intake, staging writes, admin review, and matrix_scores flows remain unchanged.
+--   - Note: the public-intake SQL mirrors the trait_questions display metadata subset
+--     so public pages can show prompt_text safely. Calibration/validation tables here
+--     remain non-applied drafts.
 
 begin;
 

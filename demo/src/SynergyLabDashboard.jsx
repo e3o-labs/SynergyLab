@@ -3391,9 +3391,17 @@ VITE_SUPABASE_ANON_KEY=
                                                                                     <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                                                                                         {adminPreUserPublicSubmissionDetail.responses.map((item) => (
                                                                                             <div key={`${item.question_id}-${item.order_index}`} className="rounded border border-slate-700 bg-slate-950 px-2 py-2">
-                                                                                                <p className="text-slate-200 font-medium">{item.category || 'question'}</p>
-                                                                                                <p className="text-slate-400">{item.prompt_left}</p>
-                                                                                                <p className="text-slate-500">{item.prompt_right}</p>
+                                                                                                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                                                                                                    <p className="text-slate-200 font-medium">{item.prompt_text || item.category || 'question'}</p>
+                                                                                                    <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">
+                                                                                                        {[item.domain_key, item.construct_key].filter(Boolean).join(' / ') || item.category || 'legacy'}
+                                                                                                    </p>
+                                                                                                </div>
+                                                                                                <p className="text-slate-400 mt-1">1쪽: {item.prompt_left}</p>
+                                                                                                <p className="text-slate-500">5쪽: {item.prompt_right}</p>
+                                                                                                {item.interpretation_note ? (
+                                                                                                    <p className="text-amber-100/80 mt-1">{item.interpretation_note}</p>
+                                                                                                ) : null}
                                                                                                 <p className="text-cyan-200 mt-1">응답값: {item.value}</p>
                                                                                             </div>
                                                                                         ))}

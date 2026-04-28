@@ -264,6 +264,17 @@ async function main() {
       : [];
     assert(linkResult.data?.invite?.id === issuedInvite.invite_id, 'Public link resolve returned unexpected invite.');
     assert(questions.length > 0, 'Public link resolve returned no survey questions.');
+    assert(
+      questions.every((question) => question.prompt_text && question.prompt_left && question.prompt_right),
+      'Public link resolve did not expose respondent-facing question prompts.'
+    );
+    assert(
+      questions.every((question) => (
+        Object.prototype.hasOwnProperty.call(question, 'construct_key')
+        && Object.prototype.hasOwnProperty.call(question, 'interpretation_note')
+      )),
+      'Public link resolve did not expose AEB question metadata fields.'
+    );
 
     const responses = questions.map((question, index) => ({
       question_id: question.id,
@@ -325,6 +336,10 @@ async function main() {
     assert(
       Array.isArray(detail?.responses) && detail.responses.length === questions.length,
       'Public intake detail did not expose the accepted survey response set.'
+    );
+    assert(
+      detail.responses.every((response) => response.prompt_text && response.prompt_left && response.prompt_right),
+      'Public intake detail did not expose respondent-facing question prompt metadata.'
     );
     assert(
       Array.isArray(detail?.skills) && detail.skills.length === 3,

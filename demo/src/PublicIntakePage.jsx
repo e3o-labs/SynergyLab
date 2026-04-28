@@ -91,6 +91,15 @@ function formatDateTime(value) {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('ko-KR');
 }
 
+function getQuestionPrompt(question) {
+  return question?.prompt_text || question?.category || '성향 문항';
+}
+
+function getQuestionMetaLabel(question) {
+  const parts = [question?.domain_key, question?.construct_key].filter(Boolean);
+  return parts.length > 0 ? parts.join(' / ') : question?.category || 'legacy v1.0';
+}
+
 function buildPublicDirectionRows(questions, responseValues) {
   return questions.map((question, index) => {
     const selectedValue = Number(responseValues?.[question.id] ?? 3);
@@ -104,12 +113,14 @@ function buildPublicDirectionRows(questions, responseValues) {
 
     return {
       key: question.id,
-      title: `Q${index + 1}. ${question.category || '성향 문항'}`,
+      title: `Q${index + 1}. ${getQuestionPrompt(question)}`,
+      metaLabel: getQuestionMetaLabel(question),
       leftLabel: question.prompt_left,
       rightLabel: question.prompt_right,
       leftValue,
       rightValue,
       helper: `선택값 ${selectedValue}/5 · 현재 방향: ${directionLabel}`,
+      interpretationNote: question.interpretation_note,
     };
   });
 }
@@ -117,7 +128,10 @@ function buildPublicDirectionRows(questions, responseValues) {
 function PublicDirectionRow({ item }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
-      <p className="text-sm font-semibold text-slate-100">{item.title}</p>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+        <p className="text-sm font-semibold text-slate-100">{item.title}</p>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{item.metaLabel}</p>
+      </div>
       <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-slate-400">
         <span>{item.leftLabel}</span>
         <span className="text-right">{item.rightLabel}</span>
@@ -140,6 +154,9 @@ function PublicDirectionRow({ item }) {
         </div>
       </div>
       <p className="mt-3 text-[11px] leading-5 text-slate-500">{item.helper}</p>
+      {item.interpretationNote ? (
+        <p className="mt-2 text-[11px] leading-5 text-amber-100/80">{item.interpretationNote}</p>
+      ) : null}
     </div>
   );
 }
@@ -572,12 +589,21 @@ export default function PublicIntakePage({ token }) {
                     <div key={question.id} className="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70">Q{index + 1} {question.category}</p>
-                          <p className="mt-2 text-sm font-medium text-slate-100">{question.prompt_left}</p>
-                          <p className="mt-1 text-sm text-slate-400">{question.prompt_right}</p>
+                          <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70">
+                            Q{index + 1} {getQuestionMetaLabel(question)}
+                          </p>
+                          <p className="mt-2 text-base font-semibold text-slate-100">{getQuestionPrompt(question)}</p>
+                          <p className="mt-2 text-xs leading-5 text-slate-400">
+                            아래 두 방향 중 현재 업무 상황에서 더 가까운 쪽을 선택하세요. 어느 방향도 우열을 의미하지 않습니다.
+                          </p>
                         </div>
                         <p className="text-xs text-slate-500">1~5</p>
                       </div>
+                      {question.interpretation_note ? (
+                        <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/10 px-3 py-2 text-xs leading-5 text-amber-100/90">
+                          {question.interpretation_note}
+                        </p>
+                      ) : null}
                       <div className="mt-4 grid grid-cols-5 gap-2">
                         {SCALE_OPTIONS.map((option) => {
                           const selected = Number(responses[question.id]) === option;

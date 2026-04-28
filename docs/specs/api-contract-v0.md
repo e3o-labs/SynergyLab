@@ -146,7 +146,9 @@
 
 ### GET /public/intake/{token}
 - 설명: 공개 설문 페이지 진입 경로. 앱은 이 경로에서 token을 읽고 Edge Function으로 링크 검증 + 설문 메타를 조회한다.
+- 응답: `{ invite, subject, survey: { id, title, version, questions: [{ id, category, prompt_text, prompt_left, prompt_right, domain_key?, construct_key?, score_direction?, weight?, interpretation_note?, order_index }] } }`
 - 구현(v1): Demo app route `/public/intake/{token}` + Supabase Edge Function `supabase/functions/public-intake/index.ts`
+- 비고: `prompt_text`/AEB 메타데이터는 표시와 검토 보조용이며 운영 `matrix_scores` 계산을 변경하지 않는다.
 - 권한: public
 
 ### POST /public/intake/{token}/submit
