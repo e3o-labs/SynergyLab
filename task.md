@@ -1,6 +1,8 @@
 # task
 
-## now (2026-04-28 기준)
+## now (2026-04-29 기준)
+- [AEB/Pilot/P1] Synthetic agent public intake pilot 자동화 추가: built-in persona가 실제 공개 링크 발급/제출/관리자 summary-detail 확인을 수행하되 알고리즘 정확도 증거가 아니라 flow/wording stress test로 제한 (`scripts/smoke/agent-public-intake-pilot.mjs`, `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`)
+- [AEB/Pilot/P1] Agent pilot 실행 PASS 및 문구 보수화: 8개 built-in persona로 공개 링크 발급/제출/관리자 summary-detail 확인을 완료하고, preview/staging 신호가 운영 점수나 확정 적합도로 읽히지 않도록 public intake/admin/team synergy 문구 조정 (`docs/reports/agent-public-intake-pilot-result-2026-04-29.md`, `demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`)
 - [WG-2/P1] 비회원 공개 설문(public intake) 마무리 완료: 공개 설문 페이지(`/public/intake/{token}`) + respondent name 입력/저장 + `prompt_text` 문항 본문/AEB 표시 메타데이터 + staging submit + 관리자 recent raw submission preview 연결 + smoke 확장 (`demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/public-intake-update-2026-04-06.sql`, `scripts/smoke/public-intake-smoke.mjs`)
 - [AEB/P1] Algorithm Evidence Baseline phase 신설: Theory/Measurement/Team Calibration/Validation 4개 모델로 알고리즘 증빙 베이스라인 분리 (`docs/plans/algorithm-evidence-baseline-2026-04-21.md`)
 - [AEB/P1] 설문 이론/측정 검토 완료: 현재 단일 Guardian↔Explorer 축의 한계, public intake 문항 본문 메타데이터 누락, 구성개념별 하위 점수/검증 루프 필요성을 문서화 (`docs/reviews/survey-theory-scoring-review-2026-04-21.md`)
@@ -29,6 +31,7 @@
 
 ## next
 - [WG-2/P1] public intake 운영 후속: 배포 환경 SPA rewrite(`/public/intake/*`) 확인, `public-intake --no-verify-jwt` 재배포 유지점검, 운영 문구 미세조정
+- [AEB/Pilot/P1] Agent pilot PASS 결과를 closed human pilot 준비 자료로 전환: 5-10명 대상 self-report/manager rating/outcome note/wording feedback을 분리 수집
 - [AEB/P1] 설문 v1.1 설계 리뷰 계속: public intake에는 표시용 `prompt_text`/해석 주의문을 반영했으나, `weight`/`score_direction`은 운영 점수에 연결하지 않고 기존 9문항 호환성 검토 유지
 - [AEB/P1] v1.2 content validity review 실행: 템플릿을 리뷰어별로 복제해 최소 2명 이상 점수 수집, candidate summary 작성, accepted/revised/rejected snapshot 생성
 - [AEB/P1] AI pre-review 실행 준비: protocol v1 기준으로 실행 방식 선택, selected persona 기록 방식 결정, 27개 문항 5-role synthetic review 실행 준비

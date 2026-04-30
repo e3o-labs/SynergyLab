@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-04-29
+- Ran the synthetic agent public-intake pilot against the deployed flow with eight built-in personas, recorded PASS results, and tightened public-intake/admin/team-synergy wording so preview/staging signals are not presented as operational scores or confirmed fit (`docs/reports/agent-public-intake-pilot-result-2026-04-29.md`, `demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`).
+- Added synthetic agent public-intake pilot automation with built-in personas that issue real public links, submit survey/skill/AX observations through the deployed Edge Function, and verify admin summary/detail while keeping the result clearly outside algorithm-validity evidence (`scripts/smoke/agent-public-intake-pilot.mjs`, `demo/package.json`, `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`).
+
 ## 2026-04-28
 - Added public intake survey display metadata: `trait_questions.prompt_text` plus AEB display fields are returned through the Edge Function, shown on the public page/admin raw detail, and covered by public-intake smoke. This does not change operational `matrix_scores`.
 - Added AX evidence peer review that treats the current theory/model as internal pilot-ready but not validated scoring, with major risks around construct overlap, self-report limits, outcome linkage, role opportunity bias, and product claim wording (`docs/reviews/ax-evidence-peer-review-2026-04-28.md`).

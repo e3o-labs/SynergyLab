@@ -706,7 +706,7 @@ export default function PublicIntakePage({ token }) {
                 )}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-slate-500">
-                    제출 후 최신 preview 점수는 운영 콘솔에서 확인됩니다.
+                    제출 후 관리자는 원문과 내부 검토용 preview를 함께 확인합니다.
                   </p>
                   <button
                     type="button"

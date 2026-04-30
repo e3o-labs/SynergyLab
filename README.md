@@ -21,6 +21,7 @@ Vercel deployment for public intake:
 - Set Production env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PUBLIC_INTAKE_PAGE_BASE_URL=https://<vercel-domain>/public/intake`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL=https://<supabase-project>.supabase.co/functions/v1/public-intake`.
 - `demo/vercel.json` rewrites `/public/intake/{token}` to the SPA entry so message links can be opened directly.
 - Deploy the Supabase Edge Function separately: `supabase functions deploy public-intake --no-verify-jwt`.
+- Synthetic agent pilot: `npm --prefix demo run qa:agent-pilot` validates public intake flow/admin review with built-in personas; it is not algorithm accuracy evidence.
 
 ## Documentation
 - Concepts: `docs/concepts/skill-trait-synergy.md`
@@ -63,6 +64,7 @@ Vercel deployment for public intake:
 - Specs: `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`
 - Plans: `docs/plans/algorithm-evidence-baseline-2026-04-21.md`
 - Plans: `docs/plans/saas-evidence-validation-plan-2026-04-21.md`
+- Plans: `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`
 - Reviews: `docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`
 - Reviews: `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`
 - Reviews: `docs/reviews/algorithm-evidence-item-review-log-template-v1-2026-04-23.csv`
@@ -89,6 +91,7 @@ Vercel deployment for public intake:
 - Plans: `docs/plans/project-complete-uat-checklist-2026-03-03.md`
 - Reports: `docs/reports/project-complete-user-journey-2026-03-03.md`
 - Reports: `docs/reports/project-complete-uat-execution-2026-03-03.md`
+- Reports: `docs/reports/agent-public-intake-pilot-result-2026-04-29.md`
 
 ## Agent Governance
 - Policy: `.agent/agent.md`

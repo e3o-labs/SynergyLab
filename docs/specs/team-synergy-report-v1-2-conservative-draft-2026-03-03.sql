@@ -247,7 +247,7 @@ begin
   elsif avg_y < 27 then
     insight_summary := '안정 성향이 높습니다. 탐색 성향 보강 시 혁신 여지가 커집니다.';
   else
-    insight_summary := '매우 균형 잡힌 팀입니다. 신규 개발과 운영 업무를 함께 수행하기에 적합합니다.';
+    insight_summary := '현재 지표상 균형이 양호합니다. 신규 개발과 운영 업무를 함께 검토할 수 있는 구성입니다.';
   end if;
 
   return jsonb_build_object(

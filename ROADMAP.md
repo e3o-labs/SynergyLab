@@ -121,6 +121,8 @@
 - AEB/AX: Human-AI complementarity, human-AI interaction, responsible AI governance, future skills, team-local calibration, testing standards를 AX capability 이론 배경으로 정리 (`docs/reviews/ax-capability-theory-background-review-2026-04-26.md`).
 - AEB/AX: peer review 관점에서 AX 이론/측정 베이스라인을 냉정하게 평가하고, construct boundary, self-report 한계, outcome linkage, role opportunity bias를 핵심 리스크로 정리 (`docs/reviews/ax-evidence-peer-review-2026-04-28.md`).
 - AEB/AX: manager/PM 관찰 근거 수집을 위한 AX behavior rating scale과 AX validation outcome schema, non-applied SQL draft를 추가해 self-report 이후 검증 데이터 구조를 확정 (`docs/specs/ax-behavior-rating-scale-v1.md`, `docs/specs/ax-validation-outcome-schema-v1.md`, `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`).
+- AEB/Pilot: synthetic agent public intake pilot 자동화를 추가해 built-in persona로 공개 링크 발급/제출/관리자 summary-detail 조회를 stress test한다. 이 결과는 알고리즘 정확도 증거가 아니라 human pilot 전 flow/wording 점검으로만 사용한다 (`scripts/smoke/agent-public-intake-pilot.mjs`, `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`).
+- AEB/Pilot: `qa:agent-pilot`를 8개 built-in persona로 실행해 공개 링크 발급/제출/관리자 summary-detail 경로 PASS를 확인하고, preview/staging 신호가 운영 점수나 확정 적합도로 읽히지 않도록 문구를 보수화했다 (`docs/reports/agent-public-intake-pilot-result-2026-04-29.md`).
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -128,8 +130,9 @@
 - 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
-## Next (2026-04-28 우선순위)
+## Next (2026-04-29 우선순위)
 - WG-2/P1: public intake 운영 고정 후속: 배포 환경의 SPA rewrite(`/public/intake/*`) 확인 + Edge Function `--no-verify-jwt` 배포 유지 점검 + 운영 문구 미세조정
+- AEB/Pilot/P1: agent pilot PASS 결과를 human pilot 준비 자료로 전환. synthetic 결과는 validation sample로 쓰지 않고 5-10명 closed human pilot에서 self-report/manager rating/outcome note를 분리 수집
 - AEB/P1: 설문 v1.1 메타데이터 리뷰 계속: public intake에는 표시용 `prompt_text`/해석 주의문만 반영했고, weight/score_direction은 아직 운영 점수에 연결하지 않음
 - WG-2/P1: 설문 해석 보수화: 개인/공개 결과를 "자동 판단"이 아니라 "응답 경향"으로 고정하고 Guardian/Explorer 양쪽 가치 설명 유지
 - AEB/P1: v1.2 content validity review 실행: 최소 2명 리뷰어 독립 채점, 로그 통합, accept/revise/reject/needs_more_review 결정

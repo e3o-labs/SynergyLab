@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
     ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     ReferenceLine, ReferenceArea, Cell, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
@@ -381,6 +381,8 @@ export default function SynergyLabDashboard() {
     const [adminTeams, setAdminTeams] = useState([]);
     const [adminTeamsLoading, setAdminTeamsLoading] = useState(false);
     const [adminTeamsError, setAdminTeamsError] = useState(null);
+    const adminTeamsInitialLoadRequested = useRef(false);
+    const loadAdminTeamsRef = useRef(null);
     const [adminTeamQuery, setAdminTeamQuery] = useState('');
     const [adminTeamCreating, setAdminTeamCreating] = useState(false);
     const [adminTeamSaving, setAdminTeamSaving] = useState(false);
@@ -823,6 +825,7 @@ export default function SynergyLabDashboard() {
             setAdminTeamsLoading(false);
         }
     };
+    loadAdminTeamsRef.current = loadAdminTeams;
 
     const loadAdminAudit = async () => {
         if (!isAdmin) return;
@@ -841,8 +844,10 @@ export default function SynergyLabDashboard() {
     useEffect(() => {
         if (!dashboardCanManageTeams || !isConfigured) return;
         if (adminTeams.length > 0 || adminTeamsLoading) return;
-        loadAdminTeams();
-    }, [dashboardCanManageTeams, isConfigured]);
+        if (adminTeamsInitialLoadRequested.current) return;
+        adminTeamsInitialLoadRequested.current = true;
+        loadAdminTeamsRef.current?.();
+    }, [dashboardCanManageTeams, isConfigured, adminTeams.length, adminTeamsLoading]);
 
     const loadAdminPreUserHistory = async (preUserId) => {
         if (!isAdmin) return;
@@ -1800,7 +1805,7 @@ export default function SynergyLabDashboard() {
             });
         }
 
-        let insightSummary = '매우 균형 잡힌 팀입니다. 신규 개발과 운영 업무를 함께 수행하기에 적합합니다.';
+        let insightSummary = '현재 지표상 균형이 양호합니다. 신규 개발과 운영 업무를 함께 검토할 수 있는 구성입니다.';
         if (balanceIndex < 40) {
             insightSummary = '분면 편중이 큽니다. 부족한 분면 유형을 최소 1명 이상 보강하세요.';
         } else if (roleDiversity < 40) {
@@ -3320,12 +3325,13 @@ VITE_SUPABASE_ANON_KEY=
                                                                     </p>
                                                                 </div>
                                                                 <div className="bg-slate-800 border border-slate-700 rounded px-3 py-2 space-y-1">
-                                                                    <p className="text-slate-400">최근 self preview</p>
+                                                                    <p className="text-slate-400">최근 staging preview</p>
                                                                     <p className="text-slate-100 font-semibold">
                                                                         X {formatMetricValue(adminPreUserPublicIntakeSummary?.latest_self_scores?.x_score)}
                                                                         {' / '}
                                                                         Y {formatMetricValue(adminPreUserPublicIntakeSummary?.latest_self_scores?.y_score)}
                                                                     </p>
+                                                                    <p className="text-slate-500">운영 점수 자동 반영 없음</p>
                                                                     <p className="text-slate-500">
                                                                         최근 제출: {formatDateTime(adminPreUserPublicIntakeSummary?.latest_submission?.submitted_at)}
                                                                     </p>
@@ -3369,12 +3375,13 @@ VITE_SUPABASE_ANON_KEY=
                                                                                 </p>
                                                                             </div>
                                                                             <div className="bg-slate-900 border border-slate-700 rounded px-3 py-2 space-y-1">
-                                                                                <p className="text-slate-400">최근 preview 점수</p>
+                                                                                <p className="text-slate-400">내부 검토용 preview</p>
                                                                                 <p className="text-slate-100 font-semibold">
                                                                                     X {formatMetricValue(adminPreUserPublicSubmissionDetail.submission.preview_x_score)}
                                                                                     {' / '}
                                                                                     Y {formatMetricValue(adminPreUserPublicSubmissionDetail.submission.preview_y_score)}
                                                                                 </p>
+                                                                                <p className="text-slate-500">운영 점수 자동 반영 없음</p>
                                                                                 <p className="text-slate-500">
                                                                                     상태: {adminPreUserPublicSubmissionDetail.submission.status || '-'}
                                                                                 </p>
