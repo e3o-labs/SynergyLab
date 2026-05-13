@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 2026-05-13
+- Deployed the `demo` app to Vercel as `synergylab-demo`, persisted the production Vite public env vars, confirmed Supabase remained `ACTIVE_HEALTHY`, and completed `qa:public-intake-preflight` PASS against `https://synergylab-demo.vercel.app/public/intake`. Closed human pilot invites are now blocked on participant execution logistics rather than deployment routing (`docs/reports/public-intake-preflight-report-2026-05-11.md`, `README.md`, `task.md`, `ROADMAP.md`).
+- Added the closed human pilot execution runbook with the current deployment gate, participant briefing, invite execution steps, rater instructions, wording feedback prompts, completion summary, and execution No-Go rules (`docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`).
+
+## 2026-05-11
+- Recorded the public-intake deployment preflight attempt as No-Go because the deployed page base URL is not configured locally and the linked Supabase project is `INACTIVE`, while `qa:fast` still passes. Also improved public-intake smoke/preflight error output so network `cause` details such as DNS `ENOTFOUND` are visible (`docs/reports/public-intake-preflight-report-2026-05-11.md`, `scripts/smoke/public-intake-smoke.mjs`, `scripts/smoke/public-intake-deploy-preflight.mjs`).
+- Restored the linked Supabase `SynergyLab` project through the Management API, confirmed it reached `ACTIVE_HEALTHY`, and re-ran `qa:public-intake` successfully. The deployment preflight remains blocked only on the missing deployed app page base URL (`docs/reports/public-intake-preflight-report-2026-05-11.md`).
+
+## 2026-05-03
+- Added a public-intake deployment preflight command that issues a temporary invite, checks the deployed SPA rewrite for `/public/intake/{token}` with and without a trailing slash, checks CORS, and verifies the Edge Function resolves the invite without auth before closed human pilot invites (`scripts/smoke/public-intake-deploy-preflight.mjs`, `demo/package.json`, `scripts/smoke/README.md`).
+- Added a closed human pilot preparation package that converts the synthetic public-intake PASS into a 5-10 participant evidence-collection workflow while keeping self-report, manager/PM behavior ratings, project/TFT outcome notes, and wording/misuse-risk feedback as separate streams (`docs/plans/closed-human-pilot-prep-2026-05-03.md`, `docs/reviews/closed-human-pilot-participant-log-template-2026-05-03.csv`, `docs/reviews/closed-human-pilot-manager-rating-template-2026-05-03.csv`, `docs/reviews/closed-human-pilot-outcome-note-template-2026-05-03.csv`, `docs/reviews/closed-human-pilot-wording-feedback-template-2026-05-03.csv`).
+
 ## 2026-04-29
 - Ran the synthetic agent public-intake pilot against the deployed flow with eight built-in personas, recorded PASS results, and tightened public-intake/admin/team-synergy wording so preview/staging signals are not presented as operational scores or confirmed fit (`docs/reports/agent-public-intake-pilot-result-2026-04-29.md`, `demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`).
 - Added synthetic agent public-intake pilot automation with built-in personas that issue real public links, submit survey/skill/AX observations through the deployed Edge Function, and verify admin summary/detail while keeping the result clearly outside algorithm-validity evidence (`scripts/smoke/agent-public-intake-pilot.mjs`, `demo/package.json`, `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`).

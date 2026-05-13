@@ -1,0 +1,7 @@
+pilot_id,reviewer_ref,reviewer_role,touchpoint,screen_or_artifact,quoted_text_or_label,confusion_type,severity,misuse_risk,feedback_note,recommended_change,decision,reviewed_at
+closed_human_pilot_2026_05,,,pilot_brief,,,,,,,,
+closed_human_pilot_2026_05,,,public_intake_question,,,,,,,,
+closed_human_pilot_2026_05,,,public_intake_submit_footer,,,,,,,,
+closed_human_pilot_2026_05,,,admin_summary,,,,,,,,
+closed_human_pilot_2026_05,,,admin_detail,,,,,,,,
+closed_human_pilot_2026_05,,,team_synergy_report,,,,,,,,

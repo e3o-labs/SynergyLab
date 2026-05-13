@@ -66,6 +66,7 @@
 - `docs/specs/ax-behavior-rating-scale-v1.md`
 - `docs/specs/ax-validation-outcome-schema-v1.md`
 - `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`
+- `docs/plans/closed-human-pilot-prep-2026-05-03.md`
 - `docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`
 - `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`
 - `docs/reviews/algorithm-evidence-item-review-log-template-v1-2026-04-23.csv`
@@ -79,6 +80,10 @@
 - `docs/reviews/ax-capability-theory-background-review-2026-04-26.md`
 - `docs/reviews/ax-evidence-peer-review-2026-04-28.md`
 - `docs/reviews/survey-theory-scoring-review-2026-04-21.md`
+- `docs/reviews/closed-human-pilot-participant-log-template-2026-05-03.csv`
+- `docs/reviews/closed-human-pilot-manager-rating-template-2026-05-03.csv`
+- `docs/reviews/closed-human-pilot-outcome-note-template-2026-05-03.csv`
+- `docs/reviews/closed-human-pilot-wording-feedback-template-2026-05-03.csv`
 
 ## Status (2026-03-13)
 - Phase 1: 스키마/권한/기본 백엔드 기반 구축 완료 + 멤버 카드/Pre-user 확장 SQL 적용 완료.
@@ -123,6 +128,9 @@
 - AEB/AX: manager/PM 관찰 근거 수집을 위한 AX behavior rating scale과 AX validation outcome schema, non-applied SQL draft를 추가해 self-report 이후 검증 데이터 구조를 확정 (`docs/specs/ax-behavior-rating-scale-v1.md`, `docs/specs/ax-validation-outcome-schema-v1.md`, `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`).
 - AEB/Pilot: synthetic agent public intake pilot 자동화를 추가해 built-in persona로 공개 링크 발급/제출/관리자 summary-detail 조회를 stress test한다. 이 결과는 알고리즘 정확도 증거가 아니라 human pilot 전 flow/wording 점검으로만 사용한다 (`scripts/smoke/agent-public-intake-pilot.mjs`, `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`).
 - AEB/Pilot: `qa:agent-pilot`를 8개 built-in persona로 실행해 공개 링크 발급/제출/관리자 summary-detail 경로 PASS를 확인하고, preview/staging 신호가 운영 점수나 확정 적합도로 읽히지 않도록 문구를 보수화했다 (`docs/reports/agent-public-intake-pilot-result-2026-04-29.md`).
+- AEB/Pilot: synthetic agent PASS를 5-10명 closed human pilot 준비 자료로 전환하고, self-report/manager rating/outcome note/wording feedback을 분리 수집하는 계획과 CSV 템플릿을 추가했다 (`docs/plans/closed-human-pilot-prep-2026-05-03.md`).
+- WG-2/Pilot: closed human pilot 초대 전 배포 상태를 검증할 `qa:public-intake-preflight`를 추가해 SPA rewrite, CORS, JWT 없는 Edge Function resolve를 한 번에 확인한다 (`scripts/smoke/public-intake-deploy-preflight.mjs`).
+- AEB/Pilot: 배포 preflight PASS 이후 실제 초대 전 사용할 closed human pilot 실행 런북과 participant briefing, rater instruction, wording feedback prompt를 추가했다 (`docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`).
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -130,9 +138,9 @@
 - 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
-## Next (2026-04-29 우선순위)
-- WG-2/P1: public intake 운영 고정 후속: 배포 환경의 SPA rewrite(`/public/intake/*`) 확인 + Edge Function `--no-verify-jwt` 배포 유지 점검 + 운영 문구 미세조정
-- AEB/Pilot/P1: agent pilot PASS 결과를 human pilot 준비 자료로 전환. synthetic 결과는 validation sample로 쓰지 않고 5-10명 closed human pilot에서 self-report/manager rating/outcome note를 분리 수집
+## Next (2026-05-13 우선순위)
+- AEB/Pilot/P1: closed human pilot 실행. `qa:public-intake-preflight` PASS 및 배포 URL(`https://synergylab-demo.vercel.app/public/intake`) 확인 완료 상태에서 synthetic 결과는 validation sample로 쓰지 않고 5-10명 closed human pilot에서 self-report/manager rating/outcome note/wording feedback을 분리 수집한 뒤 completion/confusion/not-observed/misuse-risk 요약 작성 (`docs/reports/public-intake-preflight-report-2026-05-11.md`)
+- WG-2/P1: public intake 운영 유지점검: Supabase `ACTIVE_HEALTHY`, Vercel 배포 접근성, Edge Function JWT-free resolve를 pilot 초대 전후로 재확인
 - AEB/P1: 설문 v1.1 메타데이터 리뷰 계속: public intake에는 표시용 `prompt_text`/해석 주의문만 반영했고, weight/score_direction은 아직 운영 점수에 연결하지 않음
 - WG-2/P1: 설문 해석 보수화: 개인/공개 결과를 "자동 판단"이 아니라 "응답 경향"으로 고정하고 Guardian/Explorer 양쪽 가치 설명 유지
 - AEB/P1: v1.2 content validity review 실행: 최소 2명 리뷰어 독립 채점, 로그 통합, accept/revise/reject/needs_more_review 결정

@@ -1,0 +1,2 @@
+pilot_id,project_id,team_id,project_type,ax_maturity_level,participant_refs,role_placement_decision,decision_type,accepted,delivery_score,quality_score,rework_score,ai_adoption_score,human_oversight_score,risk_control_score,team_adoption_score,learning_transfer_score,risk_events_count,outcome_note,limitation_note,reviewer_id,reviewer_role,reviewed_at
+closed_human_pilot_2026_05,,,,,,,,,,,,,,,,,,,,,,

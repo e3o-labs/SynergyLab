@@ -1,0 +1,10 @@
+pilot_id,subject_ref_type,subject_ref_id,project_id,rater_id,rater_role,capability_key,rating_score,not_observed,opportunity_level,evidence_event,rating_context,confidence,review_period_start,review_period_end,rated_at,notes
+closed_human_pilot_2026_05,pre_user,,,,manager,ai_workflow_fluency,,,,,,,,,,
+closed_human_pilot_2026_05,pre_user,,,,manager,automation_judgment,,,,,,,,,,
+closed_human_pilot_2026_05,pre_user,,,,manager,context_engineering,,,,,,,,,,
+closed_human_pilot_2026_05,pre_user,,,,manager,human_ai_collaboration,,,,,,,,,,
+closed_human_pilot_2026_05,pre_user,,,,manager,ai_output_evaluation,,,,,,,,,,
+closed_human_pilot_2026_05,pre_user,,,,manager,risk_governance_awareness,,,,,,,,,,
+closed_human_pilot_2026_05,pre_user,,,,manager,learning_velocity,,,,,,,,,,
+closed_human_pilot_2026_05,pre_user,,,,manager,domain_judgment,,,,,,,,,,
+closed_human_pilot_2026_05,pre_user,,,,manager,change_enablement,,,,,,,,,,

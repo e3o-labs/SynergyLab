@@ -1,0 +1,11 @@
+pilot_id,participant_ref,subject_ref_type,subject_ref_id,invite_status,public_intake_token_ref,submission_id,submitted_at,self_report_complete,skills_complete,ax_observation_complete,manager_rating_expected,manager_rating_received,outcome_context_available,wording_feedback_received,consent_confirmed,notes
+closed_human_pilot_2026_05,p01,pre_user,,,,,,,,,,,,,,
+closed_human_pilot_2026_05,p02,pre_user,,,,,,,,,,,,,,
+closed_human_pilot_2026_05,p03,pre_user,,,,,,,,,,,,,,
+closed_human_pilot_2026_05,p04,pre_user,,,,,,,,,,,,,,
+closed_human_pilot_2026_05,p05,pre_user,,,,,,,,,,,,,,
+closed_human_pilot_2026_05,p06,pre_user,,,,,,,,,,,,,,
+closed_human_pilot_2026_05,p07,pre_user,,,,,,,,,,,,,,
+closed_human_pilot_2026_05,p08,pre_user,,,,,,,,,,,,,,
+closed_human_pilot_2026_05,p09,pre_user,,,,,,,,,,,,,,
+closed_human_pilot_2026_05,p10,pre_user,,,,,,,,,,,,,,

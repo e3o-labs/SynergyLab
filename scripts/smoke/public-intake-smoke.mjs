@@ -369,8 +369,14 @@ async function main() {
   }
 }
 
+function formatError(err) {
+  if (err?.body) return err.body;
+  if (err?.cause) return `${err.message || 'Error'}: ${err.cause.message || err.cause}`;
+  return err?.message || err;
+}
+
 main().catch((err) => {
   console.error('Public intake smoke tests failed.');
-  console.error(err.body || err.message || err);
+  console.error(formatError(err));
   process.exit(1);
 });

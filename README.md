@@ -16,12 +16,16 @@ Public intake route:
 - Current scope: respondent name, Y-axis survey with respondent-facing `prompt_text`, X-axis skills, and AX self-observation are stored in staging/admin review; operational `matrix_scores` are not auto-updated.
 
 Vercel deployment for public intake:
+- Current pilot deployment: `https://synergylab-demo.vercel.app`
+- Public intake page base for preflight: `PUBLIC_INTAKE_PAGE_BASE_URL=https://synergylab-demo.vercel.app/public/intake`
 - Import this repository into Vercel with project root `demo`.
 - Use Vite defaults: build command `npm run build`, output directory `dist`.
 - Set Production env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PUBLIC_INTAKE_PAGE_BASE_URL=https://<vercel-domain>/public/intake`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL=https://<supabase-project>.supabase.co/functions/v1/public-intake`.
 - `demo/vercel.json` rewrites `/public/intake/{token}` to the SPA entry so message links can be opened directly.
 - Deploy the Supabase Edge Function separately: `supabase functions deploy public-intake --no-verify-jwt`.
+- Deployment preflight: `npm --prefix demo run qa:public-intake-preflight` verifies the deployed SPA rewrite and JWT-free Edge Function access before human pilot invites.
 - Synthetic agent pilot: `npm --prefix demo run qa:agent-pilot` validates public intake flow/admin review with built-in personas; it is not algorithm accuracy evidence.
+- Closed human pilot prep: `docs/plans/closed-human-pilot-prep-2026-05-03.md` defines the 5-10 participant collection workflow and separated evidence templates.
 
 ## Documentation
 - Concepts: `docs/concepts/skill-trait-synergy.md`
@@ -65,6 +69,8 @@ Vercel deployment for public intake:
 - Plans: `docs/plans/algorithm-evidence-baseline-2026-04-21.md`
 - Plans: `docs/plans/saas-evidence-validation-plan-2026-04-21.md`
 - Plans: `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`
+- Plans: `docs/plans/closed-human-pilot-prep-2026-05-03.md`
+- Plans: `docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`
 - Reviews: `docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`
 - Reviews: `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`
 - Reviews: `docs/reviews/algorithm-evidence-item-review-log-template-v1-2026-04-23.csv`
@@ -78,6 +84,10 @@ Vercel deployment for public intake:
 - Reviews: `docs/reviews/ax-capability-theory-background-review-2026-04-26.md`
 - Reviews: `docs/reviews/ax-evidence-peer-review-2026-04-28.md`
 - Reviews: `docs/reviews/survey-theory-scoring-review-2026-04-21.md`
+- Reviews: `docs/reviews/closed-human-pilot-participant-log-template-2026-05-03.csv`
+- Reviews: `docs/reviews/closed-human-pilot-manager-rating-template-2026-05-03.csv`
+- Reviews: `docs/reviews/closed-human-pilot-outcome-note-template-2026-05-03.csv`
+- Reviews: `docs/reviews/closed-human-pilot-wording-feedback-template-2026-05-03.csv`
 - Plans: `docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`
 - Plans: `docs/plans/mvp-roadmap.md`
 - Plans: `docs/plans/progress-framework.md`

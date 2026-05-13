@@ -23,6 +23,7 @@ TEST_USER_PASSWORD=...
 TEST_MANAGER_EMAIL=...
 TEST_MANAGER_PASSWORD=...
 PUBLIC_INTAKE_BASE_URL=... # optional, default: ${SUPABASE_URL}/functions/v1/public-intake
+PUBLIC_INTAKE_PAGE_BASE_URL=... # required for deployment preflight, public SPA base /public/intake
 VITE_PUBLIC_INTAKE_PAGE_BASE_URL=... # optional, app-issued survey page URL base
 AGENT_PILOT_PERSONA_COUNT=... # optional, default: all built-in synthetic personas
 AGENT_PILOT_KEEP_DATA=false # optional, true keeps synthetic pre-users for admin review
@@ -54,10 +55,12 @@ Notes:
 node scripts/smoke/rls-smoke.mjs
 node scripts/smoke/admin-console-smoke.mjs
 node scripts/smoke/public-intake-smoke.mjs
+node scripts/smoke/public-intake-deploy-preflight.mjs
 node scripts/smoke/agent-public-intake-pilot.mjs
 node scripts/smoke/ensure-pre-user-schema.mjs
 npm --prefix demo run qa:ensure-db
 npm --prefix demo run qa:public-intake
+npm --prefix demo run qa:public-intake-preflight
 npm --prefix demo run qa:agent-pilot
 ```
 
@@ -87,9 +90,11 @@ npm --prefix demo run qa:smoke
 - The RLS smoke covers pre-user role boundaries and mapping RPC exception checks.
 - The admin smoke covers pre-user admin flow (create/map/history), public intake invite issue/revoke/summary/detail, and normal-user forbidden paths.
 - The public-intake smoke covers the deployed Edge Function path (`GET /public-intake/{token}`, `POST /public-intake/{token}/submit`) including respondent name, survey `prompt_text` metadata, skill/raw detail, and AX self-observation verification. Run it after applying the public-intake SQL and deploying `public-intake`.
+- The public-intake deployment preflight issues a real invite, verifies the deployed SPA route `/public/intake/{token}` and `/public/intake/{token}/` return the app HTML, and verifies the Edge Function resolves the invite without auth. Run it before closed human pilot invites.
 - The agent pilot creates synthetic personas, issues real public intake links, submits through the deployed Edge Function, and verifies admin summary/detail. It is a flow and wording stress test, not evidence of algorithm accuracy. Set `AGENT_PILOT_KEEP_DATA=true` if you want to inspect generated pre-users in the admin console.
 - The demo app issues message-safe page URLs as `/public/intake/{token}`; the backend function base remains `${SUPABASE_URL}/functions/v1/public-intake` unless overridden.
 - `qa:rls` first runs DB schema ensure (`qa:ensure-db`) and then executes RLS smoke.
 - `qa:public-intake` is intentionally separate from `qa:smoke` until the Edge Function is deployed in the target Supabase project.
+- `qa:public-intake-preflight` is intentionally separate from `qa:smoke` because it requires a deployed app page base URL and confirms production-style routing.
 - Marker-only mode limitation: without DB connection, object existence is verified but in-function logic changes are not fully guaranteed.
 - By default, test data is cleaned up (set `SMOKE_CLEANUP=false` to keep).
