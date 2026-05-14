@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-05-14
+- Re-verified survey deployment and evaluation QA: Supabase `ACTIVE_HEALTHY`, Vercel production env present, `qa:public-intake-preflight`, `qa:public-intake`, and `qa:smoke` all passed. Clarified that current survey delivery is manual link issue/copy through admin plus external-channel sending, not automated email/SMS/Kakao/Slack or bulk dispatch (`docs/reports/survey-deployment-verification-2026-05-14.md`, `README.md`, `docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`, `task.md`, `ROADMAP.md`).
+
 ## 2026-05-13
 - Deployed the `demo` app to Vercel as `synergylab-demo`, persisted the production Vite public env vars, confirmed Supabase remained `ACTIVE_HEALTHY`, and completed `qa:public-intake-preflight` PASS against `https://synergylab-demo.vercel.app/public/intake`. Closed human pilot invites are now blocked on participant execution logistics rather than deployment routing (`docs/reports/public-intake-preflight-report-2026-05-11.md`, `README.md`, `task.md`, `ROADMAP.md`).
 - Added the closed human pilot execution runbook with the current deployment gate, participant briefing, invite execution steps, rater instructions, wording feedback prompts, completion summary, and execution No-Go rules (`docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`).

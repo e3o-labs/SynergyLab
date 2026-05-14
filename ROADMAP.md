@@ -131,6 +131,7 @@
 - AEB/Pilot: synthetic agent PASS를 5-10명 closed human pilot 준비 자료로 전환하고, self-report/manager rating/outcome note/wording feedback을 분리 수집하는 계획과 CSV 템플릿을 추가했다 (`docs/plans/closed-human-pilot-prep-2026-05-03.md`).
 - WG-2/Pilot: closed human pilot 초대 전 배포 상태를 검증할 `qa:public-intake-preflight`를 추가해 SPA rewrite, CORS, JWT 없는 Edge Function resolve를 한 번에 확인한다 (`scripts/smoke/public-intake-deploy-preflight.mjs`).
 - AEB/Pilot: 배포 preflight PASS 이후 실제 초대 전 사용할 closed human pilot 실행 런북과 participant briefing, rater instruction, wording feedback prompt를 추가했다 (`docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`).
+- WG-2/Pilot: 2026-05-14 기준 `qa:public-intake-preflight`, `qa:public-intake`, `qa:smoke`를 재검증하고, 설문 전달 범위가 자동 발송이 아닌 관리자 링크 발급/복사 후 외부 채널 수동 전달임을 문서화했다 (`docs/reports/survey-deployment-verification-2026-05-14.md`).
 
 ## 체크포인트
 - 각 Phase 완료 시 `docs/plans/regression-test-plan.md` 기준 회귀 테스트 수행
@@ -141,6 +142,7 @@
 ## Next (2026-05-13 우선순위)
 - AEB/Pilot/P1: closed human pilot 실행. `qa:public-intake-preflight` PASS 및 배포 URL(`https://synergylab-demo.vercel.app/public/intake`) 확인 완료 상태에서 synthetic 결과는 validation sample로 쓰지 않고 5-10명 closed human pilot에서 self-report/manager rating/outcome note/wording feedback을 분리 수집한 뒤 completion/confusion/not-observed/misuse-risk 요약 작성 (`docs/reports/public-intake-preflight-report-2026-05-11.md`)
 - WG-2/P1: public intake 운영 유지점검: Supabase `ACTIVE_HEALTHY`, Vercel 배포 접근성, Edge Function JWT-free resolve를 pilot 초대 전후로 재확인
+- WG-2/P2: 설문 전달 자동화가 필요해질 경우 email/SMS/Kakao/Slack 발송, bulk dispatch, delivery receipt tracking을 public intake와 별도 단계로 설계
 - AEB/P1: 설문 v1.1 메타데이터 리뷰 계속: public intake에는 표시용 `prompt_text`/해석 주의문만 반영했고, weight/score_direction은 아직 운영 점수에 연결하지 않음
 - WG-2/P1: 설문 해석 보수화: 개인/공개 결과를 "자동 판단"이 아니라 "응답 경향"으로 고정하고 Guardian/Explorer 양쪽 가치 설명 유지
 - AEB/P1: v1.2 content validity review 실행: 최소 2명 리뷰어 독립 채점, 로그 통합, accept/revise/reject/needs_more_review 결정

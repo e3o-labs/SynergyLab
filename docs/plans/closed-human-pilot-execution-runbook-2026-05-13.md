@@ -11,6 +11,7 @@
 - Supabase project: `wyvjoxxuwykdxrkcbkgg`
 - Deployment preflight: PASS on 2026-05-13
 - Public intake smoke: PASS on 2026-05-13
+- Latest deployment verification: PASS on 2026-05-14 (`docs/reports/survey-deployment-verification-2026-05-14.md`)
 
 This run remains a closed evidence-collection pilot. It is not algorithm validation, scientific validation, HR scoring, hiring support, compensation input, or automatic role selection.
 
@@ -49,9 +50,11 @@ Please answer based on your current work experience. If a question does not fit 
 
 2. In the admin flow, create or select the target pre-user for `participant_ref`.
 3. Issue a public intake invite.
-4. Send only the app-page invite link, not the Edge Function URL.
-5. Update `docs/reviews/closed-human-pilot-participant-log-template-2026-05-03.csv` in a private working copy. Do not commit raw tokens or personal notes.
-6. After submission, record completion flags for self-report, skills, and AX self-observation.
+4. Copy the generated app-page invite link.
+5. Send only the app-page invite link, not the Edge Function URL, through an external approved channel.
+6. Do not assume automatic email/SMS/Kakao/Slack delivery; it is not implemented in this repo.
+7. Update `docs/reviews/closed-human-pilot-participant-log-template-2026-05-03.csv` in a private working copy. Do not commit raw tokens or personal notes.
+8. After submission, record completion flags for self-report, skills, and AX self-observation.
 
 ## Rater Instructions
 

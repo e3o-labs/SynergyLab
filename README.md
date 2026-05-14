@@ -27,6 +27,10 @@ Vercel deployment for public intake:
 - Synthetic agent pilot: `npm --prefix demo run qa:agent-pilot` validates public intake flow/admin review with built-in personas; it is not algorithm accuracy evidence.
 - Closed human pilot prep: `docs/plans/closed-human-pilot-prep-2026-05-03.md` defines the 5-10 participant collection workflow and separated evidence templates.
 
+Survey delivery scope:
+- Implemented delivery is manual link sharing: admin issues a public intake invite, copies the generated app URL, and sends it through an external approved channel.
+- Automatic email/SMS/Kakao/Slack delivery and bulk dispatch are not implemented.
+
 ## Documentation
 - Concepts: `docs/concepts/skill-trait-synergy.md`
 - Specs: `docs/specs/data-model.md`
@@ -71,6 +75,7 @@ Vercel deployment for public intake:
 - Plans: `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`
 - Plans: `docs/plans/closed-human-pilot-prep-2026-05-03.md`
 - Plans: `docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`
+- Reports: `docs/reports/survey-deployment-verification-2026-05-14.md`
 - Reviews: `docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`
 - Reviews: `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`
 - Reviews: `docs/reviews/algorithm-evidence-item-review-log-template-v1-2026-04-23.csv`

@@ -8,6 +8,7 @@
 - [WG-2/P1] Public intake 배포 preflight 실행 결과 갱신: linked Supabase 프로젝트를 Management API restore로 재활성화해 `ACTIVE_HEALTHY` 상태와 `qa:public-intake` PASS를 확인. 이후 Vercel 배포 URL 설정으로 preflight No-Go 해소 (`docs/reports/public-intake-preflight-report-2026-05-11.md`)
 - [WG-2/P1] Public intake 배포 preflight PASS: Vercel `synergylab-demo` production 배포(`https://synergylab-demo.vercel.app`) 후 `PUBLIC_INTAKE_PAGE_BASE_URL=https://synergylab-demo.vercel.app/public/intake`로 SPA rewrite/trailing slash/CORS/JWT-free Edge Function resolve 확인 완료 (`docs/reports/public-intake-preflight-report-2026-05-11.md`)
 - [AEB/Pilot/P1] Closed human pilot 실행 런북 추가: 현재 배포 gate, participant briefing, invite execution, rater instruction, wording feedback prompt, completion summary, execution No-Go 규칙 작성 (`docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`)
+- [WG-2/P1] 설문 배포/평가 검증 현행화: 2026-05-14 기준 Supabase `ACTIVE_HEALTHY`, Vercel production env, `qa:public-intake-preflight`, `qa:public-intake`, `qa:smoke` PASS 재확인. 설문 전달은 자동 발송이 아니라 관리자 링크 발급/복사 후 외부 채널 수동 전달 범위로 명시 (`docs/reports/survey-deployment-verification-2026-05-14.md`)
 - [WG-2/P1] 비회원 공개 설문(public intake) 마무리 완료: 공개 설문 페이지(`/public/intake/{token}`) + respondent name 입력/저장 + `prompt_text` 문항 본문/AEB 표시 메타데이터 + staging submit + 관리자 recent raw submission preview 연결 + smoke 확장 (`demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`, `demo/src/api/apiClient.js`, `docs/specs/public-intake-update-2026-04-06.sql`, `scripts/smoke/public-intake-smoke.mjs`)
 - [AEB/P1] Algorithm Evidence Baseline phase 신설: Theory/Measurement/Team Calibration/Validation 4개 모델로 알고리즘 증빙 베이스라인 분리 (`docs/plans/algorithm-evidence-baseline-2026-04-21.md`)
 - [AEB/P1] 설문 이론/측정 검토 완료: 현재 단일 Guardian↔Explorer 축의 한계, public intake 문항 본문 메타데이터 누락, 구성개념별 하위 점수/검증 루프 필요성을 문서화 (`docs/reviews/survey-theory-scoring-review-2026-04-21.md`)
@@ -37,6 +38,7 @@
 ## next
 - [AEB/Pilot/P1] Closed human pilot 실행: 5-10명 초대, public intake 제출, manager/PM rating, outcome note, wording feedback 수집 후 completion/confusion/not-observed/misuse-risk 요약 작성
 - [AEB/Pilot/P1] Closed human pilot 참가자/관리자 roster 확정: `p01`-`p10` pseudonymous refs, rater availability, outcome context 여부를 private working copy에 기록
+- [WG-2/P2] 설문 전달 자동화 후보 검토: 필요 시 email/SMS/Kakao/Slack 발송, bulk dispatch, delivery receipt tracking을 별도 스펙으로 분리
 - [WG-2/P1] public intake 운영 유지점검: pilot 초대 전후 Supabase `ACTIVE_HEALTHY`, Vercel public route, Edge Function JWT-free resolve 상태 재확인
 - [AEB/P1] 설문 v1.1 설계 리뷰 계속: public intake에는 표시용 `prompt_text`/해석 주의문을 반영했으나, `weight`/`score_direction`은 운영 점수에 연결하지 않고 기존 9문항 호환성 검토 유지
 - [AEB/P1] v1.2 content validity review 실행: 템플릿을 리뷰어별로 복제해 최소 2명 이상 점수 수집, candidate summary 작성, accepted/revised/rejected snapshot 생성
