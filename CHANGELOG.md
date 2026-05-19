@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## 2026-05-19
+- Prepared FDE L1 human/domain review execution working copies: reviewer A/B project classification CSVs, reviewer A/B misuse-risk CSVs, closed human pilot reviewer-only role-fit observation CSV with pseudonymous refs `p01`-`p10`, and a review summary template. These files are inputs for human review and do not contain completed reviewer judgments (`docs/reviews/fde-project-classification-reviewer-a-v1-2026-05-19.csv`, `docs/reviews/fde-role-fit-observation-review-v1-closed-human-pilot-2026-05-19.csv`, `docs/reviews/fde-role-deployment-review-summary-template-v1-2026-05-19.md`).
 - Added the admin-only FDE `project classification + role deployment advisory` runtime v0. The demo admin team-management panel now previews Type A-F classification, required/support role coverage, and role gaps from six project axes plus selected team role signals; the output is not persisted and does not change public intake, participant-facing labels, automatic assignment, HR use, or operational `matrix_scores` (`demo/src/SynergyLabDashboard.jsx`, `demo/src/lib/fdeRoleAdvisory.js`, `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`).
 - Added FDE classifier regression coverage and folded it into `qa:fast` before lint/build (`demo/src/lib/fdeRoleAdvisory.test.mjs`, `demo/package.json`).
 

@@ -107,6 +107,12 @@ Survey delivery scope:
 - Reviews: `docs/reviews/fde-misuse-risk-feedback-template-v1-2026-05-18.csv`
 - Reviews: `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - Reviews: `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
+- Reviews: `docs/reviews/fde-project-classification-reviewer-a-v1-2026-05-19.csv`
+- Reviews: `docs/reviews/fde-project-classification-reviewer-b-v1-2026-05-19.csv`
+- Reviews: `docs/reviews/fde-role-fit-observation-review-v1-closed-human-pilot-2026-05-19.csv`
+- Reviews: `docs/reviews/fde-misuse-risk-feedback-reviewer-a-v1-2026-05-19.csv`
+- Reviews: `docs/reviews/fde-misuse-risk-feedback-reviewer-b-v1-2026-05-19.csv`
+- Reviews: `docs/reviews/fde-role-deployment-review-summary-template-v1-2026-05-19.md`
 - Reviews: `docs/reviews/survey-theory-scoring-review-2026-04-21.md`
 - Reviews: `docs/reviews/closed-human-pilot-participant-log-template-2026-05-03.csv`
 - Reviews: `docs/reviews/closed-human-pilot-manager-rating-template-2026-05-03.csv`

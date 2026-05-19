@@ -1,0 +1,9 @@
+review_id,reviewer_id,reviewer_role,reviewed_at,source_document_or_screen,section_or_label,misuse_category,misuse_severity,problematic_text_or_behavior,why_it_is_risky,recommended_wording_or_control,blocks_fde_l1,owner,decision,status,notes
+fde_review_2026_05,reviewer_b,,,docs/concepts/fde-role-model-synergylab-v1.md,,fde_superiority,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,docs/specs/fde-role-fit-assessment-framework-v1.md,,self_report_overclaim,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,docs/reviews/fde-role-deployment-review-packet-v1-2026-05-18.md,,hr_or_performance_use,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,docs/specs/project-role-deployment-matrix-v1.md,,role_opportunity_bias,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,demo/src/SynergyLabDashboard.jsx,FDE admin advisory preview,runtime_auto_assignment_overclaim,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,demo/src/SynergyLabDashboard.jsx,FDE admin advisory preview,matrix_score_sync_overclaim,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md,,public_intake_label_exposure,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,docs/specs/project-role-deployment-matrix-v1.md,,specialist_role_devaluation,,,,,,,,,

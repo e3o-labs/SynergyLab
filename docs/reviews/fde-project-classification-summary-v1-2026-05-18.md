@@ -184,3 +184,23 @@
 2. `CHP-2026-05`에서 FDE role-fit 관찰을 결합할 경우 participant-facing 결과와 분리한다.
 3. `FDE-ADMIN-PROTOTYPE`은 FDE-L1 review summary 전까지 구현하지 않는다.
 4. 다음 산출물은 `fde-role-deployment-review-summary-v1-YYYY-MM-DD.md`로 작성한다.
+
+## 7. 2026-05-19 Addendum
+
+사용자 결정에 따라 `FDE-ADMIN-PROTOTYPE`은 범위를 축소한 `FDE-ADMIN-RUNTIME-V0` preview-only 기능으로 먼저 구현되었다.
+
+변경된 범위:
+
+- 관리자 콘솔 실제 팀 관리 패널에서만 노출한다.
+- 6개 프로젝트 축과 선택 팀 역할 신호를 기준으로 Type A-F, 필수/보강 역할, 역할 공백을 미리 보여준다.
+- 결과를 저장하지 않는다.
+- public intake 문항, participant-facing 결과, 운영 `matrix_scores`, 자동 역할 배정, HR/성과평가 용도에 연결하지 않는다.
+
+따라서 2026-05-18의 `needs_more_review` 판정은 폐기된 것이 아니라, preview-only runtime v0에 대한 human/domain review와 misuse-risk review를 요구하는 상태로 유지한다.
+
+후속 산출물:
+
+- `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`
+- `docs/reviews/fde-project-classification-reviewer-a-v1-2026-05-19.csv`
+- `docs/reviews/fde-project-classification-reviewer-b-v1-2026-05-19.csv`
+- `docs/reviews/fde-role-deployment-review-summary-template-v1-2026-05-19.md`

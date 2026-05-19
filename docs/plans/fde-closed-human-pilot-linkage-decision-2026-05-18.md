@@ -176,4 +176,8 @@ FDE linkage를 중단하거나 보류한다.
 1. closed human pilot 실행 시 FDE role-fit observation working copy를 별도로 만든다.
 2. rater에게 FDE 관찰은 reviewer-only이고 participant-facing 결과가 아님을 안내한다.
 3. pilot 종료 후 FDE observation count, not-observed rate, misuse-risk findings만 먼저 요약한다.
-4. FDE-L1 review summary 전까지 admin-console advisory prototype 구현은 보류한다.
+4. admin-console advisory는 2026-05-19 기준 preview-only runtime v0까지만 허용한다. 결과 저장, participant-facing 노출, public intake 확장, 운영 `matrix_scores` 연결은 FDE-L1/FDE-2 회고 전까지 계속 보류한다.
+
+2026-05-19 working copy:
+
+- `docs/reviews/fde-role-fit-observation-review-v1-closed-human-pilot-2026-05-19.csv`

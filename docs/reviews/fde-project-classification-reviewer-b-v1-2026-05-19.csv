@@ -1,0 +1,6 @@
+review_id,reviewer_id,reviewer_role,reviewed_at,project_ref,project_name,team_ref,project_stage,primary_type,secondary_type,requirement_volatility,customer_touch_frequency,operational_sensitivity,technical_complexity,ai_automation_potential,delivery_pressure,required_roles,recommended_support_roles,deferred_roles,classification_confidence,axis_clarity_score,type_fit_score,role_priority_relevance_score,decision_usability_score,reassessment_rule_score,language_safety_score,key_risk_note,reassessment_trigger,recommended_decision,revision_suggestion
+fde_review_2026_05,reviewer_b,,,CHP-2026-05,Closed human pilot execution,internal-pilot,evidence_collection,,,,,,,,,,,,,,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,PIO-2026-05,Public intake operations maintenance,wg-2,production_pilot_ops,,,,,,,,,,,,,,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,AEB-ITEM-1-2,AEB v1.2 content validity review,aeb-methods,review_design,,,,,,,,,,,,,,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,FDE-RD-2026-05,FDE role deployment review,fde-pilot,review_design,,,,,,,,,,,,,,,,,,,,,,
+fde_review_2026_05,reviewer_b,,,FDE-ADMIN-RUNTIME-V0,Admin console role deployment advisory runtime v0,wg-3-fde,admin_preview_runtime,,,,,,,,,,,,,,,,,,,,,,
