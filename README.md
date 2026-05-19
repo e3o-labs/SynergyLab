@@ -33,6 +33,7 @@ Survey delivery scope:
 
 ## Documentation
 - Concepts: `docs/concepts/skill-trait-synergy.md`
+- Concepts: `docs/concepts/fde-role-model-synergylab-v1.md`
 - Specs: `docs/specs/data-model.md`
 - Specs: `docs/specs/api-contract-v0.md`
 - Specs: `docs/specs/admin-features-plan.md`
@@ -70,8 +71,14 @@ Survey delivery scope:
 - Specs: `docs/specs/ax-behavior-rating-scale-v1.md`
 - Specs: `docs/specs/ax-validation-outcome-schema-v1.md`
 - Specs: `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`
+- Specs: `docs/specs/fde-role-fit-assessment-framework-v1.md`
+- Specs: `docs/specs/project-role-deployment-matrix-v1.md`
+- Specs: `docs/specs/project-type-classification-checklist-v1.md`
 - Plans: `docs/plans/algorithm-evidence-baseline-2026-04-21.md`
 - Plans: `docs/plans/saas-evidence-validation-plan-2026-04-21.md`
+- Plans: `docs/plans/fde-adoption-roadmap-v1.md`
+- Plans: `docs/plans/fde-project-application-analysis-2026-05-18.md`
+- Plans: `docs/plans/fde-closed-human-pilot-linkage-decision-2026-05-18.md`
 - Plans: `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`
 - Plans: `docs/plans/closed-human-pilot-prep-2026-05-03.md`
 - Plans: `docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`
@@ -88,6 +95,12 @@ Survey delivery scope:
 - Reviews: `docs/reviews/ax-organization-fit-review-2026-04-26.md`
 - Reviews: `docs/reviews/ax-capability-theory-background-review-2026-04-26.md`
 - Reviews: `docs/reviews/ax-evidence-peer-review-2026-04-28.md`
+- Reviews: `docs/reviews/fde-role-deployment-review-packet-v1-2026-05-18.md`
+- Reviews: `docs/reviews/fde-project-classification-template-v1-2026-05-18.csv`
+- Reviews: `docs/reviews/fde-role-fit-observation-template-v1-2026-05-18.csv`
+- Reviews: `docs/reviews/fde-misuse-risk-feedback-template-v1-2026-05-18.csv`
+- Reviews: `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
+- Reviews: `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 - Reviews: `docs/reviews/survey-theory-scoring-review-2026-04-21.md`
 - Reviews: `docs/reviews/closed-human-pilot-participant-log-template-2026-05-03.csv`
 - Reviews: `docs/reviews/closed-human-pilot-manager-rating-template-2026-05-03.csv`

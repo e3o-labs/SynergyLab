@@ -1,6 +1,10 @@
 # task
 
 ## now (2026-05-13 기준)
+- [FDE/Pilot/P1] Closed human pilot 결과 수집과 FDE role-fit 관찰의 결합 방식을 `분리 수집 조건부 결합`으로 결정: FDE 관찰은 reviewer-only worksheet로만 수집하고 participant-facing 결과/public intake/운영 `matrix_scores`/자동 역할 판정에는 연결하지 않도록 런북과 준비 문서에 반영 (`docs/plans/fde-closed-human-pilot-linkage-decision-2026-05-18.md`, `docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`, `docs/plans/closed-human-pilot-prep-2026-05-03.md`)
+- [FDE/P1] 현재/예정 워크스트림 5개 Type A~F 1차 수동 분류 완료: closed human pilot(Type E/A), public intake operations(Type B/F), AEB v1.2 content review(Type F/E), FDE role deployment review(Type E/A), admin advisory prototype(Type E/C)을 분류하고 runtime prototype은 FDE-L1 review summary 전까지 보류로 판정 (`docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`, `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`)
+- [FDE/P1] FDE human/domain review packet 및 CSV 템플릿 작성: 프로젝트 유형 분류, 역할 적합도 관찰, 오용 리스크 피드백을 최소 2명 이상 리뷰 가능한 단위로 전환하고 FDE-L1 exit criteria를 명시 (`docs/reviews/fde-role-deployment-review-packet-v1-2026-05-18.md`, `docs/reviews/fde-project-classification-template-v1-2026-05-18.csv`, `docs/reviews/fde-role-fit-observation-template-v1-2026-05-18.csv`, `docs/reviews/fde-misuse-risk-feedback-template-v1-2026-05-18.csv`)
+- [FDE/P1] FDE 조직/역할 문서의 프로젝트 적용 분석 완료: 기존 public intake/AEB/AX/team synergy 구조와 대조해 첫 적용 단위를 `project classification + role deployment advisory`로 정리하고, 운영 `matrix_scores`/자동 역할 판정에는 연결하지 않는 게이트를 명시 (`docs/plans/fde-project-application-analysis-2026-05-18.md`)
 - [AEB/Pilot/P1] Synthetic agent public intake pilot 자동화 추가: built-in persona가 실제 공개 링크 발급/제출/관리자 summary-detail 확인을 수행하되 알고리즘 정확도 증거가 아니라 flow/wording stress test로 제한 (`scripts/smoke/agent-public-intake-pilot.mjs`, `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`)
 - [AEB/Pilot/P1] Agent pilot 실행 PASS 및 문구 보수화: 8개 built-in persona로 공개 링크 발급/제출/관리자 summary-detail 확인을 완료하고, preview/staging 신호가 운영 점수나 확정 적합도로 읽히지 않도록 public intake/admin/team synergy 문구 조정 (`docs/reports/agent-public-intake-pilot-result-2026-04-29.md`, `demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`)
 - [AEB/Pilot/P1] Closed human pilot 준비 패키지 추가: 5-10명 대상 self-report/manager rating/outcome note/wording feedback을 분리 수집하도록 실행 계획과 CSV 템플릿 작성 (`docs/plans/closed-human-pilot-prep-2026-05-03.md`, `docs/reviews/closed-human-pilot-participant-log-template-2026-05-03.csv`, `docs/reviews/closed-human-pilot-manager-rating-template-2026-05-03.csv`, `docs/reviews/closed-human-pilot-outcome-note-template-2026-05-03.csv`, `docs/reviews/closed-human-pilot-wording-feedback-template-2026-05-03.csv`)
@@ -36,6 +40,9 @@
 - [운영/P0] 세션 시작 시 멀티에이전트 Go/No-Go 판정 기록 운영
 
 ## next
+- [FDE/P1] FDE review packet 기준 최소 2명 human/domain review 실행: 리뷰어별 CSV 복제, disagreement/high-risk 항목 통합, review summary 작성
+- [FDE/Pilot/P1] Closed human pilot 실행용 FDE role-fit observation working copy 작성: `project_ref=CHP-2026-05`, `review_id=fde_review_2026_05`, pseudonymous participant ref만 사용
+- [FDE/P2] 관리자 콘솔 `project classification + role deployment advisory` prototype 범위 확정. public intake 문항 확장과 운영 `matrix_scores` 연결은 파일럿 회고 전까지 보류
 - [AEB/Pilot/P1] Closed human pilot 실행: 5-10명 초대, public intake 제출, manager/PM rating, outcome note, wording feedback 수집 후 completion/confusion/not-observed/misuse-risk 요약 작성
 - [AEB/Pilot/P1] Closed human pilot 참가자/관리자 roster 확정: `p01`-`p10` pseudonymous refs, rater availability, outcome context 여부를 private working copy에 기록
 - [WG-2/P2] 설문 전달 자동화 후보 검토: 필요 시 email/SMS/Kakao/Slack 발송, bulk dispatch, delivery receipt tracking을 별도 스펙으로 분리

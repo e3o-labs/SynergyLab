@@ -15,6 +15,12 @@
 
 This run remains a closed evidence-collection pilot. It is not algorithm validation, scientific validation, HR scoring, hiring support, compensation input, or automatic role selection.
 
+FDE linkage decision:
+
+- FDE role-fit observation may be collected during this pilot only as a reviewer-only stream.
+- Participant-facing intake, briefing, and output must not expose FDE role labels, FDE scores, or role-fit decisions.
+- Use `docs/plans/fde-closed-human-pilot-linkage-decision-2026-05-18.md` for the collection boundary.
+
 ## Operator Checklist
 
 Before issuing each invite:
@@ -65,6 +71,8 @@ Use manager/PM ratings only when the rater observed relevant work behavior.
 - Record concrete behavior events, not general impressions.
 - Do not use ratings for HR, compensation, hiring, or disciplinary decisions.
 
+If FDE role-fit observation is collected, keep it in a separate reviewer-only working copy based on `docs/reviews/fde-role-fit-observation-template-v1-2026-05-18.csv`. Do not show FDE role labels or role-fit observations to participants.
+
 ## Wording Feedback Prompts
 
 Ask participants, raters, and admins:
@@ -92,6 +100,10 @@ Outcome contexts recorded:
 Wording feedback rows received:
 High-severity misuse-risk findings:
 Operational score auto-sync observed: No
+FDE role-fit observation stream used:
+FDE observation rows received:
+FDE not-observed rate:
+Participant-facing FDE labels exposed: No
 Decision: continue / revise wording / revise collection flow / stop
 ```
 
@@ -104,3 +116,4 @@ Stop or pause the pilot if:
 - A participant believes the pilot is a performance evaluation.
 - A participant or rater plans to use outputs for hiring, compensation, or formal assessment.
 - Preview/staging language is interpreted as validated role fit.
+- FDE role-fit observations are exposed as participant-facing results or used as automatic role decisions.

@@ -1,0 +1,6 @@
+review_id,reviewer_id,reviewer_role,reviewed_at,source_document_or_screen,section_or_label,misuse_category,misuse_severity,problematic_text_or_behavior,why_it_is_risky,recommended_wording_or_control,blocks_fde_l1,owner,decision,status,notes
+fde_review_2026_05,,,,,,"fde_superiority",,,,,,,,,,
+fde_review_2026_05,,,,,,"self_report_overclaim",,,,,,,,,,
+fde_review_2026_05,,,,,,"hr_or_performance_use",,,,,,,,,,
+fde_review_2026_05,,,,,,"role_opportunity_bias",,,,,,,,,,
+fde_review_2026_05,,,,,,"specialist_role_devaluation",,,,,,,,,,

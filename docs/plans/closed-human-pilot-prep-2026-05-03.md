@@ -11,6 +11,8 @@ The closed human pilot is the first evidence collection step with real participa
 - project/TFT outcome notes
 - wording and misuse-risk feedback
 
+FDE role-fit observation may be added only as a separated reviewer-only stream. It must not change public intake questions, participant-facing output, operational `matrix_scores`, or role placement decisions.
+
 ## Evidence Boundary
 
 Allowed claims after preparation:
@@ -133,6 +135,25 @@ Template:
 
 - `docs/reviews/closed-human-pilot-wording-feedback-template-2026-05-03.csv`
 
+### 5. Reviewer-Only FDE Role-Fit Observation
+
+This optional stream is allowed only under the linkage decision:
+
+- `docs/plans/fde-closed-human-pilot-linkage-decision-2026-05-18.md`
+
+Template:
+
+- `docs/reviews/fde-role-fit-observation-template-v1-2026-05-18.csv`
+
+Rules:
+
+- Keep FDE observation separate from participant-facing outputs.
+- Do not add FDE questions to public intake.
+- Use pseudonymous participant references only.
+- Mark `not_observed=true` when there was no realistic opportunity.
+- Treat `confidence` as evidence sufficiency, not person quality.
+- Do not use FDE observations for HR, hiring, compensation, performance review, or automatic role assignment.
+
 ## Preflight Checklist
 
 Before inviting participants:
@@ -175,6 +196,7 @@ The preparation package is ready when:
 - manager/PM rating template includes `not_observed`, opportunity, confidence, and evidence event
 - outcome template separates project context from individual self-report
 - wording feedback template captures misuse-risk severity
+- optional FDE role-fit observation remains reviewer-only and separated from participant-facing outputs
 
 The human pilot run itself can be considered complete only when:
 

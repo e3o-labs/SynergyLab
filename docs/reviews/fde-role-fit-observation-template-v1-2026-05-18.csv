@@ -1,0 +1,8 @@
+review_id,subject_ref_type,subject_ref_id,project_ref,reviewer_id,reviewer_role,reviewed_at,role_candidate,evidence_source,observed_signal,not_observed,opportunity_level,confidence,evidence_specificity_score,role_signal_relevance_score,opportunity_fairness_score,source_separation_score,pairing_usefulness_score,language_safety_score,recommended_role_use,stress_risk_note,paired_role_recommendation,review_period_start,review_period_end,recommended_decision,revision_suggestion
+fde_review_2026_05,pre_user,,,,,,fde,e.g. manager_pm_observation,,,,,,,,,,,,,,,,,
+fde_review_2026_05,pre_user,,,,,,specialist_implementation,e.g. manager_pm_observation,,,,,,,,,,,,,,,,,
+fde_review_2026_05,pre_user,,,,,,platform_architecture,e.g. manager_pm_observation,,,,,,,,,,,,,,,,,
+fde_review_2026_05,pre_user,,,,,,operations_stabilization,e.g. manager_pm_observation,,,,,,,,,,,,,,,,,
+fde_review_2026_05,pre_user,,,,,,qa_quality,e.g. manager_pm_observation,,,,,,,,,,,,,,,,,
+fde_review_2026_05,pre_user,,,,,,research_exploration,e.g. manager_pm_observation,,,,,,,,,,,,,,,,,
+fde_review_2026_05,pre_user,,,,,,management_coordination,e.g. manager_pm_observation,,,,,,,,,,,,,,,,,
