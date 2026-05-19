@@ -96,6 +96,7 @@
 - `docs/specs/fde-role-fit-assessment-framework-v1.md`
 - `docs/specs/project-role-deployment-matrix-v1.md`
 - `docs/specs/project-type-classification-checklist-v1.md`
+- `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`
 - `docs/plans/fde-adoption-roadmap-v1.md`
 - `docs/plans/fde-project-application-analysis-2026-05-18.md`
 - `docs/plans/fde-closed-human-pilot-linkage-decision-2026-05-18.md`
@@ -106,7 +107,8 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
-## Status (2026-03-13)
+## Status (2026-05-19)
+- FDE: 관리자 콘솔 실제 팀 관리 패널에 `project classification + role deployment advisory` runtime v0을 추가. 6개 프로젝트 축과 선택 팀의 역할 신호로 Type A-F, 필수/보강 역할, 역할 공백을 preview-only로 보여주며 DB 저장, public intake 확장, participant-facing FDE 라벨, 자동 역할 배정, 운영 `matrix_scores` 동기화는 계속 금지 (`demo/src/SynergyLabDashboard.jsx`, `demo/src/lib/fdeRoleAdvisory.js`, `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`).
 - FDE: 역할 정의/평가 프레임/프로젝트 배치 매트릭스 문서를 현재 SynergyLab 구조에 적용하기 위한 분석을 완료. 결론은 `project classification + role deployment advisory`부터 문서/파일럿으로 시작하고, public intake 확장과 운영 점수 반영은 보류 (`docs/plans/fde-project-application-analysis-2026-05-18.md`).
 - FDE: human/domain review packet과 프로젝트 유형 분류, 역할 적합도 관찰, 오용 리스크 피드백 CSV 템플릿을 작성. FDE-L1 exit criteria는 최소 2명 리뷰어, 3~5개 프로젝트 수동 분류, `not_observed`/confidence/source 분리, high/critical misuse-risk 제거로 정의 (`docs/reviews/fde-role-deployment-review-packet-v1-2026-05-18.md`).
 - FDE: 저장소 기준 현재/예정 워크스트림 5개를 Type A~F로 1차 수동 분류. Public intake 운영은 Type B, AEB 문항 리뷰는 Type F, closed human pilot/FDE role deployment/admin advisory prototype은 Type E 중심으로 분류했고, runtime prototype은 FDE-L1 review summary 전까지 보류로 판정 (`docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`).
@@ -164,11 +166,11 @@
 - 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
-## Next (2026-05-13 우선순위)
+## Next (2026-05-19 우선순위)
 - FDE/P1: FDE review packet 기준으로 최소 2명 이상 human/domain review 실행. 프로젝트 분류/역할 관찰/오용 리스크 CSV를 리뷰어별로 복제해 독립 작성
 - FDE/P1: `fde-project-classification-review-v1-2026-05-18.csv`를 reviewer별로 복제하고, Type A~F disagreement/high-risk 항목을 통합한 FDE review summary 작성
 - FDE/Pilot/P1: closed human pilot 실행 시 FDE role-fit observation working copy를 별도로 만들고, participant-facing output과 reviewer-only FDE 관찰을 분리 유지
-- FDE/P2: Phase FDE-2 회고 후 관리자 콘솔의 project classification + role deployment advisory prototype 범위 확정. 운영 `matrix_scores` 자동 반영은 계속 금지
+- FDE/P2: 관리자 콘솔 runtime v0 결과를 수동 분류/리뷰 결과와 대조 검증. 저장/공개 설문/운영 `matrix_scores` 자동 반영은 Phase FDE-2 회고 전까지 계속 금지
 - AEB/Pilot/P1: closed human pilot 실행. `qa:public-intake-preflight` PASS 및 배포 URL(`https://synergylab-demo.vercel.app/public/intake`) 확인 완료 상태에서 synthetic 결과는 validation sample로 쓰지 않고 5-10명 closed human pilot에서 self-report/manager rating/outcome note/wording feedback을 분리 수집한 뒤 completion/confusion/not-observed/misuse-risk 요약 작성 (`docs/reports/public-intake-preflight-report-2026-05-11.md`)
 - WG-2/P1: public intake 운영 유지점검: Supabase `ACTIVE_HEALTHY`, Vercel 배포 접근성, Edge Function JWT-free resolve를 pilot 초대 전후로 재확인
 - WG-2/P2: 설문 전달 자동화가 필요해질 경우 email/SMS/Kakao/Slack 발송, bulk dispatch, delivery receipt tracking을 public intake와 별도 단계로 설계

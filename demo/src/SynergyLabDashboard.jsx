@@ -53,6 +53,11 @@ import {
     buildPublicIntakeUrl,
 } from './api/apiClient.js';
 import { supabase } from './api/supabaseClient.js';
+import {
+    AXIS_LEVELS,
+    FDE_ROLE_DEFINITIONS,
+    buildFdeRoleAdvisory,
+} from './lib/fdeRoleAdvisory.js';
 
 // --- 1. Data Shape ---
 // 실제 DB에서 가져올 데이터 구조입니다.
@@ -197,6 +202,30 @@ const TEAM_SYNERGY_TUNING_LOOKBACK_COUNT = 30;
 const TEAM_SYNERGY_TUNING_MIN_SAMPLES = 8;
 const DASHBOARD_TEAM_DRAFT_DEFAULT = { name: '', purpose: '', status: 'active' };
 const DASHBOARD_TEAM_SOURCE_DEFAULT = { kind: 'simulation', teamId: '', teamName: '' };
+const FDE_PROJECT_AXIS_LABELS = {
+    requirementVolatility: '요구사항 변동성',
+    customerTouchFrequency: '고객/현업 접점',
+    operationalSensitivity: '운영 안정성 민감도',
+    technicalComplexity: '기술 복잡도',
+    aiAutomationPotential: 'AI/자동화 개입 여지',
+    deliveryPressure: '일정 압박도',
+};
+const FDE_PROJECT_AXIS_HELPERS = {
+    requirementVolatility: '정책/현업 요청 변경과 범위 재정의 빈도',
+    customerTouchFrequency: '고객 또는 현업과 직접 확인해야 하는 빈도',
+    operationalSensitivity: '장애/배포 실패가 신뢰와 운영 비용에 미치는 영향',
+    technicalComplexity: '연동, 성능, 구조 설계, 복잡 로직 난이도',
+    aiAutomationPotential: '반복 조정, 분석, 운영 workflow 자동화 가능성',
+    deliveryPressure: '단기 납기, 빠른 현장 대응, 검증 시간 압박',
+};
+const FDE_PROJECT_AXIS_DEFAULTS = {
+    requirementVolatility: 'Medium',
+    customerTouchFrequency: 'Medium',
+    operationalSensitivity: 'Medium',
+    technicalComplexity: 'Medium',
+    aiAutomationPotential: 'Medium',
+    deliveryPressure: 'Medium',
+};
 const DASHBOARD_QUADRANT_META = [
     { key: 'q1', label: '개척자', tone: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-100' },
     { key: 'q2', label: '루키', tone: 'border-amber-500/40 bg-amber-500/10 text-amber-100' },
@@ -406,6 +435,7 @@ export default function SynergyLabDashboard() {
     const [adminTeamSynergyFeedbackLog, setAdminTeamSynergyFeedbackLog] = useState([]);
     const [adminTeamSynergyRecomputing, setAdminTeamSynergyRecomputing] = useState(false);
     const [adminTeamSynergyStatus, setAdminTeamSynergyStatus] = useState(null);
+    const [adminFdeAxes, setAdminFdeAxes] = useState({ ...FDE_PROJECT_AXIS_DEFAULTS });
     const [adminAuditLogs, setAdminAuditLogs] = useState([]);
     const [adminAuditLoading, setAdminAuditLoading] = useState(false);
     const [adminAuditError, setAdminAuditError] = useState(null);
@@ -699,6 +729,13 @@ export default function SynergyLabDashboard() {
         () => adminPreUsers.find((row) => row.id === adminSelectedPreUserId) ?? null,
         [adminPreUsers, adminSelectedPreUserId]
     );
+    const adminFdeAdvisory = useMemo(
+        () => buildFdeRoleAdvisory({ axes: adminFdeAxes, teamMembers: adminTeamMembers }),
+        [adminFdeAxes, adminTeamMembers]
+    );
+    const adminFdeClassification = adminFdeAdvisory.classification;
+    const adminFdeCoverage = adminFdeAdvisory.coverage;
+    const formatFdeRoleLabel = (roleKey) => FDE_ROLE_DEFINITIONS[roleKey]?.label ?? roleKey;
     const activeIssuedInvite = useMemo(() => (
         adminPreUserIssuedInvite?.preUserId === adminSelectedPreUserId ? adminPreUserIssuedInvite : null
     ), [adminPreUserIssuedInvite, adminSelectedPreUserId]);
@@ -3709,6 +3746,118 @@ VITE_SUPABASE_ANON_KEY=
                                                         </div>
                                                     ))
                                                 )}
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                                            <div className="flex items-start justify-between gap-3 mb-3">
+                                                <div>
+                                                    <p className="text-sm font-semibold">프로젝트 유형/역할 배치 권고</p>
+                                                    <p className="text-xs text-slate-400 mt-1">
+                                                        Type A-F, 역할 공백, 보강 역할을 관리자 전용 프리뷰로 확인합니다. 결과 저장 없음.
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    onClick={() => setAdminFdeAxes({ ...FDE_PROJECT_AXIS_DEFAULTS })}
+                                                    className="px-2.5 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600"
+                                                >
+                                                    초기화
+                                                </button>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mb-3">
+                                                {Object.entries(FDE_PROJECT_AXIS_LABELS).map(([axisKey, label]) => (
+                                                    <label key={axisKey} className="text-xs bg-slate-800 border border-slate-700 rounded px-2 py-2">
+                                                        <span className="block text-slate-200 font-semibold">{label}</span>
+                                                        <span className="block text-[11px] text-slate-500 mb-1">{FDE_PROJECT_AXIS_HELPERS[axisKey]}</span>
+                                                        <select
+                                                            value={adminFdeAxes[axisKey]}
+                                                            onChange={(e) => setAdminFdeAxes((prev) => ({ ...prev, [axisKey]: e.target.value }))}
+                                                            className="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs"
+                                                        >
+                                                            {AXIS_LEVELS.map((level) => (
+                                                                <option key={level} value={level}>{level}</option>
+                                                            ))}
+                                                        </select>
+                                                    </label>
+                                                ))}
+                                            </div>
+
+                                            <div className="grid grid-cols-1 xl:grid-cols-[260px_1fr] gap-3">
+                                                <div className="bg-slate-800 border border-slate-700 rounded p-3">
+                                                    <p className="text-xs text-slate-400 mb-1">프로젝트 유형</p>
+                                                    <p className="text-lg font-bold text-cyan-200">{adminFdeClassification.primaryType}</p>
+                                                    <p className="text-sm text-slate-100">{adminFdeClassification.primaryTypeLabel}</p>
+                                                    <p className="text-xs text-slate-400 mt-2">
+                                                        보조유형: {adminFdeClassification.secondaryType || '-'} / 신뢰도: {adminFdeClassification.confidence}
+                                                    </p>
+                                                    <p className="text-xs text-amber-200 mt-2">{adminFdeClassification.riskNote}</p>
+                                                </div>
+
+                                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+                                                    <div className="bg-slate-800 border border-slate-700 rounded p-3">
+                                                        <p className="text-xs text-slate-400 mb-2">필수 역할</p>
+                                                        <div className="space-y-1">
+                                                            {adminFdeClassification.requiredRoles.map((roleKey) => {
+                                                                const missing = adminFdeCoverage.missingRequiredRoles.includes(roleKey);
+                                                                return (
+                                                                    <div
+                                                                        key={roleKey}
+                                                                        className={`text-xs rounded px-2 py-1 border ${missing ? 'border-rose-500/50 bg-rose-500/10 text-rose-100' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100'}`}
+                                                                    >
+                                                                        {formatFdeRoleLabel(roleKey)}
+                                                                        {' '}
+                                                                        {missing ? '부족' : '확인'}
+                                                                    </div>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                    <div className="bg-slate-800 border border-slate-700 rounded p-3">
+                                                        <p className="text-xs text-slate-400 mb-2">권장 보강 역할</p>
+                                                        <div className="space-y-1">
+                                                            {adminFdeClassification.recommendedSupportRoles.map((roleKey) => {
+                                                                const missing = adminFdeCoverage.missingSupportRoles.includes(roleKey);
+                                                                return (
+                                                                    <div
+                                                                        key={roleKey}
+                                                                        className={`text-xs rounded px-2 py-1 border ${missing ? 'border-amber-500/50 bg-amber-500/10 text-amber-100' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100'}`}
+                                                                    >
+                                                                        {formatFdeRoleLabel(roleKey)}
+                                                                        {' '}
+                                                                        {missing ? '검토' : '확인'}
+                                                                    </div>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                    <div className="bg-slate-800 border border-slate-700 rounded p-3">
+                                                        <p className="text-xs text-slate-400 mb-2">현재 팀 역할 신호</p>
+                                                        <div className="flex flex-wrap gap-1">
+                                                            {Object.entries(FDE_ROLE_DEFINITIONS).map(([roleKey, meta]) => {
+                                                                const count = adminFdeCoverage.roleCounts[roleKey] ?? 0;
+                                                                return (
+                                                                    <span
+                                                                        key={roleKey}
+                                                                        className={`text-[11px] px-2 py-1 rounded border ${count > 0 ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-100' : 'border-slate-700 bg-slate-900 text-slate-500'}`}
+                                                                    >
+                                                                        {meta.shortLabel} {count}
+                                                                    </span>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                        <p className="text-[11px] text-slate-500 mt-2">
+                                                            내부 `role_in_team` 기준
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="mt-3 bg-slate-950/70 border border-slate-700 rounded px-3 py-2">
+                                                <p className="text-xs text-slate-400 mb-1">Guardrails</p>
+                                                <p className="text-xs text-slate-300">
+                                                    자동 역할 배정, public intake 문항 확장, participant-facing FDE 라벨, 운영 `matrix_scores` 동기화는 비활성 상태입니다.
+                                                </p>
                                             </div>
                                         </div>
 

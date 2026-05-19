@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-05-19
+- Added the admin-only FDE `project classification + role deployment advisory` runtime v0. The demo admin team-management panel now previews Type A-F classification, required/support role coverage, and role gaps from six project axes plus selected team role signals; the output is not persisted and does not change public intake, participant-facing labels, automatic assignment, HR use, or operational `matrix_scores` (`demo/src/SynergyLabDashboard.jsx`, `demo/src/lib/fdeRoleAdvisory.js`, `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`).
+- Added FDE classifier regression coverage and folded it into `qa:fast` before lint/build (`demo/src/lib/fdeRoleAdvisory.test.mjs`, `demo/package.json`).
+
 ## 2026-05-18
 - Decided to link closed human pilot evidence collection with FDE role-fit observation only as a separated reviewer-only stream. The linkage decision prohibits participant-facing FDE labels, public-intake question expansion, operational `matrix_scores` sync, HR use, and automatic role assignment; the closed pilot prep/runbook now reference this boundary (`docs/plans/fde-closed-human-pilot-linkage-decision-2026-05-18.md`, `docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`, `docs/plans/closed-human-pilot-prep-2026-05-03.md`).
 - Added the first FDE Type A-F manual classification pass for five current/planned workstreams: closed human pilot, public intake operations, AEB v1.2 content validity review, FDE role deployment review, and the future admin-console advisory prototype. The admin runtime prototype remains blocked until FDE-L1 review summary, while public intake operations is treated as a Type B stability track (`docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`, `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`).

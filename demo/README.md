@@ -12,6 +12,13 @@ VITE_SUPABASE_ANON_KEY=
 - Supabase 대시보드 → Settings → API에서 Project URL/Keys 확인
 - 로그인은 Supabase Auth 이메일/비밀번호 계정을 사용하세요.
 
+## FDE 관리자 권고 프리뷰
+
+- 위치: 운영 콘솔의 실제 팀 관리 패널
+- 범위: 프로젝트 Type A-F 분류, 필수/보강 역할, 역할 공백 preview
+- 제한: 저장 없음, public intake 확장 없음, 운영 `matrix_scores` 동기화 없음
+- 테스트: `npm run test:fde`
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

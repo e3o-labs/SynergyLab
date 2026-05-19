@@ -15,6 +15,11 @@ Public intake route:
 - Optional env: `VITE_PUBLIC_INTAKE_PAGE_BASE_URL`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL`
 - Current scope: respondent name, Y-axis survey with respondent-facing `prompt_text`, X-axis skills, and AX self-observation are stored in staging/admin review; operational `matrix_scores` are not auto-updated.
 
+Admin FDE advisory preview:
+- Surface: admin console actual-team management panel
+- Current scope: project Type A-F classification, required/support role coverage, and role-gap preview from selected team members.
+- Guardrail: preview-only; no DB persistence, public-intake expansion, participant-facing FDE labels, automatic assignment, or operational `matrix_scores` sync.
+
 Vercel deployment for public intake:
 - Current pilot deployment: `https://synergylab-demo.vercel.app`
 - Public intake page base for preflight: `PUBLIC_INTAKE_PAGE_BASE_URL=https://synergylab-demo.vercel.app/public/intake`
@@ -74,6 +79,7 @@ Survey delivery scope:
 - Specs: `docs/specs/fde-role-fit-assessment-framework-v1.md`
 - Specs: `docs/specs/project-role-deployment-matrix-v1.md`
 - Specs: `docs/specs/project-type-classification-checklist-v1.md`
+- Specs: `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`
 - Plans: `docs/plans/algorithm-evidence-baseline-2026-04-21.md`
 - Plans: `docs/plans/saas-evidence-validation-plan-2026-04-21.md`
 - Plans: `docs/plans/fde-adoption-roadmap-v1.md`
