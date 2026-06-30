@@ -1,6 +1,10 @@
 # task
 
 ## now (2026-05-19 기준)
+- [FDE/Internal MVP/P0] FDE internal MVP gate 자동화 검증 완료: `test:fde-gate` PASS, `qa:fast` PASS, 실제 reviewer data 기준 gate는 `no_go`, `qa:smoke`는 현재 로컬 `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` 미설정으로 `qa:rls`에서 중단 (`docs/reports/fde-internal-mvp-gate-automation-verification-2026-06-30.md`)
+- [FDE/Internal MVP/P0] FDE internal MVP reliability gate CLI 회귀 테스트 추가: synthetic 임시 CSV fixture로 `go_internal_advisory`와 `no_go` 경로를 검증하고 `qa:fast`에 포함. 실제 reviewer evidence를 대체하지 않으며 판정 로직 회귀만 확인 (`scripts/ops/summarize-fde-review-gate.test.mjs`, `demo/package.json`)
+- [FDE/Internal MVP/P0] 내부 구성원 대상 MVP에서 역할 추천을 "검증 완료"가 아니라 "신뢰 가능한 internal advisory"로 격상하기 위한 최소 gate와 자동 요약 스크립트 추가. reviewer A/B project classification, misuse-risk feedback, closed pilot role-fit observation을 `no_go`/`conditional_internal_advisory`/`go_internal_advisory`로 판정하며, 현재 blank reviewer data 기준 report는 `no_go`. public release/HR/자동 배정/운영 `matrix_scores`와 분리 (`docs/plans/internal-member-mvp-reliability-gate-2026-06-30.md`, `scripts/ops/summarize-fde-review-gate.mjs`, `docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`)
+- [WG-2/P1] 설문 해석 보수화 완료: public intake와 일반 사용자 제출 결과를 `검토용 응답 경향/staging preview`로 표현하고, 운영 점수/자동 판단/역할 적합 판정이 아님을 user-facing 문구에 명시 (`demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`)
 - [FDE/P1] FDE L1 human/domain review 실행용 working copy 작성: reviewer A/B 프로젝트 분류 CSV, misuse-risk CSV, closed human pilot reviewer-only role-fit observation CSV, review summary template을 준비. 실제 reviewer 판단값은 아직 미수집 (`docs/reviews/fde-project-classification-reviewer-a-v1-2026-05-19.csv`, `docs/reviews/fde-project-classification-reviewer-b-v1-2026-05-19.csv`, `docs/reviews/fde-role-fit-observation-review-v1-closed-human-pilot-2026-05-19.csv`, `docs/reviews/fde-misuse-risk-feedback-reviewer-a-v1-2026-05-19.csv`, `docs/reviews/fde-misuse-risk-feedback-reviewer-b-v1-2026-05-19.csv`, `docs/reviews/fde-role-deployment-review-summary-template-v1-2026-05-19.md`)
 - [FDE/P2] 관리자 콘솔 FDE runtime v0 적용: 실제 팀 관리 패널에서 6개 프로젝트 축 기반 Type A-F 분류, 필수/보강 역할, 역할 공백을 preview-only로 표시. DB 저장/public intake 확장/participant-facing FDE 라벨/자동 역할 배정/운영 `matrix_scores` 동기화는 비활성 유지 (`demo/src/SynergyLabDashboard.jsx`, `demo/src/lib/fdeRoleAdvisory.js`, `demo/src/lib/fdeRoleAdvisory.test.mjs`, `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`)
 - [FDE/Pilot/P1] Closed human pilot 결과 수집과 FDE role-fit 관찰의 결합 방식을 `분리 수집 조건부 결합`으로 결정: FDE 관찰은 reviewer-only worksheet로만 수집하고 participant-facing 결과/public intake/운영 `matrix_scores`/자동 역할 판정에는 연결하지 않도록 런북과 준비 문서에 반영 (`docs/plans/fde-closed-human-pilot-linkage-decision-2026-05-18.md`, `docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`, `docs/plans/closed-human-pilot-prep-2026-05-03.md`)
@@ -42,6 +46,7 @@
 - [운영/P0] 세션 시작 시 멀티에이전트 Go/No-Go 판정 기록 운영
 
 ## next
+- [FDE/Internal MVP/P0] `scripts/ops/summarize-fde-review-gate.mjs`로 현재 reviewer CSV 상태를 report로 생성하고, reviewer A/B 작성값 + closed pilot role-fit 관찰값을 채운 뒤 `conditional_internal_advisory` 이상인지 재판정
 - [FDE/P1] reviewer A/B working copy를 실제 human/domain reviewer에게 전달하고 독립 작성값 수집
 - [FDE/P1] 수집된 reviewer CSV를 summary template에 통합해 Type A~F disagreement/high-risk 항목 정리
 - [FDE/Pilot/P1] Closed human pilot 실행 시 FDE role-fit observation working copy는 reviewer-only로만 사용하고 participant-facing output과 분리 유지

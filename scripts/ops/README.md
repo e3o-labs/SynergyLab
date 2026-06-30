@@ -28,3 +28,24 @@ node scripts/ops/generate-team-synergy-v12-candidates.mjs \
 Notes:
 - This script also does not apply SQL changes.
 - Output includes SQL target preview strings to speed up manual review.
+
+## FDE internal MVP reliability gate
+
+Summarize reviewer CSVs and closed-pilot role-fit observations into a non-destructive Go/No-Go report for internal member MVP use.
+
+```bash
+node scripts/ops/summarize-fde-review-gate.mjs \
+  --output docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md
+```
+
+Regression test:
+
+```bash
+npm --prefix demo run test:fde-gate
+```
+
+Notes:
+- This gate is separate from `qa:fast`/`qa:smoke` while reviewer data is still being collected.
+- The CLI regression test is included in `qa:fast` because it uses synthetic temporary fixtures, not live reviewer data.
+- Use `--fail-on-no-go` only when wiring the gate into CI or a release checklist.
+- Passing this gate means internal advisory readiness only, not public validation, HR use, automatic role assignment, or operational `matrix_scores` synchronization.

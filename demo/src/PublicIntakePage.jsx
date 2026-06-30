@@ -346,7 +346,7 @@ export default function PublicIntakePage({ token }) {
       setSubmitResult(result);
       setSubmitStatus({
         type: 'success',
-        message: '제출이 완료되었습니다. 운영 콘솔에서 검토용 staging 데이터로 확인됩니다.',
+        message: '제출이 완료되었습니다. 운영 콘솔에서 검토용 응답 경향(staging preview)으로 확인됩니다.',
       });
     } catch (err) {
       setSubmitStatus({
@@ -368,7 +368,7 @@ export default function PublicIntakePage({ token }) {
           <p className="text-xs uppercase tracking-[0.28em] text-cyan-300/80">SynergyLab Public Intake</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">비회원 공개 설문</h1>
           <p className="max-w-3xl text-sm leading-6 text-slate-300">
-            링크 유효성을 확인한 뒤 이름, 성향 설문(Y), 스킬(X), AI/AX 작업 방식 응답을 staging 경로로 제출합니다. 제출 데이터는 바로 운영 점수에 반영되지 않고 관리 콘솔에서 검토됩니다.
+            링크 유효성을 확인한 뒤 이름, 성향 설문(Y), 스킬(X), AI/AX 작업 방식 응답을 staging 경로로 제출합니다. 제출 데이터는 운영 점수나 자동 판단이 아니라 관리 콘솔의 검토용 응답 경향으로만 사용됩니다.
           </p>
         </div>
 
@@ -397,7 +397,7 @@ export default function PublicIntakePage({ token }) {
                 <div className="space-y-3">
                   <p className="text-lg font-semibold text-emerald-100">제출이 완료되었습니다.</p>
                   <p className="text-sm leading-6 text-emerald-50/90">
-                    응답은 운영 테이블이 아니라 public intake staging 경로에 저장되었고, 관리자가 제출 원문과 내부 검토용 preview를 확인합니다.
+                    응답은 운영 테이블이 아니라 public intake staging 경로에 저장되었고, 관리자가 제출 원문과 내부 검토용 응답 경향 preview를 확인합니다.
                   </p>
                   <p className="text-xs text-emerald-100/80">
                     응답자 이름: {respondentNameValue}
@@ -408,9 +408,9 @@ export default function PublicIntakePage({ token }) {
 
             <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
               <div className="flex flex-col gap-2">
-                <p className="text-sm font-semibold text-slate-100">응답 방향 요약</p>
+                <p className="text-sm font-semibold text-slate-100">검토용 응답 경향 요약</p>
                 <p className="text-xs leading-5 text-slate-400">
-                  아래 요약은 점수나 등급이 아니라, 각 문항에서 어느 방향을 선택했는지 보여주는 가벼운 확인용입니다.
+                  아래 요약은 점수, 등급, 역할 적합 판정이 아니라 각 문항에서 어느 방향을 선택했는지 보여주는 확인용입니다.
                 </p>
               </div>
               <div className="mt-5 space-y-3">
@@ -437,7 +437,7 @@ export default function PublicIntakePage({ token }) {
             <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
               <p className="text-sm font-semibold text-slate-100">AI/AX 작업 방식 응답</p>
               <p className="mt-1 text-xs leading-5 text-slate-400">
-                아래 내용은 평가나 등급이 아니라, 팀 기준선 검증을 위한 self observation 원문입니다.
+                아래 내용은 평가, 등급, 역할 적합 판단이 아니라 팀 기준선 검증을 위한 self observation 원문입니다.
               </p>
               <div className="mt-4 space-y-3">
                 {axObservations.map((item) => (
@@ -520,7 +520,7 @@ export default function PublicIntakePage({ token }) {
                   <div>
                     <p className="text-sm font-semibold text-slate-100">AI/AX 작업 방식</p>
                     <p className="mt-1 text-xs text-slate-400">
-                      조직별 AX 기준선을 만들기 위한 self observation입니다. 점수화가 아니라 실제 업무 신호를 수집합니다.
+                      조직별 AX 기준선을 만들기 위한 self observation입니다. 점수화나 역할 판정이 아니라 실제 업무 신호를 수집합니다.
                     </p>
                   </div>
                   <p className="text-xs text-slate-400">{AX_CAPABILITY_ITEMS.length}문항</p>
@@ -696,7 +696,7 @@ export default function PublicIntakePage({ token }) {
                     className="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-400"
                   />
                   <span>
-                    본인은 이름, 설문 응답, 스킬 정보, AI/AX 작업 방식 응답이 SynergyLab 운영 검토용 staging 데이터로 저장되고, 운영 점수에는 자동 반영되지 않는다는 점을 이해했습니다.
+                    본인은 이름, 설문 응답, 스킬 정보, AI/AX 작업 방식 응답이 SynergyLab 운영 검토용 staging 데이터로 저장되고, 운영 점수나 자동 판단에는 반영되지 않는다는 점을 이해했습니다.
                   </span>
                 </label>
                 {submitStatus && (
@@ -706,7 +706,7 @@ export default function PublicIntakePage({ token }) {
                 )}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-slate-500">
-                    제출 후 관리자는 원문과 내부 검토용 preview를 함께 확인합니다.
+                    제출 후 관리자는 원문과 내부 검토용 응답 경향 preview를 함께 확인합니다.
                   </p>
                   <button
                     type="button"

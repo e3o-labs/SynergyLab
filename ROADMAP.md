@@ -108,6 +108,8 @@
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
 ## Status (2026-05-19)
+- FDE/Internal MVP: 내부 구성원 대상 MVP에서 역할 추천을 "신뢰 가능한 advisory"로 올리기 위한 최소 gate를 추가했다. 이 gate는 reviewer A/B project classification, misuse-risk feedback, closed pilot role-fit observation을 자동 요약해 `no_go`/`conditional_internal_advisory`/`go_internal_advisory`로 판정하며, 현재 blank reviewer data 기준 report는 `no_go`이다. public release/HR/자동 배정/운영 `matrix_scores`와는 계속 분리한다 (`docs/plans/internal-member-mvp-reliability-gate-2026-06-30.md`, `scripts/ops/summarize-fde-review-gate.mjs`, `docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`).
+- WG-2: public intake와 일반 사용자 제출 완료 화면의 문구를 보수화해 결과를 `검토용 응답 경향/staging preview`로 표시하고, 운영 점수/자동 판단/역할 적합 판정이 아님을 명시했다 (`demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`).
 - FDE: 관리자 콘솔 실제 팀 관리 패널에 `project classification + role deployment advisory` runtime v0을 추가. 6개 프로젝트 축과 선택 팀의 역할 신호로 Type A-F, 필수/보강 역할, 역할 공백을 preview-only로 보여주며 DB 저장, public intake 확장, participant-facing FDE 라벨, 자동 역할 배정, 운영 `matrix_scores` 동기화는 계속 금지 (`demo/src/SynergyLabDashboard.jsx`, `demo/src/lib/fdeRoleAdvisory.js`, `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`).
 - FDE: L1 human/domain review 실행 준비를 위해 reviewer A/B용 프로젝트 분류 CSV, misuse-risk CSV, closed human pilot reviewer-only role-fit observation working copy, review summary template을 작성. 실제 reviewer 판단값은 아직 미수집이며, 작성 파일은 독립 리뷰 입력용이다 (`docs/reviews/fde-project-classification-reviewer-a-v1-2026-05-19.csv`, `docs/reviews/fde-project-classification-reviewer-b-v1-2026-05-19.csv`, `docs/reviews/fde-role-fit-observation-review-v1-closed-human-pilot-2026-05-19.csv`, `docs/reviews/fde-role-deployment-review-summary-template-v1-2026-05-19.md`).
 - FDE: 역할 정의/평가 프레임/프로젝트 배치 매트릭스 문서를 현재 SynergyLab 구조에 적용하기 위한 분석을 완료. 결론은 `project classification + role deployment advisory`부터 문서/파일럿으로 시작하고, public intake 확장과 운영 점수 반영은 보류 (`docs/plans/fde-project-application-analysis-2026-05-18.md`).
@@ -168,6 +170,7 @@
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
 ## Next (2026-05-19 우선순위)
+- FDE/Internal MVP/P0: `node scripts/ops/summarize-fde-review-gate.mjs --output docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`를 기준으로 reviewer CSV와 role-fit observation 수집 상태를 매일 갱신하고, `conditional_internal_advisory` 이상이 되기 전에는 내부 역할 추천을 데모/검토용으로만 유지
 - FDE/P1: reviewer A/B working copy를 실제 human/domain reviewer에게 전달하고 독립 작성값 수집
 - FDE/P1: 수집된 reviewer CSV를 `fde-role-deployment-review-summary-template-v1-2026-05-19.md`에 통합해 Type A~F disagreement/high-risk 항목 정리
 - FDE/Pilot/P1: closed human pilot 실행 시 `fde-role-fit-observation-review-v1-closed-human-pilot-2026-05-19.csv`만 reviewer-only로 사용하고 participant-facing output과 계속 분리
@@ -176,7 +179,6 @@
 - WG-2/P1: public intake 운영 유지점검: Supabase `ACTIVE_HEALTHY`, Vercel 배포 접근성, Edge Function JWT-free resolve를 pilot 초대 전후로 재확인
 - WG-2/P2: 설문 전달 자동화가 필요해질 경우 email/SMS/Kakao/Slack 발송, bulk dispatch, delivery receipt tracking을 public intake와 별도 단계로 설계
 - AEB/P1: 설문 v1.1 메타데이터 리뷰 계속: public intake에는 표시용 `prompt_text`/해석 주의문만 반영했고, weight/score_direction은 아직 운영 점수에 연결하지 않음
-- WG-2/P1: 설문 해석 보수화: 개인/공개 결과를 "자동 판단"이 아니라 "응답 경향"으로 고정하고 Guardian/Explorer 양쪽 가치 설명 유지
 - AEB/P1: v1.2 content validity review 실행: 최소 2명 리뷰어 독립 채점, 로그 통합, accept/revise/reject/needs_more_review 결정
 - AEB/P1: AI pre-review 실행 준비: protocol v1 기준으로 실행 방식 선택, selected persona 기록 방식 결정, 27개 문항 5-role synthetic review 실행 준비
 - AEB/P1: `team_contribution_balance` 리뷰 실행: mapping/rating template을 리뷰어별로 복제해 최소 2명 이상 독립 검토

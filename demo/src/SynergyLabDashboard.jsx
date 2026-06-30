@@ -2076,7 +2076,7 @@ export default function SynergyLabDashboard() {
                 score: surveyScore,
                 submittedAt: new Date().toISOString(),
             });
-            setSurveyStatus({ type: 'success', message: '설문 제출 완료. 결과 카드에서 확인하세요.' });
+            setSurveyStatus({ type: 'success', message: '설문 제출 완료. 검토용 응답 경향 카드에서 확인하세요.' });
         } catch (err) {
             setSurveyStatus({ type: 'error', message: `제출 실패: ${err.message}` });
         }
@@ -2126,7 +2126,7 @@ export default function SynergyLabDashboard() {
                 score: skillScore,
                 submittedAt: new Date().toISOString(),
             });
-            setSkillStatus({ type: 'success', message: '스킬 제출 완료. 결과 카드에서 확인하세요.' });
+            setSkillStatus({ type: 'success', message: '스킬 제출 완료. 검토용 응답 경향 카드에서 확인하세요.' });
         } catch (err) {
             setSkillStatus({ type: 'error', message: `제출 실패: ${err.message}` });
         }
@@ -2788,7 +2788,7 @@ VITE_SUPABASE_ANON_KEY=
                                 ))}
                             </div>
                             <div className="mt-4 flex items-center justify-between gap-3">
-                                <span className="text-sm text-slate-500">결과는 제출 후 결과 카드에서 확인됩니다.</span>
+                                <span className="text-sm text-slate-500">응답 경향은 제출 후 검토용 카드에서 확인됩니다.</span>
                                 <button
                                     onClick={submitSurvey}
                                     className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 rounded text-sm font-semibold"
@@ -2838,7 +2838,7 @@ VITE_SUPABASE_ANON_KEY=
                                 + 스킬 추가
                             </button>
                             <div className="mt-4 flex items-center justify-between gap-3">
-                                <span className="text-sm text-slate-500">결과는 제출 후 결과 카드에서 확인됩니다.</span>
+                                <span className="text-sm text-slate-500">응답 경향은 제출 후 검토용 카드에서 확인됩니다.</span>
                                 <button
                                     onClick={submitSkills}
                                     className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded text-sm font-semibold"
@@ -2857,26 +2857,26 @@ VITE_SUPABASE_ANON_KEY=
                     {hasSubmittedSelfResult && (
                     <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
                         <div className="flex flex-col gap-2 mb-4">
-                            <h3 className="font-bold text-lg text-slate-100">제출 완료 결과</h3>
+                            <h3 className="font-bold text-lg text-slate-100">제출 완료 응답 경향</h3>
                             <p className="text-xs text-slate-400">
-                                아래 결과는 현재 입력값이 아니라 마지막으로 제출된 값을 기준으로 표시됩니다. 왼쪽/오른쪽은 서로 다른 성향 방향일 뿐, 좋고 나쁨을 뜻하지 않습니다.
+                                아래 값은 현재 입력값이 아니라 마지막으로 제출된 검토용 preview입니다. 운영 점수나 적합도 판정이 아니며, 왼쪽/오른쪽은 서로 다른 성향 방향일 뿐 좋고 나쁨을 뜻하지 않습니다.
                             </p>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
                             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3">
-                                <p className="text-[11px] uppercase tracking-[0.24em] text-emerald-200/80">Submitted Y</p>
+                                <p className="text-[11px] uppercase tracking-[0.24em] text-emerald-200/80">Y Response Trend</p>
                                 <p className="mt-2 text-2xl font-bold text-emerald-300">
-                                    {submittedSurveyResult ? `${submittedSurveyResult.score}점` : '미제출'}
+                                    {submittedSurveyResult ? `${submittedSurveyResult.score}/100` : '미제출'}
                                 </p>
                                 <p className="mt-1 text-xs text-slate-400">
                                     {submittedSurveyResult ? `설문 제출: ${formatDateTime(submittedSurveyResult.submittedAt)}` : '설문 제출 후 표시'}
                                 </p>
                             </div>
                             <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3">
-                                <p className="text-[11px] uppercase tracking-[0.24em] text-indigo-200/80">Submitted X</p>
+                                <p className="text-[11px] uppercase tracking-[0.24em] text-indigo-200/80">X Skill Preview</p>
                                 <p className="mt-2 text-2xl font-bold text-indigo-300">
-                                    {submittedSkillResult ? `${submittedSkillResult.score}점` : '미제출'}
+                                    {submittedSkillResult ? `${submittedSkillResult.score}/100` : '미제출'}
                                 </p>
                                 <p className="mt-1 text-xs text-slate-400">
                                     {submittedSkillResult ? `스킬 제출: ${formatDateTime(submittedSkillResult.submittedAt)}` : '스킬 제출 후 표시'}
