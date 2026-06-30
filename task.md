@@ -1,6 +1,7 @@
 # task
 
 ## now (2026-05-19 기준)
+- [Internal Beta/P0] 다음 작업 목표를 내부 구성원 대상 `internal_beta_01_2026_07`로 고정: 5-10명 내부 베타를 public release/검증 완료가 아니라 evidence-collection run으로 정의하고, FDE advisory는 reliability gate가 `conditional_internal_advisory` 이상일 때만 내부 회의 참고로 사용하도록 범위/진입조건/No-Go/일정표를 명시 (`docs/plans/internal-beta-test-01-2026-06-30.md`)
 - [FDE/Internal MVP/P0] FDE internal MVP gate 자동화 검증 완료: `test:fde-gate` PASS, `qa:fast` PASS, 실제 reviewer data 기준 gate는 `no_go`, `qa:smoke`는 현재 로컬 `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` 미설정으로 `qa:rls`에서 중단 (`docs/reports/fde-internal-mvp-gate-automation-verification-2026-06-30.md`)
 - [FDE/Internal MVP/P0] FDE internal MVP reliability gate CLI 회귀 테스트 추가: synthetic 임시 CSV fixture로 `go_internal_advisory`와 `no_go` 경로를 검증하고 `qa:fast`에 포함. 실제 reviewer evidence를 대체하지 않으며 판정 로직 회귀만 확인 (`scripts/ops/summarize-fde-review-gate.test.mjs`, `demo/package.json`)
 - [FDE/Internal MVP/P0] 내부 구성원 대상 MVP에서 역할 추천을 "검증 완료"가 아니라 "신뢰 가능한 internal advisory"로 격상하기 위한 최소 gate와 자동 요약 스크립트 추가. reviewer A/B project classification, misuse-risk feedback, closed pilot role-fit observation을 `no_go`/`conditional_internal_advisory`/`go_internal_advisory`로 판정하며, 현재 blank reviewer data 기준 report는 `no_go`. public release/HR/자동 배정/운영 `matrix_scores`와 분리 (`docs/plans/internal-member-mvp-reliability-gate-2026-06-30.md`, `scripts/ops/summarize-fde-review-gate.mjs`, `docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`)
@@ -46,6 +47,7 @@
 - [운영/P0] 세션 시작 시 멀티에이전트 Go/No-Go 판정 기록 운영
 
 ## next
+- [Internal Beta/P0] D0 readiness 실행: Supabase service env 복구 또는 최신 deployment verification substitute 첨부 후 `qa:public-intake-preflight`, `qa:public-intake`, 가능 시 `qa:smoke`를 재검증하고 내부 참가자 `p01`-`p05` private roster를 확정
 - [FDE/Internal MVP/P0] `scripts/ops/summarize-fde-review-gate.mjs`로 현재 reviewer CSV 상태를 report로 생성하고, reviewer A/B 작성값 + closed pilot role-fit 관찰값을 채운 뒤 `conditional_internal_advisory` 이상인지 재판정
 - [FDE/P1] reviewer A/B working copy를 실제 human/domain reviewer에게 전달하고 독립 작성값 수집
 - [FDE/P1] 수집된 reviewer CSV를 summary template에 통합해 Type A~F disagreement/high-risk 항목 정리

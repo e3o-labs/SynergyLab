@@ -108,6 +108,7 @@
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
 ## Status (2026-05-19)
+- Internal Beta: 다음 목표를 `internal_beta_01_2026_07`로 고정했다. 이 실행은 내부 구성원 5-10명 대상 evidence-collection beta이며 public release, HR/성과평가, 자동 역할 배정, 추천 정확도 검증 완료가 아니다. D0-D5 실행계획, entry gate, No-Go, private/committed evidence 경계를 별도 계획으로 정리했다 (`docs/plans/internal-beta-test-01-2026-06-30.md`).
 - FDE/Internal MVP: 내부 구성원 대상 MVP에서 역할 추천을 "신뢰 가능한 advisory"로 올리기 위한 최소 gate를 추가했다. 이 gate는 reviewer A/B project classification, misuse-risk feedback, closed pilot role-fit observation을 자동 요약해 `no_go`/`conditional_internal_advisory`/`go_internal_advisory`로 판정하며, 현재 blank reviewer data 기준 report는 `no_go`이다. public release/HR/자동 배정/운영 `matrix_scores`와는 계속 분리한다 (`docs/plans/internal-member-mvp-reliability-gate-2026-06-30.md`, `scripts/ops/summarize-fde-review-gate.mjs`, `docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`).
 - WG-2: public intake와 일반 사용자 제출 완료 화면의 문구를 보수화해 결과를 `검토용 응답 경향/staging preview`로 표시하고, 운영 점수/자동 판단/역할 적합 판정이 아님을 명시했다 (`demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`).
 - FDE: 관리자 콘솔 실제 팀 관리 패널에 `project classification + role deployment advisory` runtime v0을 추가. 6개 프로젝트 축과 선택 팀의 역할 신호로 Type A-F, 필수/보강 역할, 역할 공백을 preview-only로 보여주며 DB 저장, public intake 확장, participant-facing FDE 라벨, 자동 역할 배정, 운영 `matrix_scores` 동기화는 계속 금지 (`demo/src/SynergyLabDashboard.jsx`, `demo/src/lib/fdeRoleAdvisory.js`, `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`).
@@ -170,6 +171,7 @@
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
 ## Next (2026-05-19 우선순위)
+- Internal Beta/P0: `internal_beta_01_2026_07` D0 readiness부터 실행. Supabase service env 복구 또는 최신 deployment verification substitute를 붙인 뒤 `qa:public-intake-preflight`, `qa:public-intake`, 가능 시 `qa:smoke`를 재검증하고 내부 참가자 `p01`-`p05` roster를 private working copy로 확정
 - FDE/Internal MVP/P0: `node scripts/ops/summarize-fde-review-gate.mjs --output docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`를 기준으로 reviewer CSV와 role-fit observation 수집 상태를 매일 갱신하고, `conditional_internal_advisory` 이상이 되기 전에는 내부 역할 추천을 데모/검토용으로만 유지
 - FDE/P1: reviewer A/B working copy를 실제 human/domain reviewer에게 전달하고 독립 작성값 수집
 - FDE/P1: 수집된 reviewer CSV를 `fde-role-deployment-review-summary-template-v1-2026-05-19.md`에 통합해 Type A~F disagreement/high-risk 항목 정리

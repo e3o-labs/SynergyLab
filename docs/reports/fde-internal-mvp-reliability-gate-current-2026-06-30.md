@@ -1,6 +1,6 @@
 # FDE Internal MVP Reliability Gate Report
 
-Generated at: 2026-06-30T14:47:44.847Z
+Generated at: 2026-06-30T14:57:17.791Z
 
 ## Decision
 
