@@ -491,7 +491,7 @@ export default function PublicIntakePage({ token }) {
               <div className="rounded-3xl border border-white/10 bg-slate-900/75 p-6 text-sm text-slate-300">
                 <p className="font-semibold text-slate-100">제출 항목</p>
                 <ul className="mt-4 space-y-2 leading-6">
-                  <li>이름 1개</li>
+                  <li>이름/코드 1개</li>
                   <li>성향 설문 {questions.length}문항</li>
                   <li>스킬 3개 이상</li>
                   <li>AI/AX 작업 방식 self observation</li>
@@ -504,15 +504,18 @@ export default function PublicIntakePage({ token }) {
               <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
                 <p className="text-sm font-semibold text-slate-100">응답자 정보</p>
                 <label className="mt-4 block text-sm">
-                  이름
+                  이름(안내받은 코드)
                   <input
                     value={respondentName}
                     onChange={(event) => setRespondentName(event.target.value)}
                     className="mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 outline-none transition focus:border-cyan-400"
-                    placeholder="홍길동"
+                    placeholder="selim1"
                     maxLength={80}
                   />
                 </label>
+                <p className="mt-2 text-xs text-slate-500">
+                  실명이 아니라 안내받은 코드(예: selim1)를 입력하세요.
+                </p>
               </section>
 
               <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
@@ -696,7 +699,7 @@ export default function PublicIntakePage({ token }) {
                     className="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-400"
                   />
                   <span>
-                    본인은 이름, 설문 응답, 스킬 정보, AI/AX 작업 방식 응답이 SynergyLab 운영 검토용 staging 데이터로 저장되고, 운영 점수나 자동 판단에는 반영되지 않는다는 점을 이해했습니다.
+                    본인은 이름, 설문 응답, 스킬 정보, AI/AX 작업 방식 응답이 팀 구성 및 협업 방식 검토를 위한 staging 데이터로 저장되고, 운영 점수나 자동 판단에는 반영되지 않는다는 점을 이해했습니다.
                   </span>
                 </label>
                 {submitStatus && (
