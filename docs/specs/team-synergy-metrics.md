@@ -63,8 +63,15 @@ MVP 단계에서는 대시보드/팀 시뮬레이터에서 **프론트 계산**�
 
 ---
 
-### 3-3) 심리적 안전 프록시 (psychological_safety_proxy)
+### 3-3) 성향 응집(추정) 지표 (psychological_safety_proxy)
 성향(Y) 점수의 **분산이 낮을수록** 높게 평가.
+
+**명칭/해석 주의 (2026-07-09 보수화)**
+- 이 지표는 성향 분산 기반 **응집도 추정치**이며, 심리적 안전감(Edmondson: 대인 리스크를 감수해도 안전하다는 팀 차원의 믿음)의 직접 측정이 아니다.
+- 성향 동질성이 높다고 심리적 안전감이 높은 것은 아니며, 오히려 집단사고(groupthink) 위험이 커질 수 있다.
+- UI/리포트 표기 명칭은 **성향 응집(추정)** 을 사용한다. `심리적 안전`이라는 명칭은 사용하지 않는다.
+- JSON/DB 키 `psychological_safety_proxy`는 운영 적용된 v1.1 스키마 호환을 위해 유지하고, **v1.2 스키마 변경 시 `trait_cohesion_proxy`로 개명**한다 (미적용 v1.2 draft에 반영: `docs/specs/team-synergy-report-v1-2-conservative-draft-2026-03-03.sql` 적용 시점에 함께 처리).
+- 산식 위치: `demo/src/lib/teamSynergyMetrics.js` (`computeTeamSynergy`), 유닛 테스트 `demo/src/lib/teamSynergyMetrics.test.mjs`.
 
 1. 평균 `meanY`
 2. 표준편차 `stdDevY`

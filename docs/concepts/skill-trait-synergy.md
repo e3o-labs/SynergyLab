@@ -25,12 +25,15 @@
 - 따라서 “능력은 뛰어나지만 팀에 안 맞는 사람”을 식별할 수 있습니다.
 
 ### B. 성향 축(Work Trait) 이론
-- **Big 5 / HEXACO** 기반
-- 성향은 **Guardian(안정/수호)** ↔ **Explorer(진취/개척)** 스펙트럼으로 정의
+- Big 5 / HEXACO 등 성향 이론을 **참고 배경**으로 하되, 검증된 Big Five 척도의 구현이 아님
+- Y축은 자체 정의한 **업무 선호 지표**로, **Guardian(안정/수호)** ↔ **Explorer(진취/개척)** 단일 스펙트럼으로 표시
+- Big Five는 5개 독립 요인 모델이므로 본 단일축을 Big Five 점수로 해석하지 않음 (`docs/reviews/survey-theory-scoring-review-2026-04-21.md` 결정 반영)
+- 구성개념별(domain) 하위 점수는 AEB 측정 모델(`docs/specs/algorithm-evidence-measurement-model-v1.md`)에서 별도 관리
 
 ### C. 팀 시너지 이론
-- **Belbin 팀 역할 이론**: 역할 분포 편중 방지
-- **Google Project Aristotle**: 심리적 안전감이 팀 성과의 핵심
+- **Belbin 팀 역할 이론**: 역할 분포 편중 방지 (라이선스 문제로 직접 구현하지 않고 자체 `team_contribution_balance` 모델로 일반화)
+- **Google Project Aristotle**: 심리적 안전감이 팀 성과의 핵심이라는 문제의식 차용
+- 단, 현재 지표의 `psychological_safety_proxy`(성향 분산 기반)는 심리적 안전감(Edmondson)의 **직접 측정이 아니며**, UI/문서에서는 **성향 응집(추정)** 으로 표기한다. 키 개명(`trait_cohesion_proxy`)은 v1.2 스키마 변경 시 적용 예정
 
 ---
 

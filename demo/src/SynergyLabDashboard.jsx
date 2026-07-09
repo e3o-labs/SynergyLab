@@ -58,6 +58,7 @@ import {
     FDE_ROLE_DEFINITIONS,
     buildFdeRoleAdvisory,
 } from './lib/fdeRoleAdvisory.js';
+import { clampPercent, computeTeamSynergy, TEAM_SYNERGY_METRIC_LABELS } from './lib/teamSynergyMetrics.js';
 
 // --- 1. Data Shape ---
 // 실제 DB에서 가져올 데이터 구조입니다.
@@ -69,11 +70,6 @@ const DEFAULT_STATS = {
     comm: 50,
     docs: 50,
     speed: 50,
-};
-
-const clampPercent = (value) => {
-    if (Number.isNaN(value) || value === null || value === undefined) return 0;
-    return Math.max(0, Math.min(100, Math.round(value)));
 };
 
 const buildStatsFromScores = (xScore, yScore) => {
@@ -179,13 +175,6 @@ const MATRIX_DISPLAY_OPTIONS = [
     { value: 'weighted_mix', label: 'Weighted mix' },
     { value: 'manager_only', label: 'Manager only' },
 ];
-const TEAM_SYNERGY_WARNING_METRIC_LABELS = {
-    score_total: '총점',
-    balance_index: '분면 균형',
-    role_diversity: '역할 다양성',
-    psychological_safety_proxy: '심리적 안전',
-    avg_y: '평균 성향(Y)',
-};
 const TEAM_SYNERGY_WARNING_SEVERITY_LABELS = {
     high: '높음',
     medium: '중간',
@@ -1710,164 +1699,14 @@ export default function SynergyLabDashboard() {
         });
     };
 
-    // 팀 밸런스 계산
-    const teamStats = useMemo(() => {
-        if (team.length === 0) return { avgX: 0, avgY: 0, count: 0 };
-        const sumX = team.reduce((acc, cur) => acc + cur.x, 0);
-        const sumY = team.reduce((acc, cur) => acc + cur.y, 0);
-        return {
-            avgX: Math.round(sumX / team.length),
-            avgY: Math.round(sumY / team.length),
-            count: team.length
-        };
-    }, [team]);
+    const teamSynergy = useMemo(() => computeTeamSynergy(team), [team]);
 
-    const teamSynergy = useMemo(() => {
-        const count = team.length;
-        if (count === 0) {
-            return {
-                scoreTotal: 0,
-                balanceIndex: 0,
-                roleDiversity: 0,
-                psychSafety: 0,
-                avgX: 0,
-                avgY: 0,
-                stdDevY: 0,
-                warnings: [],
-                insightSummary: '팀 멤버가 없어 시너지 리포트를 생성할 수 없습니다.',
-                quadrant: { q1: 0, q2: 0, q3: 0, q4: 0 },
-            };
-        }
-
-        const quadrant = { q1: 0, q2: 0, q3: 0, q4: 0 };
-        const roleCounts = {};
-        const yValues = [];
-
-        team.forEach((member) => {
-            const x = Number(member.x || 0);
-            const y = Number(member.y || 0);
-            if (x >= 50 && y >= 50) quadrant.q1 += 1;
-            else if (x < 50 && y >= 50) quadrant.q2 += 1;
-            else if (x < 50 && y < 50) quadrant.q3 += 1;
-            else quadrant.q4 += 1;
-
-            const role = (member.role || 'Unknown').trim() || 'Unknown';
-            roleCounts[role] = (roleCounts[role] || 0) + 1;
-            yValues.push(y);
-        });
-
-        const ideal = count / 4;
-        const variance = (['q1', 'q2', 'q3', 'q4'].reduce((acc, key) => {
-            const diff = quadrant[key] - ideal;
-            return acc + diff * diff;
-        }, 0)) / 4;
-        const maxVariance = (3 / 16) * count * count;
-        const balanceIndex = count < 2 || maxVariance === 0
-            ? 0
-            : clampPercent(100 * (1 - variance / maxVariance));
-
-        const roleKeys = Object.keys(roleCounts);
-        const roleDiversity = count < 2 || roleKeys.length === 0
-            ? 0
-            : (() => {
-                const simpson = 1 - roleKeys.reduce((acc, role) => {
-                    const p = roleCounts[role] / count;
-                    return acc + p * p;
-                }, 0);
-                const maxSimpson = 1 - (1 / count);
-                return maxSimpson > 0 ? clampPercent(100 * (simpson / maxSimpson)) : 0;
-            })();
-
-        const meanY = yValues.reduce((acc, value) => acc + value, 0) / count;
-        const varianceY = yValues.reduce((acc, value) => acc + Math.pow(value - meanY, 2), 0) / count;
-        const stdDevY = Math.sqrt(varianceY);
-        const psychSafety = clampPercent(100 * (1 - Math.min(1, stdDevY / 50)));
-
-        const scoreTotal = clampPercent(
-            (balanceIndex * 0.4) + (roleDiversity * 0.3) + (psychSafety * 0.3)
-        );
-        const warnings = [];
-        if (scoreTotal < 40) {
-            warnings.push({
-                warning_id: 'W_SCORE_TOTAL_LOW',
-                severity: 'high',
-                metric_key: 'score_total',
-                message: '총합 점수가 낮습니다. 팀 구성 재설계가 필요합니다.',
-                suggested_action: '분면/역할 편중을 함께 점검하고 최소 1개 축부터 보강하세요.',
-            });
-        }
-        if (balanceIndex < 40) {
-            warnings.push({
-                warning_id: 'W_BALANCE_LOW',
-                severity: 'high',
-                metric_key: 'balance_index',
-                message: '분면 편중이 큽니다. 특정 유형에 인원이 몰려 있습니다.',
-                suggested_action: '부족한 분면 유형을 1명 이상 보강하세요.',
-            });
-        }
-        if (roleDiversity < 40) {
-            warnings.push({
-                warning_id: 'W_ROLE_DIVERSITY_LOW',
-                severity: 'medium',
-                metric_key: 'role_diversity',
-                message: '역할 다양성이 낮아 단일 직군 의존 리스크가 있습니다.',
-                suggested_action: '다른 직무/역할을 보강해 역할 다양성을 높이세요.',
-            });
-        }
-        if (psychSafety < 40) {
-            warnings.push({
-                warning_id: 'W_PSYCH_SAFETY_LOW',
-                severity: 'medium',
-                metric_key: 'psychological_safety_proxy',
-                message: '성향 분산이 커 협업 마찰 위험이 있습니다.',
-                suggested_action: '의사소통 규칙과 협업 방식 정렬 세션을 수행하세요.',
-            });
-        }
-        if (meanY > 70) {
-            warnings.push({
-                warning_id: 'W_TRAIT_BIAS_HIGH',
-                severity: 'medium',
-                metric_key: 'avg_y',
-                message: '진취 성향 편중이 높습니다.',
-                suggested_action: '안정성 강점을 가진 역할을 보강해 리스크를 상쇄하세요.',
-            });
-        }
-        if (meanY < 30) {
-            warnings.push({
-                warning_id: 'W_TRAIT_BIAS_LOW',
-                severity: 'medium',
-                metric_key: 'avg_y',
-                message: '보수 성향 편중이 높습니다.',
-                suggested_action: '실험/탐색 성향 역할을 보강해 변화 대응력을 높이세요.',
-            });
-        }
-
-        let insightSummary = '현재 지표상 균형이 양호합니다. 신규 개발과 운영 업무를 함께 검토할 수 있는 구성입니다.';
-        if (balanceIndex < 40) {
-            insightSummary = '분면 편중이 큽니다. 부족한 분면 유형을 최소 1명 이상 보강하세요.';
-        } else if (roleDiversity < 40) {
-            insightSummary = '역할 다양성이 낮습니다. 직무 분포를 보강해 단일 역할 의존도를 낮추세요.';
-        } else if (psychSafety < 40) {
-            insightSummary = '성향 분산이 큽니다. 협업 규칙을 명확히 해 팀 마찰을 줄이세요.';
-        } else if (meanY > 70) {
-            insightSummary = '진취 성향이 높습니다. 안정성 역할 보강 시 실행 균형이 좋아집니다.';
-        } else if (meanY < 30) {
-            insightSummary = '안정 성향이 높습니다. 탐색 성향 보강 시 혁신 여지가 커집니다.';
-        }
-
-        return {
-            scoreTotal,
-            balanceIndex,
-            roleDiversity,
-            psychSafety,
-            avgX: teamStats.avgX,
-            avgY: Number(meanY.toFixed(2)),
-            stdDevY: Number(stdDevY.toFixed(2)),
-            warnings,
-            insightSummary,
-            quadrant,
-        };
-    }, [team, teamStats.avgX]);
+    // 팀 밸런스 표시값: 시너지 계산과 동일한 소스에서 파생해 표시 불일치를 방지
+    const teamStats = {
+        avgX: teamSynergy.avgX,
+        avgY: Math.round(teamSynergy.avgY),
+        count: team.length,
+    };
 
     const synergyTone = teamSynergy.scoreTotal >= 70
         ? 'text-emerald-400'
@@ -2632,7 +2471,7 @@ VITE_SUPABASE_ANON_KEY=
 
                                 <div className="space-y-2 text-[11px] text-slate-400">
                                     <div className="flex items-center justify-between">
-                                        <span>분면 균형</span>
+                                        <span>{TEAM_SYNERGY_METRIC_LABELS.balance_index}</span>
                                         <span className="text-slate-200">{teamSynergy.balanceIndex}점</span>
                                     </div>
                                     <div className="w-full bg-slate-800 h-1.5 rounded-full">
@@ -2640,7 +2479,7 @@ VITE_SUPABASE_ANON_KEY=
                                     </div>
 
                                     <div className="flex items-center justify-between">
-                                        <span>역할 다양성</span>
+                                        <span>{TEAM_SYNERGY_METRIC_LABELS.role_diversity}</span>
                                         <span className="text-slate-200">{teamSynergy.roleDiversity}점</span>
                                     </div>
                                     <div className="w-full bg-slate-800 h-1.5 rounded-full">
@@ -2648,7 +2487,7 @@ VITE_SUPABASE_ANON_KEY=
                                     </div>
 
                                     <div className="flex items-center justify-between">
-                                        <span>심리적 안전(추정)</span>
+                                        <span>{TEAM_SYNERGY_METRIC_LABELS.psychological_safety_proxy}</span>
                                         <span className="text-slate-200">{teamSynergy.psychSafety}점</span>
                                     </div>
                                     <div className="w-full bg-slate-800 h-1.5 rounded-full">
@@ -3940,19 +3779,19 @@ VITE_SUPABASE_ANON_KEY=
                                                 <div className="space-y-3">
                                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
                                                         <div className="bg-slate-800 border border-slate-700 rounded px-2 py-2">
-                                                            <p className="text-slate-400">총점</p>
+                                                            <p className="text-slate-400">{TEAM_SYNERGY_METRIC_LABELS.score_total}</p>
                                                             <p className="text-slate-100 font-semibold">{adminTeamReportScore.score_total ?? 0}점</p>
                                                         </div>
                                                         <div className="bg-slate-800 border border-slate-700 rounded px-2 py-2">
-                                                            <p className="text-slate-400">분면 균형</p>
+                                                            <p className="text-slate-400">{TEAM_SYNERGY_METRIC_LABELS.balance_index}</p>
                                                             <p className="text-slate-100 font-semibold">{adminTeamReportScore.balance_index ?? 0}점</p>
                                                         </div>
                                                         <div className="bg-slate-800 border border-slate-700 rounded px-2 py-2">
-                                                            <p className="text-slate-400">역할 다양성</p>
+                                                            <p className="text-slate-400">{TEAM_SYNERGY_METRIC_LABELS.role_diversity}</p>
                                                             <p className="text-slate-100 font-semibold">{adminTeamReportScore.role_diversity ?? 0}점</p>
                                                         </div>
                                                         <div className="bg-slate-800 border border-slate-700 rounded px-2 py-2">
-                                                            <p className="text-slate-400">심리적 안전</p>
+                                                            <p className="text-slate-400">{TEAM_SYNERGY_METRIC_LABELS.psychological_safety_proxy}</p>
                                                             <p className="text-slate-100 font-semibold">{adminTeamReportScore.psychological_safety_proxy ?? 0}점</p>
                                                         </div>
                                                     </div>
@@ -3994,7 +3833,7 @@ VITE_SUPABASE_ANON_KEY=
                                                                     <p className="text-slate-400">
                                                                         지표:
                                                                         {' '}
-                                                                        {TEAM_SYNERGY_WARNING_METRIC_LABELS[warning.metric_key] ?? warning.metric_key ?? '-'}
+                                                                        {TEAM_SYNERGY_METRIC_LABELS[warning.metric_key] ?? warning.metric_key ?? '-'}
                                                                         {' '}
                                                                         (
                                                                         {formatMetricValue(getWarningMetricValue(adminTeamSynergyReport, warning.metric_key))}
