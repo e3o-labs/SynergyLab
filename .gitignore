@@ -4,3 +4,4 @@ demo/.env
 scripts/smoke/.env
 .worktrees/
 supabase/.temp/
+.private/

@@ -29,6 +29,32 @@ Notes:
 - This script also does not apply SQL changes.
 - Output includes SQL target preview strings to speed up manual review.
 
+## WG-3 tuning window comparison (loop closing)
+
+Compare a pre-change and post-change tuning recommendation report to judge whether an applied threshold/wording change actually improved feedback signals.
+
+```bash
+node scripts/ops/compare-team-synergy-tuning-windows.mjs \
+  --before docs/reports/team-synergy-tuning-recommendation-before.json \
+  --after docs/reports/team-synergy-tuning-recommendation-after.json \
+  --output docs/reports/team-synergy-tuning-window-comparison.json
+```
+
+Verdicts: `improved` / `regressed` / `unchanged` / `insufficient_data`.
+
+Options: `--min-samples <number>` (default 8), `--improvement-delta <ratio>` (default 0.05).
+
+Notes:
+- Both inputs must be reports from `analyze-team-synergy-feedback-log.mjs` (`wg3_tuning_recommendation_v1`).
+- `regressed` verdict recommends reviewing a rollback of the last change; the script itself never applies or reverts thresholds.
+- This closes the WG-3 loop: analyze -> candidates -> manual apply -> **compare windows** -> keep or roll back.
+
+Regression test (included in `qa:fast`):
+
+```bash
+npm --prefix demo run test:tuning-compare
+```
+
 ## FDE internal MVP reliability gate
 
 Summarize reviewer CSVs and closed-pilot role-fit observations into a non-destructive Go/No-Go report for internal member MVP use.

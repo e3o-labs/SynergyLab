@@ -28,11 +28,39 @@ jobs:
       - name: Run fast QA
         run: npm --prefix demo run qa:fast
 
+  # job-level if에서는 secrets 컨텍스트를 사용할 수 없으므로(워크플로 검증 오류),
+  # step-level env로 secret 존재 여부를 판별해 output으로 노출한다.
+  # fork PR/Dependabot 실행에는 repository secrets가 주입되지 않아 자연히 false가 된다.
+  check-secrets:
+    name: Check Smoke Secrets
+    runs-on: ubuntu-latest
+    outputs:
+      has-secrets: ${{ steps.check.outputs.has-secrets }}
+    steps:
+      - name: Detect required smoke secrets
+        id: check
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+          TEST_MANAGER_EMAIL: ${{ secrets.TEST_MANAGER_EMAIL }}
+          TEST_MANAGER_PASSWORD: ${{ secrets.TEST_MANAGER_PASSWORD }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ] \
+            && [ -n "$TEST_USER_EMAIL" ] && [ -n "$TEST_USER_PASSWORD" ] \
+            && [ -n "$TEST_MANAGER_EMAIL" ] && [ -n "$TEST_MANAGER_PASSWORD" ]; then
+            echo "has-secrets=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-secrets=false" >> "$GITHUB_OUTPUT"
+          fi
+
   smoke:
     name: RLS + Admin Smoke
-    needs: fast
+    needs: [fast, check-secrets]
     runs-on: ubuntu-latest
-    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == false)) && secrets.SUPABASE_URL != '' && secrets.SUPABASE_ANON_KEY != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' && secrets.TEST_USER_EMAIL != '' && secrets.TEST_USER_PASSWORD != '' && secrets.TEST_MANAGER_EMAIL != '' && secrets.TEST_MANAGER_PASSWORD != '' }}
+    if: ${{ needs.check-secrets.outputs.has-secrets == 'true' }}
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -71,3 +99,57 @@ jobs:
 
       - name: Run admin console smoke
         run: npm --prefix demo run qa:admin
+
+  # smoke가 secret 미설정으로 조용히 skip되면 required check가 무력화되므로,
+  # push/dispatch에서 secret 부재로 인한 skip은 명시적 실패로 처리한다.
+  # PR 이벤트(fork/Dependabot 포함)는 repository secrets가 없는 것이 정상이므로 통과시키고,
+  # fast 실패로 인한 skip은 fast의 실패 상태가 이미 원인을 보고하므로 중복 오진하지 않는다.
+  smoke-guard:
+    name: Smoke Guard
+    needs: [fast, check-secrets, smoke]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce smoke execution policy
+        env:
+          FAST_RESULT: ${{ needs.fast.result }}
+          SMOKE_RESULT: ${{ needs.smoke.result }}
+          HAS_SECRETS: ${{ needs.check-secrets.outputs.has-secrets }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          echo "fast: $FAST_RESULT, smoke: $SMOKE_RESULT, has-secrets: $HAS_SECRETS, event: $EVENT_NAME"
+          if [ "$SMOKE_RESULT" = "success" ]; then
+            exit 0
+          fi
+          if [ "$FAST_RESULT" != "success" ]; then
+            echo "Smoke skipped because the fast job did not succeed - see the fast job for the actual failure."
+            exit 0
+          fi
+          if [ "$SMOKE_RESULT" = "skipped" ]; then
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              echo "Pull request run without repository secrets (fork/Dependabot) - smoke skip is allowed."
+              exit 0
+            fi
+            echo "::error::Smoke was skipped on $EVENT_NAME because required secrets are missing (SUPABASE_*, TEST_*). Configure repository secrets."
+            exit 1
+          fi
+          echo "::error::Smoke job did not succeed (result: $SMOKE_RESULT)."
+          exit 1
+
+  # gitleaks-action@v2는 조직 저장소에서 GITLEAKS_LICENSE가 필요하므로
+  # MIT 라이선스인 gitleaks CLI를 직접 실행한다 (전체 git 이력 스캔).
+  secret-scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks CLI
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
+            detect --source /repo --no-banner --redact --exit-code 1

@@ -136,7 +136,8 @@ Survey delivery scope:
 ## Agent Governance
 - Policy: `.agent/agent.md`
 - QA workflow: `.agent/workflows/qa_workflow.md`
-- CI gate workflow: `.github/workflows/qa-gate.yml`
+- CI gate workflow: `.github/workflows/qa-gate.yml` (fast QA + smoke + smoke-guard + secret scan)
+- Release gate workflow (manual): `.github/workflows/release-gate.yml` (FDE reliability gate `--fail-on-no-go`)
 - Supabase functions: `supabase/functions/README.md`
 - Release docs: `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`
 

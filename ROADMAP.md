@@ -107,6 +107,14 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-07-09)
+- 평가: 서비스 종합 평가(이론/성능/하네스/발전형 루프)를 완료하고 P0~P2 개선 우선순위를 고정했다. 결론은 "검증 인프라는 성숙, 실제 인간 데이터는 0건, 게이트 `no_go`"이며 최우선 과제는 검증 실행 그 자체다 (`service-comprehensive-evaluation-2026-07-09.md`).
+- AEB: 이론 문서 정합화 완료. 개념서 Y축을 "Big 5/HEXACO 참고 배경 + 자체 업무 선호 지표"로 재규정하고, `psychological_safety_proxy`는 UI/문서 표기를 `성향 응집(추정)`으로 보수화했다. JSON/DB 키는 v1.1 호환 유지, `trait_cohesion_proxy` 개명은 v1.2 스키마 변경 시 적용한다 (`docs/concepts/skill-trait-synergy.md`, `docs/specs/team-synergy-metrics.md`).
+- WG-3: 팀 시너지 산식을 대시보드에서 순수 모듈로 분리하고(`demo/src/lib/teamSynergyMetrics.js`) 유닛 테스트를 추가했다. 지표 라벨/임계값/가중치가 이 모듈로 단일화되었고 `computeTeamSynergy`는 thresholds/weights 옵션 주입을 지원한다.
+- WG-3: 발전형 루프 마무리 단계로 임계값 변경 적용 전/후 튜닝 권고 리포트를 비교하는 비파괴 판정 스크립트(`improved`/`regressed`/`unchanged`/`insufficient_data`)를 추가했다 (`scripts/ops/compare-team-synergy-tuning-windows.mjs`).
+- WG-4: CI 강화. smoke secret 게이팅을 job-level `if`의 secrets 참조(워크플로 검증 오류 유발)에서 `check-secrets` output 방식으로 수정했고, smoke skip을 push/dispatch에서 명시적 실패로 처리하는 `smoke-guard`, gitleaks CLI 기반 `secret-scan`, FDE 게이트 `--fail-on-no-go` 수동 `Release Gate` 워크플로를 추가했다 (`.github/workflows/qa-gate.yml`, `.github/workflows/release-gate.yml`).
+- WG-3 후속: 경고 임계값이 클라이언트 모듈/`generate-team-synergy-v12-candidates.mjs` BASELINE/적용 SQL RPC 3곳에 사본으로 존재한다. 튜닝 적용 시 3곳 동기화가 필요하며, 단일 소스 통합은 v1.2 작업으로 남긴다.
+
 ## Status (2026-05-19)
 - Internal Beta: 다음 목표를 `internal_beta_01_2026_07`로 고정했다. 이 실행은 내부 구성원 5-10명 대상 evidence-collection beta이며 public release, HR/성과평가, 자동 역할 배정, 추천 정확도 검증 완료가 아니다. D0-D5 실행계획, entry gate, No-Go, private/committed evidence 경계를 별도 계획으로 정리했다 (`docs/plans/internal-beta-test-01-2026-06-30.md`).
 - FDE/Internal MVP: 내부 구성원 대상 MVP에서 역할 추천을 "신뢰 가능한 advisory"로 올리기 위한 최소 gate를 추가했다. 이 gate는 reviewer A/B project classification, misuse-risk feedback, closed pilot role-fit observation을 자동 요약해 `no_go`/`conditional_internal_advisory`/`go_internal_advisory`로 판정하며, 현재 blank reviewer data 기준 report는 `no_go`이다. public release/HR/자동 배정/운영 `matrix_scores`와는 계속 분리한다 (`docs/plans/internal-member-mvp-reliability-gate-2026-06-30.md`, `scripts/ops/summarize-fde-review-gate.mjs`, `docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`).

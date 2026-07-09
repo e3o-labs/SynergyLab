@@ -1,5 +1,13 @@
 # task
 
+## now (2026-07-09 기준)
+- [평가/P0] 서비스 종합 평가 리포트 작성 완료: 이론/성능/하네스/발전형 루프를 평가하고 P0~P2 개선 우선순위를 고정 (`service-comprehensive-evaluation-2026-07-09.md`)
+- [AEB/P0] 이론 문서 정합화 완료: 개념서 Y축을 "Big 5/HEXACO 참고 배경 + 자체 업무 선호 지표"로 재규정하고, `psychological_safety_proxy`를 UI/문서에서 `성향 응집(추정)`으로 보수화. JSON/DB 키는 v1.1 호환 유지, `trait_cohesion_proxy` 개명은 v1.2 스키마 변경 시 적용 (`docs/concepts/skill-trait-synergy.md`, `docs/specs/team-synergy-metrics.md`, `demo/src/SynergyLabDashboard.jsx`)
+- [WG-3/P1] 팀 시너지 산식 순수 모듈 분리 + 유닛 테스트 9건 추가: 대시보드 God-component에서 `computeTeamSynergy`를 추출해 spec/UI 단일 구현으로 고정, `qa:fast`에 `test:synergy` 포함 (`demo/src/lib/teamSynergyMetrics.js`, `demo/src/lib/teamSynergyMetrics.test.mjs`)
+- [WG-3/P1] 발전형 루프 마무리 단계 추가: 임계값 변경 적용 전/후 튜닝 권고 리포트를 비교해 `improved`/`regressed`/`unchanged`/`insufficient_data` 판정과 롤백 검토 안내를 산출하는 비파괴 스크립트 + CLI 회귀 테스트(`test:tuning-compare`, `qa:fast` 포함) (`scripts/ops/compare-team-synergy-tuning-windows.mjs`, `scripts/ops/README.md`)
+- [WG-4/P1] CI 강화: smoke secret 게이팅을 job-level `if`의 secrets 참조(워크플로 검증 오류로 QA Gate가 정상 실행된 적 없던 잠복 결함)에서 `check-secrets` output 방식으로 수정, smoke skip 시 push/dispatch 한정 명시적 실패(`smoke-guard`, PR/fast 실패 예외 처리), gitleaks CLI 기반 `secret-scan`(org 저장소 GITLEAKS_LICENSE 불필요), FDE 게이트 `--fail-on-no-go`를 수동 `Release Gate` 워크플로로 배선 (`.github/workflows/qa-gate.yml`, `.github/workflows/release-gate.yml`)
+- [WG-3/P2] 후속: 경고 임계값 사본 3곳(클라이언트 `teamSynergyMetrics.js`, `generate-team-synergy-v12-candidates.mjs` BASELINE, 적용 SQL RPC) 단일 소스 통합을 v1.2 튜닝 적용 시점에 처리
+
 ## now (2026-05-19 기준)
 - [Internal Beta/P0] 다음 작업 목표를 내부 구성원 대상 `internal_beta_01_2026_07`로 고정: 5-10명 내부 베타를 public release/검증 완료가 아니라 evidence-collection run으로 정의하고, FDE advisory는 reliability gate가 `conditional_internal_advisory` 이상일 때만 내부 회의 참고로 사용하도록 범위/진입조건/No-Go/일정표를 명시 (`docs/plans/internal-beta-test-01-2026-06-30.md`)
 - [FDE/Internal MVP/P0] FDE internal MVP gate 자동화 검증 완료: `test:fde-gate` PASS, `qa:fast` PASS, 실제 reviewer data 기준 gate는 `no_go`, `qa:smoke`는 현재 로컬 `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` 미설정으로 `qa:rls`에서 중단 (`docs/reports/fde-internal-mvp-gate-automation-verification-2026-06-30.md`)
