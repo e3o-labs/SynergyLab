@@ -143,4 +143,4 @@ Survey delivery scope:
 
 ## Status
 See `ROADMAP.md` and `task.md` for current milestones and short-term work items.
-Latest session handoff: `docs/reports/next-session-handoff-2026-02-26.md`.
+Latest session handoff: `docs/reports/next-session-handoff-2026-07-10.md`.
