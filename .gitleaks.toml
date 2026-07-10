@@ -1,0 +1,12 @@
+# gitleaks 설정 (CI: .github/workflows/qa-gate.yml secret-scan job)
+# 기본 규칙셋을 유지하되, AEB 리뷰 데이터 파일의 식별자 필드 오탐만 제외한다.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "AEB review artifacts: candidate_key identifiers look key-like but are public item ids"
+regexTarget = "line"
+regexes = [
+  '''"candidate_key"\s*:\s*"[a-z0-9_]+"''',
+]

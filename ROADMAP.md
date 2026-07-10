@@ -107,6 +107,10 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-07-10)
+- AEB: AI synthetic pre-review 1차 실행 완료(protocol v1, 5-persona × 27문항 = 135건). human review 우선 확인 대상을 27→9개로 축소했고, legacy 문항의 중립성 리스크(자동화/유연성 anchor의 사회적 바람직성)가 패널 공통 지적으로 드러남. AI 결과는 우선순위 안내용이며 human content validity를 대체하지 않음 (`docs/reviews/algorithm-evidence-ai-pre-review-v1-2-2026-07-10-summary.md`).
+- WG-3: 임계값 민감도 합성 시뮬레이터 추가. 합성 팀 1000개 기준 경고 발화율 baseline 64% / conservative(delta3) 58% / aggressive(delta5) 73% — v1.2 후보 검토의 공학적 참고 자료 (`scripts/ops/simulate-team-synergy-thresholds.mjs`).
+
 ## Status (2026-07-09)
 - 평가: 서비스 종합 평가(이론/성능/하네스/발전형 루프)를 완료하고 P0~P2 개선 우선순위를 고정했다. 결론은 "검증 인프라는 성숙, 실제 인간 데이터는 0건, 게이트 `no_go`"이며 최우선 과제는 검증 실행 그 자체다 (`service-comprehensive-evaluation-2026-07-09.md`).
 - AEB: 이론 문서 정합화 완료. 개념서 Y축을 "Big 5/HEXACO 참고 배경 + 자체 업무 선호 지표"로 재규정하고, `psychological_safety_proxy`는 UI/문서 표기를 `성향 응집(추정)`으로 보수화했다. JSON/DB 키는 v1.1 호환 유지, `trait_cohesion_proxy` 개명은 v1.2 스키마 변경 시 적용한다 (`docs/concepts/skill-trait-synergy.md`, `docs/specs/team-synergy-metrics.md`).

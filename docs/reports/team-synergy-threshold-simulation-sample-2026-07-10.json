@@ -1,0 +1,105 @@
+{
+  "report_version": "wg3_threshold_sensitivity_simulation_v1",
+  "generated_at": "2026-07-10T04:27:10.951Z",
+  "evidence_limitation": "Synthetic team simulation only; not human data, not accuracy or validity evidence. For threshold tuning reference.",
+  "assumptions": {
+    "teams": 1000,
+    "seed": 20260710,
+    "team_size_range": [
+      3,
+      8
+    ],
+    "archetypes": [
+      "balanced",
+      "homogeneous_quadrant",
+      "split_traits",
+      "random"
+    ],
+    "role_pool": [
+      "Backend",
+      "Frontend",
+      "Designer",
+      "Planner",
+      "QA",
+      "Data",
+      "Ops",
+      "PM"
+    ]
+  },
+  "score_total_distribution": {
+    "mean": 61.81,
+    "p25": 51,
+    "p50": 60,
+    "p75": 76
+  },
+  "profiles": {
+    "baseline_v1_1": {
+      "thresholds": {
+        "score_total_low": 40,
+        "balance_low": 40,
+        "role_diversity_low": 40,
+        "psych_safety_low": 40,
+        "avg_y_high": 70,
+        "avg_y_low": 30
+      },
+      "warning_rates": {
+        "W_SCORE_TOTAL_LOW": 0.105,
+        "W_BALANCE_LOW": 0.281,
+        "W_ROLE_DIVERSITY_LOW": 0.3,
+        "W_PSYCH_SAFETY_LOW": 0.176,
+        "W_TRAIT_BIAS_HIGH": 0.154,
+        "W_TRAIT_BIAS_LOW": 0.145
+      },
+      "teams_with_any_warning": 0.635,
+      "teams_with_high_warning": 0.298,
+      "avg_warning_count": 1.161
+    },
+    "conservative_delta3": {
+      "thresholds": {
+        "score_total_low": 37,
+        "balance_low": 37,
+        "role_diversity_low": 37,
+        "psych_safety_low": 37,
+        "avg_y_high": 73,
+        "avg_y_low": 27
+      },
+      "warning_rates": {
+        "W_SCORE_TOTAL_LOW": 0.092,
+        "W_BALANCE_LOW": 0.279,
+        "W_ROLE_DIVERSITY_LOW": 0.3,
+        "W_PSYCH_SAFETY_LOW": 0.109,
+        "W_TRAIT_BIAS_HIGH": 0.114,
+        "W_TRAIT_BIAS_LOW": 0.119
+      },
+      "teams_with_any_warning": 0.584,
+      "teams_with_high_warning": 0.285,
+      "avg_warning_count": 1.013
+    },
+    "aggressive_delta5": {
+      "thresholds": {
+        "score_total_low": 45,
+        "balance_low": 45,
+        "role_diversity_low": 45,
+        "psych_safety_low": 45,
+        "avg_y_high": 65,
+        "avg_y_low": 35
+      },
+      "warning_rates": {
+        "W_SCORE_TOTAL_LOW": 0.121,
+        "W_BALANCE_LOW": 0.285,
+        "W_ROLE_DIVERSITY_LOW": 0.303,
+        "W_PSYCH_SAFETY_LOW": 0.295,
+        "W_TRAIT_BIAS_HIGH": 0.174,
+        "W_TRAIT_BIAS_LOW": 0.161
+      },
+      "teams_with_any_warning": 0.733,
+      "teams_with_high_warning": 0.314,
+      "avg_warning_count": 1.339
+    }
+  },
+  "next_steps": [
+    "경고 발화율 변화를 v1.2 후보 검토 자료로 사용",
+    "실제 운영 피드백 로그(analyze-team-synergy-feedback-log)와 함께 해석",
+    "임계값 적용/롤백은 수동 리뷰와 qa:smoke 이후에만 수행"
+  ]
+}
