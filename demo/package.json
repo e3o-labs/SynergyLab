@@ -12,7 +12,7 @@
     "test:fde-gate": "node --test ../scripts/ops/summarize-fde-review-gate.test.mjs",
     "test:synergy": "node --test src/lib/teamSynergyMetrics.test.mjs",
     "test:tuning-compare": "node --test ../scripts/ops/compare-team-synergy-tuning-windows.test.mjs",
-    "test:unit": "node --test src/lib/fdeRoleAdvisory.test.mjs src/lib/teamSynergyMetrics.test.mjs ../scripts/ops/summarize-fde-review-gate.test.mjs ../scripts/ops/compare-team-synergy-tuning-windows.test.mjs",
+    "test:unit": "node --test src/lib/fdeRoleAdvisory.test.mjs src/lib/teamSynergyMetrics.test.mjs ../scripts/ops/summarize-fde-review-gate.test.mjs ../scripts/ops/compare-team-synergy-tuning-windows.test.mjs ../scripts/ops/simulate-team-synergy-thresholds.test.mjs ../scripts/ops/aggregate-ai-prereview.test.mjs",
     "qa:fast": "npm run test:unit && npm run lint && npm run build",
     "qa:ensure-db": "node ../scripts/smoke/ensure-pre-user-schema.mjs",
     "qa:ensure-preuser": "npm run qa:ensure-db",

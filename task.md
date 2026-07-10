@@ -1,5 +1,10 @@
 # task
 
+## now (2026-07-10 기준)
+- [AEB/P1] AI synthetic pre-review 1차 실행 완료: protocol v1 기준 5-persona 패널(Nemotron-Personas-Korea 실레코드, claude-fable-5)로 27개 문항은행 후보 × 5 리뷰 = 135건 평가·집계. 분류 결과 high_risk 2(전부 legacy), needs_human_review 7, revise_first 7, low_risk 11(전부 v1.2 신규 후보) — human review 우선 확인 대상이 27→9개로 축소. human content validity evidence를 대체하지 않으며 우선순위 안내로만 사용 (`docs/reviews/algorithm-evidence-ai-pre-review-v1-2-2026-07-10-summary.md`, `docs/reviews/algorithm-evidence-ai-pre-review-v1-2-2026-07-10.csv`, `docs/reviews/algorithm-evidence-ai-pre-review-personas-2026-07-10.json`, `scripts/ops/aggregate-ai-prereview.mjs`)
+- [WG-3/P1] 임계값 민감도 합성 시뮬레이터 추가: 결정론적 seed 기반 합성 팀 1000개로 baseline/보수(delta3)/공격(delta5) 프로파일별 경고 발화율 비교(64%/58%/73%). 클라이언트 산식(`computeTeamSynergy` thresholds 주입)을 그대로 사용하며 human data/정확도 증거가 아님 (`scripts/ops/simulate-team-synergy-thresholds.mjs`, `docs/reports/team-synergy-threshold-simulation-sample-2026-07-10.json`)
+- [AEB/P1→후속] AI pre-review 결과의 human review 연계: high-attention 9개 항목을 리뷰어 A/B packet 우선 항목으로 전달하고, 첫 human 채점 배치에서 AI 패널과의 일치율을 측정해 트리아지 신뢰도를 검증
+
 ## now (2026-07-09 기준)
 - [평가/P0] 서비스 종합 평가 리포트 작성 완료: 이론/성능/하네스/발전형 루프를 평가하고 P0~P2 개선 우선순위를 고정 (`service-comprehensive-evaluation-2026-07-09.md`)
 - [AEB/P0] 이론 문서 정합화 완료: 개념서 Y축을 "Big 5/HEXACO 참고 배경 + 자체 업무 선호 지표"로 재규정하고, `psychological_safety_proxy`를 UI/문서에서 `성향 응집(추정)`으로 보수화. JSON/DB 키는 v1.1 호환 유지, `trait_cohesion_proxy` 개명은 v1.2 스키마 변경 시 적용 (`docs/concepts/skill-trait-synergy.md`, `docs/specs/team-synergy-metrics.md`, `demo/src/SynergyLabDashboard.jsx`)

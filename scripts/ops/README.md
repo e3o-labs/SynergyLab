@@ -55,6 +55,37 @@ Regression test (included in `qa:fast`):
 npm --prefix demo run test:tuning-compare
 ```
 
+## WG-3 threshold sensitivity simulation (synthetic)
+
+Generate deterministic synthetic team compositions and compare warning trigger rates across threshold profiles. Engineering reference only — not human data, not accuracy/validity evidence.
+
+```bash
+node scripts/ops/simulate-team-synergy-thresholds.mjs \
+  --teams 1000 --seed 20260710 \
+  --output docs/reports/team-synergy-threshold-simulation-sample-2026-07-10.json
+```
+
+Options: `--teams <n>` (default 500), `--seed <n>` (default 20260710, reproducible), `--profiles <json>` (custom threshold profiles; defaults compare baseline_v1_1 / conservative_delta3 / aggressive_delta5 aligned with the v1.2 candidate generator deltas).
+
+Notes:
+- Uses `computeTeamSynergy` from `demo/src/lib/teamSynergyMetrics.js` with threshold injection, so the simulated formula is the exact client formula.
+- This script never applies thresholds; it only writes a labeled report JSON.
+
+## AEB AI synthetic pre-review aggregation
+
+Validate and aggregate AI synthetic reviewer outputs (protocol: `docs/specs/algorithm-evidence-ai-synthetic-reviewer-protocol-v1.md`) into JSONL/CSV/summary. AI pre-review triages items for human review priority; it never replaces human content validity evidence.
+
+```bash
+node scripts/ops/aggregate-ai-prereview.mjs \
+  --input <reviewer-output.json> --input <reviewer-output.json> ... \
+  --items <item-bank-items.json> \
+  --output-prefix docs/reviews/algorithm-evidence-ai-pre-review-v1-2-YYYY-MM-DD
+```
+
+Validation (protocol section 9): every candidate needs >= 5 synthetic reviews, numeric scores 1-5, risk enum, `evidence_limitation` present, model/prompt version recorded. Classification states (section 10): `ai_pre_review_high_risk` / `ai_pre_review_needs_human_review` / `ai_pre_review_revise_first` / `ai_pre_review_low_risk`.
+
+Latest run (2026-07-10, 5-persona panel, Nemotron-Personas-Korea, claude-fable-5): `docs/reviews/algorithm-evidence-ai-pre-review-v1-2-2026-07-10-summary.md` with persona provenance in `docs/reviews/algorithm-evidence-ai-pre-review-personas-2026-07-10.json`.
+
 ## FDE internal MVP reliability gate
 
 Summarize reviewer CSVs and closed-pilot role-fit observations into a non-destructive Go/No-Go report for internal member MVP use.
