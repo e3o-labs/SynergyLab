@@ -11,18 +11,19 @@
 
 ## 엔터티
 
-### 1) Users
-사용자 기본 정보
-- id (string, PK)
-- name (string, required)
-- role (string, e.g., Backend/Frontend/PM/Designer/DevOps)
-- team (string, optional) // 조직 소속(고정)
-- job_family (string, optional)
-- level (string, optional; Junior/Mid/Senior)
-- status (string, required; active/inactive)
+### 1) profiles (구 Users)
+사용자 기본 정보. Supabase Auth 사용자 생성 시 트리거로 자동 부트스트랩됨(`docs/specs/supabase-schema.sql`).
+- id (uuid, PK, FK -> auth.users.id)
+- name (text, required)
+- role (text, required; e.g., Backend/Frontend/PM/Designer/DevOps)
+- team (text, optional) // 조직 소속(고정)
+- job_family (text, optional)
+- level (text, optional; Junior/Mid/Senior)
+- status (text, required; default `active`)
 - join_date (date, optional)
-- created_at (datetime)
-- updated_at (datetime)
+- **app_role** (text, required; default `user`; check `user`/`manager`/`admin`) — RLS 권한 분기 기준(`is_manager()`/`is_admin()`)
+- created_at (timestamptz)
+- updated_at (timestamptz)
 
 ### 2) Teams
 프로젝트/운영 팀
@@ -37,7 +38,7 @@
 팀 구성원 매핑
 - id (string, PK)
 - team_id (string, FK -> Teams.id)
-- user_id (string, FK -> Users.id)
+- user_id (string, FK -> profiles.id)
 - role_in_team (string, optional)
 - is_active (boolean, required; default true)
 - joined_at (datetime, optional)
@@ -67,7 +68,7 @@
 ### 6) Trait_Responses
 사용자 응답
 - id (string, PK)
-- user_id (string, FK -> Users.id)
+- user_id (string, FK -> profiles.id)
 - question_id (string, FK -> Trait_Questions.id)
 - value (number, required; 1~5)
 - source (string, required; self/manager)
@@ -76,7 +77,7 @@
 ### 7) Skill_Assessments
 사용자 스킬 입력
 - id (string, PK)
-- user_id (string, FK -> Users.id)
+- user_id (string, FK -> profiles.id)
 - source (string, required; self/manager)
 - summary (string, optional)
 - created_at (datetime)
@@ -92,7 +93,7 @@
 ### 9) Matrix_Scores
 X/Y 좌표 및 계산 결과 (현재값)
 - id (string, PK)
-- user_id (string, FK -> Users.id)
+- user_id (string, FK -> profiles.id)
 - x_score (number, required; 0~100)
 - y_score (number, required; 0~100)
 - computed_at (datetime, required)
@@ -102,7 +103,7 @@ X/Y 좌표 및 계산 결과 (현재값)
 ### 10) Matrix_Score_History
 좌표 이력
 - id (string, PK)
-- user_id (string, FK -> Users.id)
+- user_id (string, FK -> profiles.id)
 - x_score (number, required)
 - y_score (number, required)
 - reason (string, optional)
@@ -132,7 +133,7 @@ X/Y 좌표 및 계산 결과 (현재값)
 ### 13) Admin_Audit_Log
 관리자 활동 로그
 - id (string, PK)
-- actor_id (string, FK -> Users.id)
+- actor_id (string, FK -> profiles.id)
 - action (string, required; create/update/deactivate/override)
 - target_type (string, required; user/survey/skill/matrix/team/synergy)
 - target_id (string, required)
@@ -141,70 +142,116 @@ X/Y 좌표 및 계산 결과 (현재값)
 - reason (string, optional)
 - created_at (datetime, required)
 
-### 14) Member_Cards
-계정 미연결 대상을 관리하기 위한 카드 엔터티
-- id (string, PK)
-- display_name (string, required)
-- email (string, optional)
-- phone (string, optional)
-- external_ref (string, optional)
-- organization (string, optional)
-- status (string, required; draft/active/linked/archived)
-- linked_user_id (string, optional, FK -> Users.id)
-- created_by (string, optional, FK -> Users.id)
-- created_at (datetime, required)
-- updated_at (datetime, required)
+### 14) pre_users (구 Member_Cards)
+계정 미연결 대상(비회원 self input, 내부 베타 가명 참가자 등)을 관리하기 위한 스테이징 엔터티
+- id (uuid, PK, default `gen_random_uuid()`)
+- display_name (text, required) — 실명 또는 가명 혼재 가능(마스킹 대상). 발급 시 지정하는 `respondent_alias`(→ `public_intake_invites`)와는 별개 필드
+- email (text, optional)
+- phone (text, optional)
+- external_ref (text, optional) — 코호트/캠페인 태그(예: `internal_beta_01_2026_07`)
+- organization (text, optional)
+- status (text, required; default `staged`; check `draft`/`staged`/`mapped`/`archived`)
+- mapped_user_id (uuid, optional, FK -> profiles.id)
+- created_by (uuid, required, FK -> profiles.id)
+- created_at (timestamptz)
+- updated_at (timestamptz)
 
-### 15) Member_Trait_Responses
+### 15) pre_trait_responses (구 Member_Trait_Responses)
 카드 기반 성향 응답
-- id (string, PK)
-- member_card_id (string, FK -> Member_Cards.id)
-- question_id (string, FK -> Trait_Questions.id)
-- value (number, required; 1~5)
-- source (string, required; self/manager)
-- recorded_by (string, optional, FK -> Users.id)
-- responded_at (datetime, required)
+- id (uuid, PK)
+- pre_user_id (uuid, required, FK -> pre_users.id)
+- question_id (uuid, required, FK -> trait_questions.id)
+- value (smallint, required; 1~5)
+- source (text, required; default `manager`; self/manager)
+- recorded_by (uuid, optional, FK -> profiles.id)
+- responded_at (timestamptz, required)
+- submission_id (uuid, optional, FK -> public_intake_submissions.id) — public intake 경로로 들어온 응답 출처 보존
 
-### 16) Member_Skill_Assessments / Member_Skill_Items
+### 16) pre_skill_assessments / pre_skill_items (구 Member_Skill_Assessments / Member_Skill_Items)
 카드 기반 스킬 입력
-- Member_Skill_Assessments
-  - id (string, PK)
-  - member_card_id (string, FK -> Member_Cards.id)
-  - source (string, required; self/manager)
-  - summary (string, optional)
-  - recorded_by (string, optional, FK -> Users.id)
-  - created_at (datetime)
-  - updated_at (datetime)
-- Member_Skill_Items
-  - id (string, PK)
-  - assessment_id (string, FK -> Member_Skill_Assessments.id)
-  - tag (string, required)
-  - proficiency (number, required; 1~10)
+- pre_skill_assessments
+  - id (uuid, PK)
+  - pre_user_id (uuid, required, FK -> pre_users.id)
+  - source (text, required; default `manager`; self/manager)
+  - summary (text, optional)
+  - recorded_by (uuid, optional, FK -> profiles.id)
+  - created_at (timestamptz)
+  - updated_at (timestamptz)
+  - submission_id (uuid, optional, FK -> public_intake_submissions.id)
+- pre_skill_items
+  - id (uuid, PK)
+  - assessment_id (uuid, required, FK -> pre_skill_assessments.id)
+  - tag (text, required)
+  - proficiency (smallint, required; 1~10)
 
-### 17) Member_Card_Link_History
+### 17) pre_user_mapping_history (구 Member_Card_Link_History)
 카드-계정 연결 이력
-- id (string, PK)
-- member_card_id (string, FK -> Member_Cards.id)
-- previous_user_id (string, optional, FK -> Users.id)
-- linked_user_id (string, FK -> Users.id)
-- linked_by (string, FK -> Users.id)
-- reason (string, optional)
-- linked_at (datetime, required)
+- id (uuid, PK)
+- pre_user_id (uuid, required, FK -> pre_users.id)
+- previous_user_id (uuid, optional, FK -> profiles.id)
+- mapped_user_id (uuid, required, FK -> profiles.id)
+- mapped_by (uuid, required, FK -> profiles.id)
+- reason (text, optional)
+- mapped_at (timestamptz, required)
+
+### 18) public_intake_invites
+비회원 self input을 위한 1회성 초대 토큰. 발급자는 manager/registrar (`is_manager()`/`is_registrar()`)
+- id (uuid, PK)
+- pre_user_id (uuid, required, FK -> pre_users.id)
+- survey_id (uuid, required, FK -> trait_surveys.id)
+- token_hash (text, required) — 평문 토큰은 발급 응답에만 1회 반환, 저장은 해시만
+- status (text, required; default `issued`; `issued`/`opened`/`submitted`/`expired`/`revoked`)
+- expires_at (timestamptz, required)
+- max_submission_count (integer, required; default 1, 1~10)
+- submission_count (integer, required; default 0)
+- opened_at / submitted_at / revoked_at (timestamptz, optional)
+- **respondent_alias** (text, optional; 1~40자) — 관리자가 발급 시 지정하는 비식별 가명. `display_name`과 달리 응답 조회 시 평문 노출 허용(2026-07-13 추가, `docs/specs/public-intake-alias-update-2026-07-13.sql`)
+- created_by (uuid, required, FK -> profiles.id)
+- created_at / updated_at (timestamptz)
+
+### 19) public_intake_submissions
+공개 설문 제출 원문 스테이징 (운영 `matrix_scores`에 자동 반영되지 않음)
+- id (uuid, PK)
+- invite_id (uuid, required, FK -> public_intake_invites.id)
+- pre_user_id (uuid, required, FK -> pre_users.id)
+- submission_no (integer, required; invite 내 순번)
+- source (text, required; default `self`)
+- respondent_name (text, optional) — 응답자가 직접 입력한 값(가명 또는 실명 혼재 가능)
+- consent_version (text, optional)
+- survey_answer_count / skill_item_count / ax_observation_count (integer, required; default 0)
+- ax_observations (jsonb, required; default `[]`) — AX self-observation 원문
+- preview_x_score / preview_y_score (numeric, optional) — staging preview 전용, 운영 점수 아님
+- status (text, required; default `accepted`; accepted/rejected)
+- rejection_reason (text, optional)
+- client_ip_hash / user_agent_hash (text, optional) — 원문 미저장, 해시만 보관
+- submitted_at (timestamptz, required)
+
+### 20) schema_migration_log
+DB 스키마 자동 적용 이력 (`scripts/smoke/ensure-pre-user-schema.mjs`)
+- id (bigint, PK, identity)
+- file_path (text, required)
+- checksum_sha256 (text, required)
+- applied_at (timestamptz, required)
+- applied_by (text, required; default `CURRENT_USER`)
+- tool_name (text, required; default `scripts/smoke/ensure-pre-user-schema.mjs`)
 
 ## 관계 요약
-- Users 1:N Trait_Responses
-- Trait_Surveys 1:N Trait_Questions
-- Users 1:N Skill_Assessments -> Skill_Assessments 1:N Skill_Items
-- Users 1:1 Matrix_Scores (current)
-- Users 1:N Matrix_Score_History
-- Teams 1:N Team_Members
-- Users 1:N Team_Members
-- Teams 1:1 Team_Synergy_Scores (current)
-- Teams 1:N Team_Synergy_History
-- Admin_Audit_Log: 모든 주요 변경 기록
-- Member_Cards 1:N Member_Trait_Responses
-- Member_Cards 1:N Member_Skill_Assessments -> Member_Skill_Assessments 1:N Member_Skill_Items
-- Member_Cards 1:N Member_Card_Link_History
+- profiles 1:N trait_responses
+- trait_surveys 1:N trait_questions
+- profiles 1:N skill_assessments -> skill_assessments 1:N skill_items
+- profiles 1:1 matrix_scores (current)
+- profiles 1:N matrix_score_history
+- teams 1:N team_members
+- profiles 1:N team_members
+- teams 1:1 team_synergy_scores (current)
+- teams 1:N team_synergy_history
+- admin_audit_log: 모든 주요 변경 기록
+- pre_users 1:N pre_trait_responses
+- pre_users 1:N pre_skill_assessments -> pre_skill_assessments 1:N pre_skill_items
+- pre_users 1:N pre_user_mapping_history
+- pre_users 1:N public_intake_invites (활성 초대는 1개로 제한, `uq_public_intake_invites_pre_user_active`)
+- public_intake_invites 1:N public_intake_submissions
+- public_intake_submissions 1:N pre_trait_responses / pre_skill_assessments (source 보존용 `submission_id`)
 
 ## 계산 메모
 - Y 점수: 설문(1~5) 합산 후 0~100 정규화

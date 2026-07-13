@@ -8,7 +8,7 @@ The project is in active MVP development. Security fixes are applied to the late
 
 ## Reporting a Vulnerability
 1. Do not open a public GitHub issue for undisclosed vulnerabilities.
-2. Send a private report to project maintainers with:
+2. Send a private report to **redsunjin@gmail.com** (repo owner account; interim contact until a dedicated security alias is set up) with:
    - summary and impact,
    - reproduction steps,
    - affected files/endpoints,
