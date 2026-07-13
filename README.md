@@ -27,6 +27,7 @@ Vercel deployment for public intake:
 - Use Vite defaults: build command `npm run build`, output directory `dist`.
 - Set Production env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PUBLIC_INTAKE_PAGE_BASE_URL=https://<vercel-domain>/public/intake`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL=https://<supabase-project>.supabase.co/functions/v1/public-intake`.
 - `demo/vercel.json` rewrites `/public/intake/{token}` to the SPA entry so message links can be opened directly.
+- **No Git integration is configured** (confirmed 2026-07-10, project `link` is null) — pushing to `main` does **not** trigger an automatic deployment. Deploy manually with the Vercel CLI from `demo/`: `npx vercel@latest deploy --prod --token=<personal-access-token>`. Project identifiers for linking (`demo/.vercel/project.json`, gitignored): `projectId=prj_ftoRDdT290m5LnpFD2XyHXAA9QTG`, `orgId=team_0HtgfOfbb7qql4DOvd4bsCcs`. Connect the GitHub repo in the Vercel dashboard if automatic deploy-on-push is desired.
 - Deploy the Supabase Edge Function separately: `supabase functions deploy public-intake --no-verify-jwt`.
 - Deployment preflight: `npm --prefix demo run qa:public-intake-preflight` verifies the deployed SPA rewrite and JWT-free Edge Function access before human pilot invites.
 - Synthetic agent pilot: `npm --prefix demo run qa:agent-pilot` validates public intake flow/admin review with built-in personas; it is not algorithm accuracy evidence.

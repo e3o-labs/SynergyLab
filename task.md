@@ -1,5 +1,15 @@
 # task
 
+## now (2026-07-10 기준, 세션 갱신)
+- [Internal Beta/P0] D0 운영자 점검 4개 블로커 전부 해소 완료:
+  1. Supabase 프로젝트 재시작 + `demo/.env`/`scripts/smoke/.env` 자격증명 복구, `qa:fast`/`qa:rls`/`qa:admin`/`qa:public-intake-preflight`/`qa:smoke` 전체 PASS
+  2. 세션 로그에 평문 노출됐던 `SUPABASE_SERVICE_ROLE_KEY`를 새 `secret` 타입 키로 교체 + legacy API 키 프로젝트 단위 비활성화(disable) + `qa:public-intake`/`qa:smoke` 재검증 PASS로 회귀 없음 확인
+  3. GitHub Actions repository secrets 7종(`SUPABASE_URL`/`SUPABASE_ANON_KEY`/`SUPABASE_SERVICE_ROLE_KEY`/`TEST_USER_EMAIL`/`TEST_USER_PASSWORD`/`TEST_MANAGER_EMAIL`/`TEST_MANAGER_PASSWORD`) `gh secret set`으로 등록 완료
+  4. Vercel 프로젝트가 GitHub와 Git 연동이 아예 안 되어 있었음(`link: null`)을 발견 — `main` push가 자동 배포로 이어진 적이 없었음. `vercel deploy --prod`로 수동 재배포하고 실제 서빙 번들에 최신 문구 반영 확인
+- [Internal Beta/P0] 참가자 6명 가명 생성 완료: `selim1`~`selim6` (`pre_users.external_ref=internal_beta_01_2026_07`), 1회용 공개설문 초대 링크 발급, 원본 토큰은 `.private/`(커밋 제외)에만 보관
+- [WG-2/P1] Public intake 익명성 UX 보수화: 동의 문구를 "팀 구성 및 협업 방식 검토를 위한"으로, 이름 입력란을 "이름(안내받은 코드)"로 변경해 가명 기반 진행에서 실명 입력 오인 소지 제거 (`demo/src/PublicIntakePage.jsx`)
+- [운영/P0] 동시 세션 정리: 다른 세션이 독립 작성한 `docs/reports/next-session-handoff-2026-07-10.md`와 파일 경로 충돌이 발생해 하나로 통합, git 동기화 완료
+
 ## now (2026-07-10 기준)
 - [AEB/P1] AI synthetic pre-review 1차 실행 완료: protocol v1 기준 5-persona 패널(Nemotron-Personas-Korea 실레코드, claude-fable-5)로 27개 문항은행 후보 × 5 리뷰 = 135건 평가·집계. 분류 결과 high_risk 2(전부 legacy), needs_human_review 7, revise_first 7, low_risk 11(전부 v1.2 신규 후보) — human review 우선 확인 대상이 27→9개로 축소. human content validity evidence를 대체하지 않으며 우선순위 안내로만 사용 (`docs/reviews/algorithm-evidence-ai-pre-review-v1-2-2026-07-10-summary.md`, `docs/reviews/algorithm-evidence-ai-pre-review-v1-2-2026-07-10.csv`, `docs/reviews/algorithm-evidence-ai-pre-review-personas-2026-07-10.json`, `scripts/ops/aggregate-ai-prereview.mjs`)
 - [WG-3/P1] 임계값 민감도 합성 시뮬레이터 추가: 결정론적 seed 기반 합성 팀 1000개로 baseline/보수(delta3)/공격(delta5) 프로파일별 경고 발화율 비교(64%/58%/73%). 클라이언트 산식(`computeTeamSynergy` thresholds 주입)을 그대로 사용하며 human data/정확도 증거가 아님 (`scripts/ops/simulate-team-synergy-thresholds.mjs`, `docs/reports/team-synergy-threshold-simulation-sample-2026-07-10.json`)

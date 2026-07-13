@@ -107,6 +107,10 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-07-10, 세션 갱신)
+- Internal Beta: D0 운영자 점검 4개 블로커(로컬 Supabase env, 노출된 service_role 키, GitHub Actions secrets 미등록, Vercel 배포 stale) 전부 해소. 참가자 6명(`selim1`~`selim6`) 생성 및 초대 링크 발급 완료, D1(제출 수집) 진입 가능 상태. Vercel 프로젝트가 GitHub Git 연동이 없어 `main` push 자동 배포가 동작한 적이 없었다는 것을 확인했고, 지금은 `vercel deploy --prod` 수동 트리거로 최신 코드가 반영된 상태다 — 자동 배포가 필요하면 별도로 Git 연동을 구성해야 한다.
+- 보안: 세션 로그에 평문 노출됐던 `SUPABASE_SERVICE_ROLE_KEY`를 새 secret 타입 키로 교체하고 legacy API 키를 프로젝트 단위로 비활성화했다. `qa:public-intake`/`qa:smoke` 재검증으로 회귀 없음을 확인했다.
+
 ## Status (2026-07-10)
 - AEB: AI synthetic pre-review 1차 실행 완료(protocol v1, 5-persona × 27문항 = 135건). human review 우선 확인 대상을 27→9개로 축소했고, legacy 문항의 중립성 리스크(자동화/유연성 anchor의 사회적 바람직성)가 패널 공통 지적으로 드러남. AI 결과는 우선순위 안내용이며 human content validity를 대체하지 않음 (`docs/reviews/algorithm-evidence-ai-pre-review-v1-2-2026-07-10-summary.md`).
 - WG-3: 임계값 민감도 합성 시뮬레이터 추가. 합성 팀 1000개 기준 경고 발화율 baseline 64% / conservative(delta3) 58% / aggressive(delta5) 73% — v1.2 후보 검토의 공학적 참고 자료 (`scripts/ops/simulate-team-synergy-thresholds.mjs`).
