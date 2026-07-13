@@ -146,9 +146,10 @@
 
 ### GET /public/intake/{token}
 - 설명: 공개 설문 페이지 진입 경로. 앱은 이 경로에서 token을 읽고 Edge Function으로 링크 검증 + 설문 메타를 조회한다.
-- 응답: `{ invite, subject, survey: { id, title, version, questions: [{ id, category, prompt_text, prompt_left, prompt_right, domain_key?, construct_key?, score_direction?, weight?, interpretation_note?, order_index }] } }`
-- 구현(v1): Demo app route `/public/intake/{token}` + Supabase Edge Function `supabase/functions/public-intake/index.ts`
+- 응답: `{ invite, subject: { display_name_masked, respondent_alias? }, survey: { id, title, version, questions: [{ id, category, prompt_text, prompt_left, prompt_right, domain_key?, construct_key?, score_direction?, weight?, interpretation_note?, order_index }] } }`
+- 구현(v1): Demo app route `/public/intake/{token}` + Supabase Edge Function `supabase/functions/public-intake/index.ts` (내부 RPC: `get_public_intake_link`)
 - 비고: `prompt_text`/AEB 메타데이터는 표시와 검토 보조용이며 운영 `matrix_scores` 계산을 변경하지 않는다.
+- 비고(v1.1, 2026-07-13): `subject.respondent_alias`는 관리자가 발급 시 부여한 비식별 가명이며 평문 반환된다(미지정 시 null). `display_name`은 실명 가능성 때문에 계속 마스킹된다. 발급 측은 `issue_public_intake_invite`의 `respondent_alias` 옵션 파라미터 사용 (`docs/specs/public-intake-alias-update-2026-07-13.sql`).
 - 권한: public
 
 ### POST /public/intake/{token}/submit
@@ -169,6 +170,12 @@
 - 서버 동작: X 점수 계산 및 Matrix_Scores 갱신
 
 ## 4) 매트릭스 점수
+
+### POST /matrix_scores (self upsert) — 2026-07-13 계약 현행화
+- 설명: 본인 self 점수 직접 upsert (설문/스킬 입력 화면의 저장 경로)
+- 구현(v1): PostgREST `POST /matrix_scores?on_conflict=user_id` (`demo/src/api/apiClient.js upsertMatrixScores`)
+- 권한: 본인 row 한정 (RLS: 본인 등록/수정 허용 — `docs/specs/access-control.md` §matrix_scores)
+- 비고: 감사 시점(2026-07-13)까지 계약에 누락되어 있던 기존 구현을 명문화한 항목이다.
 
 ### GET /matrix
 - 설명: 전체 좌표 목록 (대시보드)

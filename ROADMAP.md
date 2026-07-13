@@ -186,8 +186,8 @@
 - 퍼블릭 공개는 MVP 게이트 충족 시에만 수행: `docs/plans/public-release-process.md`
 - 멀티에이전트 실행 전 `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`로 Go/No-Go 판정 및 기록
 
-## Next (2026-05-19 우선순위)
-- Internal Beta/P0: `internal_beta_01_2026_07` D0 readiness부터 실행. Supabase service env 복구 또는 최신 deployment verification substitute를 붙인 뒤 `qa:public-intake-preflight`, `qa:public-intake`, 가능 시 `qa:smoke`를 재검증하고 내부 참가자 `p01`-`p05` roster를 private working copy로 확정
+## Next (2026-05-19 우선순위 — 2026-07-13 주석: 아래 첫 항목은 완료됨)
+- ~~Internal Beta/P0: D0 readiness 실행~~ → **완료(2026-07-10)**: Supabase env 확보, `qa:public-intake-preflight`/`qa:public-intake`/`qa:smoke` PASS, 참가자 roster는 `p01-p05` 대신 별도 private roster로 확정 (`docs/reports/internal-beta-01-d0-readiness-2026-07-10.md`). 현재 우선순위는 D1 제출 수집.
 - FDE/Internal MVP/P0: `node scripts/ops/summarize-fde-review-gate.mjs --output docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`를 기준으로 reviewer CSV와 role-fit observation 수집 상태를 매일 갱신하고, `conditional_internal_advisory` 이상이 되기 전에는 내부 역할 추천을 데모/검토용으로만 유지
 - FDE/P1: reviewer A/B working copy를 실제 human/domain reviewer에게 전달하고 독립 작성값 수집
 - FDE/P1: 수집된 reviewer CSV를 `fde-role-deployment-review-summary-template-v1-2026-05-19.md`에 통합해 Type A~F disagreement/high-risk 항목 정리

@@ -42,6 +42,7 @@ Notes:
   - `docs/specs/schema-migration-log-rls-update-2026-03-04.sql`
   - `docs/specs/pre-user-update-2026-02-26.sql`
   - `docs/specs/public-intake-update-2026-04-06.sql`
+  - `docs/specs/public-intake-alias-update-2026-07-13.sql`
   - `docs/specs/display-mode-update-2026-02-27.sql`
   - `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
   - `docs/specs/matrix-score-sync-update-2026-02-27.sql`

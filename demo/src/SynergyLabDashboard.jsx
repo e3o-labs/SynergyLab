@@ -457,6 +457,7 @@ export default function SynergyLabDashboard() {
     const [adminPreUserPublicSubmissionError, setAdminPreUserPublicSubmissionError] = useState(null);
     const [adminPreUserInviteExpiresHours, setAdminPreUserInviteExpiresHours] = useState('168');
     const [adminPreUserInviteMaxSubmissionCount, setAdminPreUserInviteMaxSubmissionCount] = useState('1');
+    const [adminPreUserInviteAlias, setAdminPreUserInviteAlias] = useState('');
     const [adminPreUserInviteIssuing, setAdminPreUserInviteIssuing] = useState(false);
     const [adminPreUserInviteRevoking, setAdminPreUserInviteRevoking] = useState(false);
     const [adminPreUserIssuedInvite, setAdminPreUserIssuedInvite] = useState(null);
@@ -1098,12 +1099,18 @@ export default function SynergyLabDashboard() {
             setAdminPreUserStatus({ type: 'error', message: '제출 횟수는 1~10 범위로 입력하세요.' });
             return;
         }
+        const respondentAlias = adminPreUserInviteAlias.trim();
+        if (respondentAlias.length > 40) {
+            setAdminPreUserStatus({ type: 'error', message: '가명은 40자 이하로 입력하세요.' });
+            return;
+        }
         setAdminPreUserInviteIssuing(true);
         try {
             const issued = normalizeSingleRow(await issuePublicIntakeInvite({
                 preUserId: selectedAdminPreUser.id,
                 expiresInHours,
                 maxSubmissionCount,
+                respondentAlias: respondentAlias || null,
             }));
             const inviteUrl = buildPublicIntakeUrl(issued?.plain_token || '');
             setAdminPreUserIssuedInvite({
@@ -3142,6 +3149,19 @@ VITE_SUPABASE_ANON_KEY=
                                                                 inputMode="numeric"
                                                                 placeholder="1"
                                                             />
+                                                        </label>
+                                                        <label className="text-sm md:col-span-2">
+                                                            응답자 가명(선택)
+                                                            <input
+                                                                value={adminPreUserInviteAlias}
+                                                                onChange={(e) => setAdminPreUserInviteAlias(e.target.value)}
+                                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+                                                                maxLength={40}
+                                                                placeholder="예: 참가자A"
+                                                            />
+                                                            <span className="mt-1 block text-[11px] text-slate-500">
+                                                                입력하면 설문 페이지에 이 가명이 자동 표시됩니다. 조직/실명을 유추할 수 있는 값은 사용하지 마세요.
+                                                            </span>
                                                         </label>
                                                     </div>
                                                     <div className="flex flex-wrap gap-2">

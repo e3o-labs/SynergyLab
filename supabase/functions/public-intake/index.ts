@@ -38,6 +38,7 @@ type LinkPayload = {
   } | null;
   subject?: {
     display_name?: string | null;
+    respondent_alias?: string | null;
   } | null;
   survey?: {
     id?: string;
@@ -243,6 +244,8 @@ serve(async (req) => {
         },
         subject: {
           display_name_masked: maskDisplayName(link.subject?.display_name),
+          // 관리자가 발급 시 부여한 비식별 가명. 미지정 초대(구 스키마 포함)는 null.
+          respondent_alias: link.subject?.respondent_alias ?? null,
         },
         survey: {
           id: link.survey?.id ?? null,
