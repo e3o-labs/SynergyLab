@@ -54,9 +54,22 @@
 
 **확인된 양호 사항**: LICENSE는 placeholder가 아닌 실질 사유 라이선스로 Private 정책과 정합. Nemotron CC-BY-4.0 귀속 존재. Belbin 직접 구현 금지 경계 코드 수준에서 준수 확인. display_mode 정규화/sync RPC 정책 문서는 구현과 일치.
 
-## 4. 다음 세션 액션 요약
+## 4. 조치 결과 (2026-07-13 동일 세션 내 수정)
 
-1. [레포 공개 전 필수] M-1 가명 스킴 교체(+PublicIntakePage placeholder 수정+수동 재배포), L-1 Vercel ID 문서 제거
-2. [즉시 가능한 저비용] README L26 모순 수정, 문서 인덱스 보강, ROADMAP/task stale 항목 정리, gitleaks 태그 고정
-3. [베타 진행과 병행] data-model.md 8테이블 반영, api-contract에 upsertMatrixScores 명문화
-4. [공개 확대 전] M-2 레이트리밋, SECURITY.md 연락처, LICENSE 확정, THIRD-PARTY-NOTICES
+| 항목 | 조치 | 상태 |
+|---|---|---|
+| M-1 | **가명 기능 구현으로 근본 해소**: 설계 정정 반영 — 설문자가 가명을 정하는 게 아니라 **관리자가 발급 시 가명을 지정**하고 설문 페이지가 이를 자동 표시. `public_intake_invites.respondent_alias` 컬럼 + `issue_public_intake_invite` 옵션 파라미터 + `get_public_intake_link` 평문 반환(additive SQL) + Edge Function 노출 + 관리자 콘솔 가명 입력란 + 페이지 프리필. `selim1` 하드코딩 제거, 중립 문구 교체 | 코드 완료 / **배포 대기** |
+| L-1 | README·핸드오프에서 Vercel projectId/orgId 평문 제거 (gitignored 파일 참조로 대체) | 완료 |
+| L-2 | gitleaks 이미지 `:latest` → `v8.30.1` 고정 | 완료 |
+| 문서 P0 | README L26 "Import this repository" ↔ 수동 배포 모순 재서술 | 완료 |
+| 문서 P1 | README Documentation 인덱스에 신규 문서 13종 추가 | 완료 |
+| 문서 P1 | ROADMAP Next·task.md의 완료된 D0 항목 취소선+완료 주석 처리 | 완료 |
+| 계약 P0/P1 | api-contract에 `respondent_alias` 계약 + `POST /matrix_scores`(self upsert) 명문화 | 완료 |
+
+**M-1 잔여 배포 3종 (다음 세션, 순서대로)**:
+1. DB: `docs/specs/public-intake-alias-update-2026-07-13.sql` 적용 (`qa:ensure-db` 자동 적용 목록에 등록됨 — DB URL 설정 환경에서 실행하거나 Supabase SQL editor로 수동 적용)
+2. Edge Function: `supabase functions deploy public-intake --no-verify-jwt`
+3. Vercel: `npx vercel@latest deploy --prod` (demo/에서)
+- 하위호환: alias 미지정/기존 초대는 수동 입력 경로로 동작. 기발급 selim1~6 초대에 가명 자동 표시를 원하면 alias 지정 후 재발급.
+
+**미조치(후속 유지)**: M-2 레이트리밋(공개 확대 전), M-3 legacy JWT(불필요 판단 유지), L-3 SECURITY 연락처, L-4 localStorage, data-model.md 8테이블, THIRD-PARTY-NOTICES, access-control pre_*/public_* 매트릭스, 커밋 이력 내 selim 언급 정리(레포 공개 전).

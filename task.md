@@ -1,5 +1,10 @@
 # task
 
+## now (2026-07-13 기준)
+- [감사/P0] 세션 종료 전 3축 감사(보안/문서/계약) 완료: 베타 블로커 없음. 발견/조치 내역은 `docs/reports/final-session-audit-2026-07-13.md`
+- [WG-2/P0] 응답자 가명 기능 구현: 관리자가 초대 발급 시 가명 지정 → 링크 응답 평문 포함 → 설문 페이지 자동 표시. `selim1` 하드코딩 제거. **배포 3종 대기**: (1) `public-intake-alias-update-2026-07-13.sql` DB 적용, (2) Edge Function 재배포, (3) Vercel 재배포 (`docs/specs/public-intake-alias-update-2026-07-13.sql`, `supabase/functions/public-intake/index.ts`, `demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`)
+- [감사/P1] 잔여 후속: M-2 공개 인테이크 레이트리밋(공개 확대 전), L-3 SECURITY.md 연락처, data-model.md 8테이블 반영, THIRD-PARTY-NOTICES, 커밋 이력 내 selim 언급 정리(레포 공개 전)
+
 ## now (2026-07-10 기준, 세션 갱신)
 - [Internal Beta/P0] D0 운영자 점검 4개 블로커 전부 해소 완료:
   1. Supabase 프로젝트 재시작 + `demo/.env`/`scripts/smoke/.env` 자격증명 복구, `qa:fast`/`qa:rls`/`qa:admin`/`qa:public-intake-preflight`/`qa:smoke` 전체 PASS
@@ -70,7 +75,7 @@
 - [운영/P0] 세션 시작 시 멀티에이전트 Go/No-Go 판정 기록 운영
 
 ## next
-- [Internal Beta/P0] D0 readiness 실행: Supabase service env 복구 또는 최신 deployment verification substitute 첨부 후 `qa:public-intake-preflight`, `qa:public-intake`, 가능 시 `qa:smoke`를 재검증하고 내부 참가자 `p01`-`p05` private roster를 확정
+- ~~[Internal Beta/P0] D0 readiness 실행~~ → 완료(2026-07-10): env 확보 + preflight/intake/smoke PASS + private roster 확정 (`docs/reports/internal-beta-01-d0-readiness-2026-07-10.md`). 다음은 D1 제출 수집.
 - [FDE/Internal MVP/P0] `scripts/ops/summarize-fde-review-gate.mjs`로 현재 reviewer CSV 상태를 report로 생성하고, reviewer A/B 작성값 + closed pilot role-fit 관찰값을 채운 뒤 `conditional_internal_advisory` 이상인지 재판정
 - [FDE/P1] reviewer A/B working copy를 실제 human/domain reviewer에게 전달하고 독립 작성값 수집
 - [FDE/P1] 수집된 reviewer CSV를 summary template에 통합해 Type A~F disagreement/high-risk 항목 정리

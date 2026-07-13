@@ -14,6 +14,7 @@ Public intake route:
 - Backend validation/write path: `SUPABASE_URL/functions/v1/public-intake/{token}`
 - Optional env: `VITE_PUBLIC_INTAKE_PAGE_BASE_URL`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL`
 - Current scope: respondent name, Y-axis survey with respondent-facing `prompt_text`, X-axis skills, and AX self-observation are stored in staging/admin review; operational `matrix_scores` are not auto-updated.
+- Respondent alias: an admin can attach a pseudonymous alias when issuing an invite (`respondent_alias`); the intake page then pre-fills the alias so participants never type identifying values (`docs/specs/public-intake-alias-update-2026-07-13.sql`).
 
 Admin FDE advisory preview:
 - Surface: admin console actual-team management panel
@@ -23,11 +24,10 @@ Admin FDE advisory preview:
 Vercel deployment for public intake:
 - Current pilot deployment: `https://synergylab-demo.vercel.app`
 - Public intake page base for preflight: `PUBLIC_INTAKE_PAGE_BASE_URL=https://synergylab-demo.vercel.app/public/intake`
-- Import this repository into Vercel with project root `demo`.
-- Use Vite defaults: build command `npm run build`, output directory `dist`.
+- Initial one-time Vercel project setup uses project root `demo` (build `npm run build`, output `dist`); this does not enable deploy-on-push — see the manual deploy note below.
 - Set Production env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PUBLIC_INTAKE_PAGE_BASE_URL=https://<vercel-domain>/public/intake`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL=https://<supabase-project>.supabase.co/functions/v1/public-intake`.
 - `demo/vercel.json` rewrites `/public/intake/{token}` to the SPA entry so message links can be opened directly.
-- **No Git integration is configured** (confirmed 2026-07-10, project `link` is null) — pushing to `main` does **not** trigger an automatic deployment. Deploy manually with the Vercel CLI from `demo/`: `npx vercel@latest deploy --prod --token=<personal-access-token>`. Project identifiers for linking (`demo/.vercel/project.json`, gitignored): `projectId=prj_ftoRDdT290m5LnpFD2XyHXAA9QTG`, `orgId=team_0HtgfOfbb7qql4DOvd4bsCcs`. Connect the GitHub repo in the Vercel dashboard if automatic deploy-on-push is desired.
+- **No Git integration is configured** (confirmed 2026-07-10, project `link` is null) — pushing to `main` does **not** trigger an automatic deployment. Deploy manually with the Vercel CLI from `demo/`: `npx vercel@latest deploy --prod --token=<personal-access-token>`. Project identifiers live in gitignored `demo/.vercel/project.json` (do not commit them). Connect the GitHub repo in the Vercel dashboard if automatic deploy-on-push is desired.
 - Deploy the Supabase Edge Function separately: `supabase functions deploy public-intake --no-verify-jwt`.
 - Deployment preflight: `npm --prefix demo run qa:public-intake-preflight` verifies the deployed SPA rewrite and JWT-free Edge Function access before human pilot invites.
 - Synthetic agent pilot: `npm --prefix demo run qa:agent-pilot` validates public intake flow/admin review with built-in personas; it is not algorithm accuracy evidence.
@@ -58,6 +58,7 @@ Survey delivery scope:
 - Specs: `docs/specs/member-card-update-2026-02-24.sql`
 - Specs: `docs/specs/pre-user-update-2026-02-26.sql`
 - Specs: `docs/specs/public-intake-update-2026-04-06.sql`
+- Specs: `docs/specs/public-intake-alias-update-2026-07-13.sql`
 - Specs: `docs/specs/public-intake-survey.md`
 - Specs: `docs/specs/display-mode-update-2026-02-27.sql`
 - Specs: `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
@@ -133,6 +134,16 @@ Survey delivery scope:
 - Reports: `docs/reports/project-complete-user-journey-2026-03-03.md`
 - Reports: `docs/reports/project-complete-uat-execution-2026-03-03.md`
 - Reports: `docs/reports/agent-public-intake-pilot-result-2026-04-29.md`
+- Plans: `docs/plans/internal-beta-test-01-2026-06-30.md`
+- Plans: `docs/plans/internal-member-mvp-reliability-gate-2026-06-30.md`
+- Reports: `docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`
+- Reports: `docs/reports/fde-internal-mvp-gate-automation-verification-2026-06-30.md`
+- Reports: `service-comprehensive-evaluation-2026-07-09.md` (저장소 루트)
+- Reviews: `docs/reviews/algorithm-evidence-ai-pre-review-v1-2-2026-07-10-summary.md` (+ `.csv`, `.jsonl`, `-personas-2026-07-10.json`)
+- Reports: `docs/reports/team-synergy-threshold-simulation-sample-2026-07-10.json`
+- Reports: `docs/reports/internal-beta-01-d0-readiness-2026-07-10.md`
+- Reports: `docs/reports/next-session-handoff-2026-07-10.md`
+- Reports: `docs/reports/final-session-audit-2026-07-13.md`
 
 ## Agent Governance
 - Policy: `.agent/agent.md`

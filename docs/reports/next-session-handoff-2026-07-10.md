@@ -41,7 +41,7 @@
 
 ### (B) ✅ 프로덕션 배포 stale — 해소
 - 원인: Vercel 프로젝트가 GitHub와 Git 연동 자체가 없었음(`link: null`). 자동 배포 훅이 존재하지 않았던 것.
-- 조치: `npx vercel@latest deploy --prod --token=<PAT>` (프로젝트 링크는 `demo/.vercel/project.json`, gitignored — `projectId=prj_ftoRDdT290m5LnpFD2XyHXAA9QTG`, `orgId=team_0HtgfOfbb7qql4DOvd4bsCcs`)로 수동 재배포, 새 번들에서 신규 문구 확인.
+- 조치: `npx vercel@latest deploy --prod --token=<PAT>`로 수동 재배포, 새 번들에서 신규 문구 확인. 프로젝트 식별자는 gitignored `demo/.vercel/project.json` 참조 (커밋 금지 — 2026-07-13 감사에서 문서 내 평문 ID 제거).
 - **주의**: 앞으로도 `main` push는 자동 배포로 이어지지 않는다. 배포가 필요할 때마다 위 명령을 수동 재실행하거나, Vercel 대시보드에서 GitHub 레포를 연결해 자동 배포를 구성해야 한다.
 
 ### (C) ✅ 참가자 가명 스킴 불일치 — 해소 (`selim1~6`가 기준)

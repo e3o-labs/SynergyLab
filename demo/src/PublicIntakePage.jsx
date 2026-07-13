@@ -188,6 +188,13 @@ export default function PublicIntakePage({ token }) {
         const resolved = await getPublicIntakeLink(token);
         if (cancelled) return;
         setLinkData(resolved);
+        // 관리자가 발급 시 가명을 지정한 초대면 응답자 표시명을 자동 채움
+        const issuedAlias = typeof resolved?.subject?.respondent_alias === 'string'
+          ? resolved.subject.respondent_alias.trim()
+          : '';
+        if (issuedAlias) {
+          setRespondentName(issuedAlias);
+        }
         setAxResponses(buildInitialAxResponses());
         const initialResponses = Array.isArray(resolved?.survey?.questions)
           ? resolved.survey.questions.reduce((acc, question) => ({
@@ -504,17 +511,19 @@ export default function PublicIntakePage({ token }) {
               <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
                 <p className="text-sm font-semibold text-slate-100">응답자 정보</p>
                 <label className="mt-4 block text-sm">
-                  이름(안내받은 코드)
+                  가명(별칭)
                   <input
                     value={respondentName}
                     onChange={(event) => setRespondentName(event.target.value)}
                     className="mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 outline-none transition focus:border-cyan-400"
-                    placeholder="selim1"
+                    placeholder="가명을 입력하세요"
                     maxLength={80}
                   />
                 </label>
                 <p className="mt-2 text-xs text-slate-500">
-                  실명이 아니라 안내받은 코드(예: selim1)를 입력하세요.
+                  {linkData?.subject?.respondent_alias
+                    ? '관리자가 발급한 가명이 자동 입력되었습니다. 실명으로 바꾸지 마세요.'
+                    : '실명 대신 안내받은 가명(또는 별칭)을 입력하세요. 가명은 응답 구분용으로만 사용됩니다.'}
                 </p>
               </section>
 

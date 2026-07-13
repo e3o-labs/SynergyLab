@@ -332,12 +332,14 @@ export async function issuePublicIntakeInvite({
   surveyId = null,
   expiresInHours = 168,
   maxSubmissionCount = 1,
+  respondentAlias = null,
 }) {
   return request('POST', '/rpc/issue_public_intake_invite', {
     target_pre_user_id: preUserId,
     target_survey_id: surveyId,
     expires_in_hours: expiresInHours,
     max_submission_count: maxSubmissionCount,
+    respondent_alias: respondentAlias,
   });
 }
 
