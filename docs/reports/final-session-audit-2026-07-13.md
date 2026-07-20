@@ -58,7 +58,7 @@
 
 | 항목 | 조치 | 상태 |
 |---|---|---|
-| M-1 | **가명 기능 구현으로 근본 해소**: 설계 정정 반영 — 설문자가 가명을 정하는 게 아니라 **관리자가 발급 시 가명을 지정**하고 설문 페이지가 이를 자동 표시. `public_intake_invites.respondent_alias` 컬럼 + `issue_public_intake_invite` 옵션 파라미터 + `get_public_intake_link` 평문 반환(additive SQL) + Edge Function 노출 + 관리자 콘솔 가명 입력란 + 페이지 프리필. `selim1` 하드코딩 제거, 중립 문구 교체 | 코드 완료 / **배포 대기** |
+| M-1 | **가명 기능 구현으로 근본 해소**: 설계 정정 반영 — 설문자가 가명을 정하는 게 아니라 **관리자가 발급 시 가명을 지정**하고 설문 페이지가 이를 자동 표시. `public_intake_invites.respondent_alias` 컬럼 + `issue_public_intake_invite` 옵션 파라미터 + `get_public_intake_link` 평문 반환(additive SQL) + Edge Function 노출 + 관리자 콘솔 가명 입력란 + 페이지 프리필. `selim1` 하드코딩 제거, 중립 문구 교체 | **완료 — 배포 3종 반영 + E2E 검증(2026-07-13)**: alias 발급→Edge 평문 반환→프리필 체인 프로덕션 확인, 회귀 스모크 PASS |
 | L-1 | README·핸드오프에서 Vercel projectId/orgId 평문 제거 (gitignored 파일 참조로 대체) | 완료 |
 | L-2 | gitleaks 이미지 `:latest` → `v8.30.1` 고정 | 완료 |
 | 문서 P0 | README L26 "Import this repository" ↔ 수동 배포 모순 재서술 | 완료 |
