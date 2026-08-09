@@ -5,6 +5,7 @@ import { getPublicIntakeLink, submitPublicIntake } from './api/apiClient.js';
 const SCALE_OPTIONS = [1, 2, 3, 4, 5];
 const PROFICIENCY_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const AX_OBSERVATION_MODEL_VERSION = 'ax-capability-v1';
+const SKILL_TAG_EXAMPLES = ['엑셀 활용', '고객 미팅 진행', '코드 리뷰', '일정 관리', '발표 자료 제작', '데이터 분석'];
 const AX_CAPABILITY_ITEMS = [
   {
     key: 'ai_workflow_fluency',
@@ -45,11 +46,11 @@ const AX_VALUE_LABELS = {
   5: '매우 높음',
 };
 const STATUS_MESSAGES = {
-  not_found: '유효하지 않은 공개 설문 링크입니다.',
-  revoked: '회수된 공개 설문 링크입니다.',
-  expired: '만료된 공개 설문 링크입니다.',
+  not_found: '유효하지 않은 참여 링크입니다.',
+  revoked: '회수된 참여 링크입니다.',
+  expired: '만료된 참여 링크입니다.',
   submitted: '이 링크는 이미 제출이 완료되었습니다.',
-  token_required: '공개 설문 토큰이 없습니다.',
+  token_required: '참여 링크 토큰이 없습니다.',
 };
 
 function buildSkillRow() {
@@ -95,11 +96,6 @@ function getQuestionPrompt(question) {
   return question?.prompt_text || question?.category || '성향 문항';
 }
 
-function getQuestionMetaLabel(question) {
-  const parts = [question?.domain_key, question?.construct_key].filter(Boolean);
-  return parts.length > 0 ? parts.join(' / ') : question?.category || 'legacy v1.0';
-}
-
 function buildPublicDirectionRows(questions, responseValues) {
   return questions.map((question, index) => {
     const selectedValue = Number(responseValues?.[question.id] ?? 3);
@@ -114,7 +110,6 @@ function buildPublicDirectionRows(questions, responseValues) {
     return {
       key: question.id,
       title: `Q${index + 1}. ${getQuestionPrompt(question)}`,
-      metaLabel: getQuestionMetaLabel(question),
       leftLabel: question.prompt_left,
       rightLabel: question.prompt_right,
       leftValue,
@@ -130,7 +125,6 @@ function PublicDirectionRow({ item }) {
     <div className="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
         <p className="text-sm font-semibold text-slate-100">{item.title}</p>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{item.metaLabel}</p>
       </div>
       <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-slate-400">
         <span>{item.leftLabel}</span>
@@ -205,7 +199,7 @@ export default function PublicIntakePage({ token }) {
         setResponses(initialResponses);
       } catch (err) {
         if (!cancelled) {
-          const message = err.message || '공개 설문 링크를 확인할 수 없습니다.';
+          const message = err.message || '참여 링크를 확인할 수 없습니다.';
           setLinkError(message);
           setLinkErrorCode(err.code || null);
         }
@@ -353,7 +347,7 @@ export default function PublicIntakePage({ token }) {
       setSubmitResult(result);
       setSubmitStatus({
         type: 'success',
-        message: '제출이 완료되었습니다. 운영 콘솔에서 검토용 응답 경향(staging preview)으로 확인됩니다.',
+        message: '제출이 완료되었습니다. 관리자가 검토 자료로 확인합니다.',
       });
     } catch (err) {
       setSubmitStatus({
@@ -372,10 +366,10 @@ export default function PublicIntakePage({ token }) {
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.18),_transparent_35%),linear-gradient(180deg,_#020617_0%,_#0f172a_55%,_#111827_100%)] text-slate-100">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col gap-3 border-b border-white/10 pb-6">
-          <p className="text-xs uppercase tracking-[0.28em] text-cyan-300/80">SynergyLab Public Intake</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">비회원 공개 설문</h1>
+          <p className="text-xs uppercase tracking-[0.28em] text-cyan-300/80">SynergyLab</p>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">비회원 참여 설문</h1>
           <p className="max-w-3xl text-sm leading-6 text-slate-300">
-            링크 유효성을 확인한 뒤 이름, 성향 설문(Y), 스킬(X), AI/AX 작업 방식 응답을 staging 경로로 제출합니다. 제출 데이터는 운영 점수나 자동 판단이 아니라 관리 콘솔의 검토용 응답 경향으로만 사용됩니다.
+            이름, 성향 설문, 스킬 정보, AI 활용 방식에 대한 답변을 제출합니다. 제출한 내용은 팀 구성을 검토할 때 참고 자료로만 쓰이며, 아직 정식 점수나 자동 판단에는 사용되지 않습니다.
           </p>
         </div>
 
@@ -383,7 +377,7 @@ export default function PublicIntakePage({ token }) {
           <div className="rounded-3xl border border-white/10 bg-slate-900/70 p-8 text-sm text-slate-300">
             <div className="flex items-center gap-3">
               <LoaderCircle className="h-5 w-5 animate-spin text-cyan-300" />
-              공개 설문 링크를 확인하는 중입니다.
+              참여 링크를 확인하는 중입니다.
             </div>
           </div>
         ) : linkError ? (
@@ -404,10 +398,10 @@ export default function PublicIntakePage({ token }) {
                 <div className="space-y-3">
                   <p className="text-lg font-semibold text-emerald-100">제출이 완료되었습니다.</p>
                   <p className="text-sm leading-6 text-emerald-50/90">
-                    응답은 운영 테이블이 아니라 public intake staging 경로에 저장되었고, 관리자가 제출 원문과 내부 검토용 응답 경향 preview를 확인합니다.
+                    제출한 내용은 아직 정식 운영 데이터로 반영되지 않고, 검토용 자료로만 저장됩니다. 관리자가 제출 내용을 직접 확인합니다.
                   </p>
                   <p className="text-xs text-emerald-100/80">
-                    응답자 이름: {respondentNameValue}
+                    가명: {respondentNameValue}
                   </p>
                 </div>
               </div>
@@ -475,7 +469,7 @@ export default function PublicIntakePage({ token }) {
                   </div>
                   <div>
                     <p className="text-slate-400">설문 버전</p>
-                    <p className="text-slate-100">{linkData?.survey?.title || '공개 설문'} / {linkData?.survey?.version || '-'}</p>
+                    <p className="text-slate-100">{linkData?.survey?.title || '참여 설문'} / {linkData?.survey?.version || '-'}</p>
                   </div>
                   <div>
                     <p className="text-slate-400">상태</p>
@@ -498,11 +492,11 @@ export default function PublicIntakePage({ token }) {
               <div className="rounded-3xl border border-white/10 bg-slate-900/75 p-6 text-sm text-slate-300">
                 <p className="font-semibold text-slate-100">제출 항목</p>
                 <ul className="mt-4 space-y-2 leading-6">
-                  <li>이름/코드 1개</li>
+                  <li>가명 1개</li>
                   <li>성향 설문 {questions.length}문항</li>
                   <li>스킬 3개 이상</li>
                   <li>AI/AX 작업 방식 self observation</li>
-                  <li>운영 반영 전 staging 검토</li>
+                  <li>제출 후 관리자 검토 (정식 운영 반영 전)</li>
                 </ul>
               </div>
             </aside>
@@ -591,7 +585,7 @@ export default function PublicIntakePage({ token }) {
               <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-slate-100">성향 설문 (Y)</p>
+                    <p className="text-sm font-semibold text-slate-100">성향 설문</p>
                     <p className="mt-1 text-xs text-slate-400">각 문항에서 현재 본인과 더 가까운 방향을 선택하세요.</p>
                   </div>
                   <p className="text-xs text-slate-400">{questions.length}문항</p>
@@ -602,7 +596,7 @@ export default function PublicIntakePage({ token }) {
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70">
-                            Q{index + 1} {getQuestionMetaLabel(question)}
+                            Q{index + 1}
                           </p>
                           <p className="mt-2 text-base font-semibold text-slate-100">{getQuestionPrompt(question)}</p>
                           <p className="mt-2 text-xs leading-5 text-slate-400">
@@ -647,8 +641,11 @@ export default function PublicIntakePage({ token }) {
               <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-6">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-slate-100">스킬 입력 (X)</p>
-                    <p className="mt-1 text-xs text-slate-400">최소 3개의 스킬과 숙련도를 입력하세요. 중복 스킬명은 허용되지 않습니다.</p>
+                    <p className="text-sm font-semibold text-slate-100">스킬 입력</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-400">
+                      업무에서 실제로 쓰는 도구, 방법, 역할 등을 자유롭게 입력하세요. (예: 엑셀 활용, 고객 미팅 진행, 코드 리뷰, 일정 관리, 발표 자료 제작)
+                      최소 3개, 숙련도는 1(거의 못함)~10(매우 능숙)로 스스로 평가해 입력하세요. 같은 스킬명은 한 번만 입력하세요.
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -667,7 +664,7 @@ export default function PublicIntakePage({ token }) {
                           value={item.tag}
                           onChange={(event) => updateSkillItem(item.id, { tag: event.target.value })}
                           className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-cyan-400"
-                          placeholder="예: Facilitation"
+                          placeholder={`예: ${SKILL_TAG_EXAMPLES[index % SKILL_TAG_EXAMPLES.length]}`}
                           maxLength={30}
                         />
                       </label>
@@ -708,7 +705,7 @@ export default function PublicIntakePage({ token }) {
                     className="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-400"
                   />
                   <span>
-                    본인은 이름, 설문 응답, 스킬 정보, AI/AX 작업 방식 응답이 팀 구성 및 협업 방식 검토를 위한 staging 데이터로 저장되고, 운영 점수나 자동 판단에는 반영되지 않는다는 점을 이해했습니다.
+                    지금 입력하는 이름, 설문 응답, 스킬 정보, AI 활용 방식 응답은 팀 구성을 검토하기 위한 참고 자료로 저장되며, 아직 정식 평가 점수나 자동 판단에는 사용되지 않는다는 점을 이해했습니다.
                   </span>
                 </label>
                 {submitStatus && (
@@ -718,7 +715,7 @@ export default function PublicIntakePage({ token }) {
                 )}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-slate-500">
-                    제출 후 관리자는 원문과 내부 검토용 응답 경향 preview를 함께 확인합니다.
+                    제출 후에는 관리자가 제출 내용을 직접 확인합니다.
                   </p>
                   <button
                     type="button"
@@ -727,7 +724,7 @@ export default function PublicIntakePage({ token }) {
                     className="inline-flex items-center gap-2 rounded-full bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                    {submitting ? '제출 중...' : '공개 설문 제출'}
+                    {submitting ? '제출 중...' : '설문 제출'}
                   </button>
                 </div>
               </section>
