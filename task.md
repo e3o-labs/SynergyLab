@@ -1,5 +1,12 @@
 # task
 
+## now (2026-08-10 기준)
+- [WG-2/P1] **대시보드 "입력" 탭 성향 설문 문항 DB 동적 조회 전환 완료(2026-08-10)**: 하드코딩 `SURVEY_QUESTIONS` 상수를 제거하고 `trait_questions`를 로그인 사용자 권한으로 직접 조회하도록 변경. 표시 필드 매핑(`prompt_text` → `category` → 기본값 fallback)과 문항 수 무관 0~100 정규화 산식을 순수 모듈로 분리하고 유닛 테스트 9건 추가 (`demo/src/lib/traitSurveyQuestions.js`, `demo/src/lib/traitSurveyQuestions.test.mjs`, `demo/src/api/apiClient.js`, `demo/src/SynergyLabDashboard.jsx`, `demo/package.json`)
+  - RLS 확인 결과: 기존 `trait_questions_select_authenticated`/`trait_surveys_select_authenticated` 정책으로 일반 로그인 사용자 SELECT가 이미 허용됨 — 신규 정책/SQL 변경 없음
+  - 실검증: 테스트 일반 사용자 JWT로 `trait_questions` 9행 조회 성공, 공개 설문 `resolve_public_intake_link` 문항 투영과 id/문장/좌우 anchor 완전 일치 확인(활성 survey는 `8c2a2d7e-…` 1개뿐이라 두 경로가 같은 템플릿 사용). `qa:fast`(42 tests) / `qa:rls` / `qa:admin` = `qa:smoke` 전체 PASS
+  - 문항 미로드 시 로딩/오류/빈 상태 안내와 제출 버튼 비활성화 추가, 스킬 입력/제출 흐름은 변경 없음
+  - "성향 설문 (Y축)" → "성향 설문", "스킬 입력 (X축)" → "스킬 입력"으로 축 표기 정리(매트릭스 범례의 `X축: 직무 역량 / Y축: 업무 성향` 설명은 유지)
+
 ## now (2026-07-13 기준)
 - [감사/P0] 세션 종료 전 3축 감사(보안/문서/계약) 완료: 베타 블로커 없음. 발견/조치 내역은 `docs/reports/final-session-audit-2026-07-13.md`
 - [WG-2/P0] 응답자 가명 기능 구현 + **배포 3종 완료·E2E 검증됨(2026-07-13)**: DB SQL 적용, Edge Function 재배포, Vercel 재배포 모두 반영 확인. 실검증 — 가명 포함 초대 발급 → Edge 응답 `subject.respondent_alias` 평문 반환(실명 필드는 마스킹 유지) → 테스트 데이터 정리, `qa:public-intake`/`qa:smoke` 회귀 PASS (`docs/specs/public-intake-alias-update-2026-07-13.sql`, `supabase/functions/public-intake/index.ts`, `demo/src/PublicIntakePage.jsx`, `demo/src/SynergyLabDashboard.jsx`)
