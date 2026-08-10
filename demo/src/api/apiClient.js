@@ -157,6 +157,16 @@ export async function upsertMatrixScores({ userId, xScore, yScore }) {
   );
 }
 
+export async function getTraitSurveyQuestions(surveyId) {
+  if (!surveyId) {
+    throw new Error('Survey id is required.');
+  }
+  return request(
+    'GET',
+    `/trait_questions?select=id,survey_id,category,prompt_text,prompt_left,prompt_right,order_index,is_active&survey_id=eq.${encodeURIComponent(surveyId)}&is_active=eq.true&order=order_index.asc`
+  );
+}
+
 export async function postSurveyResponses({ userId, responses }) {
   return request('POST', '/trait_responses', responses.map((r) => ({
     user_id: userId,

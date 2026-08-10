@@ -21,6 +21,7 @@ import {
     Copy,
 } from 'lucide-react';
 import {
+    getTraitSurveyQuestions,
     postSurveyResponses,
     postSkills,
     getMatrix,
@@ -59,6 +60,13 @@ import {
     buildFdeRoleAdvisory,
 } from './lib/fdeRoleAdvisory.js';
 import { clampPercent, computeTeamSynergy, TEAM_SYNERGY_METRIC_LABELS } from './lib/teamSynergyMetrics.js';
+import {
+    NEUTRAL_SURVEY_VALUE,
+    normalizeTraitQuestions,
+    buildInitialSurveyValues,
+    buildSurveyResponses,
+    computeSurveyScore,
+} from './lib/traitSurveyQuestions.js';
 
 // --- 1. Data Shape ---
 // 실제 DB에서 가져올 데이터 구조입니다.
@@ -100,63 +108,6 @@ const normalizeUser = (row) => {
         stats: row.stats ? { ...baseStats, ...row.stats } : baseStats,
     };
 };
-
-const SURVEY_QUESTIONS = [
-    {
-        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f01',
-        text: '프로젝트에 새로운 라이브러리를 도입해야 할 때 기준은?',
-        left: '레퍼런스가 많고 검증된 버전 선호',
-        right: '베타라도 혁신 기능이 있으면 도입',
-    },
-    {
-        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f02',
-        text: '반복 업무 처리 방식',
-        left: '기존 절차 준수',
-        right: '스크립트/툴로 자동화 선호',
-    },
-    {
-        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f03',
-        text: '주말 기술 학습 주제',
-        left: '현재 업무 심화',
-        right: '트렌드/신규 언어 탐색',
-    },
-    {
-        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f04',
-        text: '마감 임박 시 작은 버그 발견',
-        left: '완벽 수정 후 출시',
-        right: '핵심 동작 우선, 추후 핫픽스',
-    },
-    {
-        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f05',
-        text: '레거시 코드 접근',
-        left: '최대한 유지/래핑',
-        right: '리스크 감수 리팩토링 선호',
-    },
-    {
-        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f06',
-        text: '스펙이 모호할 때',
-        left: '스펙 확정 후 개발',
-        right: '빠르게 프로토타입 제작',
-    },
-    {
-        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f07',
-        text: '팀 그라운드 룰',
-        left: '엄격 준수',
-        right: '상황에 맞춰 유연 적용',
-    },
-    {
-        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f08',
-        text: '요구사항 급변',
-        left: '일정 변경 요구',
-        right: '변화 수용, 흥미 탐색',
-    },
-    {
-        id: 'e1f4b9a2-8b0c-4c9e-9d9a-0f0c6a9b1f09',
-        text: '회의 중 기발한 아이디어',
-        left: '가능성/리소스 먼저 검토',
-        right: '아이디어 확장에 집중',
-    },
-];
 
 const DEFAULT_SURVEY_ID = '8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10';
 const USER_STATUS_OPTIONS = ['active', 'inactive', 'leave'];
@@ -248,10 +199,10 @@ const getWarningMetricValue = (report, metricKey) => {
     return null;
 };
 
-const buildSurveyButterflyData = (surveyValues) => {
-    if (!surveyValues) return [];
-    return SURVEY_QUESTIONS.map((question, index) => {
-        const selectedValue = Number(surveyValues?.[question.id] ?? 3);
+const buildSurveyButterflyData = (questions, surveyValues) => {
+    if (!surveyValues || !Array.isArray(questions)) return [];
+    return questions.map((question, index) => {
+        const selectedValue = Number(surveyValues?.[question.id] ?? NEUTRAL_SURVEY_VALUE);
         const leftValue = selectedValue < 3 ? (3 - selectedValue) * 50 : 0;
         const rightValue = selectedValue > 3 ? (selectedValue - 3) * 50 : 0;
         const tendencyLabel = selectedValue === 3
@@ -355,9 +306,10 @@ export default function SynergyLabDashboard() {
     const [dashboardTeamSource, setDashboardTeamSource] = useState({ ...DASHBOARD_TEAM_SOURCE_DEFAULT });
     const [surveyId, setSurveyId] = useState(DEFAULT_SURVEY_ID);
     const [userId, setUserId] = useState('');
-    const [surveyValues, setSurveyValues] = useState(
-        SURVEY_QUESTIONS.reduce((acc, q) => ({ ...acc, [q.id]: 3 }), {})
-    );
+    const [surveyQuestions, setSurveyQuestions] = useState([]);
+    const [surveyQuestionsLoading, setSurveyQuestionsLoading] = useState(false);
+    const [surveyQuestionsError, setSurveyQuestionsError] = useState(null);
+    const [surveyValues, setSurveyValues] = useState({});
     const [surveyStatus, setSurveyStatus] = useState(null);
     const [submittedSurveyResult, setSubmittedSurveyResult] = useState(null);
     const [skillItems, setSkillItems] = useState([
@@ -516,6 +468,43 @@ export default function SynergyLabDashboard() {
             cancelled = true;
         };
     }, [authUser?.id]);
+
+    // 성향 설문 문항은 하드코딩하지 않고 DB(`trait_questions`)에서 조회한다.
+    // 공개 참여 설문(`PublicIntakePage`)과 같은 원본을 쓰므로 문항이 바뀌면 두 화면이 함께 갱신된다.
+    useEffect(() => {
+        let cancelled = false;
+        const loadSurveyQuestions = async () => {
+            if (!isConfigured || !authUser?.id || !surveyId) {
+                setSurveyQuestions([]);
+                setSurveyValues({});
+                setSurveyQuestionsError(null);
+                setSurveyQuestionsLoading(false);
+                return;
+            }
+            setSurveyQuestionsLoading(true);
+            setSurveyQuestionsError(null);
+            try {
+                const rows = await getTraitSurveyQuestions(surveyId);
+                if (cancelled) return;
+                const normalized = normalizeTraitQuestions(rows);
+                setSurveyQuestions(normalized);
+                setSurveyValues(buildInitialSurveyValues(normalized));
+            } catch (err) {
+                if (cancelled) return;
+                setSurveyQuestions([]);
+                setSurveyValues({});
+                setSurveyQuestionsError(err.message);
+            } finally {
+                if (!cancelled) {
+                    setSurveyQuestionsLoading(false);
+                }
+            }
+        };
+        loadSurveyQuestions();
+        return () => {
+            cancelled = true;
+        };
+    }, [isConfigured, authUser?.id, surveyId]);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -1827,11 +1816,10 @@ export default function SynergyLabDashboard() {
         ? new Date(adminTeamSynergyReport.generated_at).toLocaleString('ko-KR')
         : '-';
 
-    const surveyScore = useMemo(() => {
-        const sum = SURVEY_QUESTIONS.reduce((acc, q) => acc + Number(surveyValues[q.id] || 0), 0);
-        const normalized = ((sum - 9) / 36) * 100;
-        return Math.round(Math.min(100, Math.max(0, normalized)));
-    }, [surveyValues]);
+    const surveyScore = useMemo(
+        () => computeSurveyScore(surveyQuestions, surveyValues),
+        [surveyQuestions, surveyValues]
+    );
 
     const skillScore = useMemo(() => {
         if (skillItems.length === 0) return 0;
@@ -1891,10 +1879,11 @@ export default function SynergyLabDashboard() {
             setSurveyStatus({ type: 'error', message: '사용자 ID를 입력하세요.' });
             return;
         }
-        const responses = SURVEY_QUESTIONS.map((q) => ({
-            question_id: q.id,
-            value: Number(surveyValues[q.id] || 0),
-        }));
+        if (surveyQuestions.length === 0) {
+            setSurveyStatus({ type: 'error', message: '설문 문항을 불러오지 못했습니다. 설문 템플릿 ID를 확인하세요.' });
+            return;
+        }
+        const responses = buildSurveyResponses(surveyQuestions, surveyValues);
         const hasInvalid = responses.some((r) => r.value < 1 || r.value > 5);
         if (hasInvalid) {
             setSurveyStatus({ type: 'error', message: '모든 문항을 1~5 범위로 입력하세요.' });
@@ -2059,8 +2048,8 @@ export default function SynergyLabDashboard() {
     };
 
     const submittedSurveyButterflyData = useMemo(
-        () => buildSurveyButterflyData(submittedSurveyResult?.values),
-        [submittedSurveyResult]
+        () => buildSurveyButterflyData(surveyQuestions, submittedSurveyResult?.values),
+        [surveyQuestions, submittedSurveyResult]
     );
     const hasSubmittedSelfResult = Boolean(submittedSurveyResult || submittedSkillResult);
 
@@ -2612,10 +2601,24 @@ VITE_SUPABASE_ANON_KEY=
 
                     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                        <h3 className="font-bold text-lg mb-4">성향 설문 (Y축)</h3>
-                            <p className="text-xs text-slate-400 mb-2">진행률: {SURVEY_QUESTIONS.length}/{SURVEY_QUESTIONS.length}</p>
+                        <h3 className="font-bold text-lg mb-4">성향 설문</h3>
+                            <p className="text-xs text-slate-400 mb-2">
+                                {surveyQuestionsLoading
+                                    ? '문항 불러오는 중...'
+                                    : `진행률: ${surveyQuestions.length}/${surveyQuestions.length}`}
+                            </p>
+                            {surveyQuestionsError && (
+                                <p className="mb-2 text-xs text-red-400">문항 조회 실패: {surveyQuestionsError}</p>
+                            )}
+                            {!surveyQuestionsLoading && !surveyQuestionsError && surveyQuestions.length === 0 && (
+                                <p className="mb-2 text-xs text-slate-400">
+                                    {authUser
+                                        ? '해당 설문 템플릿 ID로 활성 문항을 찾지 못했습니다.'
+                                        : '로그인 후 설문 문항이 표시됩니다.'}
+                                </p>
+                            )}
                             <div className="space-y-4">
-                                {SURVEY_QUESTIONS.map((q, idx) => (
+                                {surveyQuestions.map((q, idx) => (
                                     <div key={q.id} className="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
                                         <p className="text-sm font-semibold mb-2">{idx + 1}. {q.text}</p>
                                         <div className="flex items-center gap-3 text-xs text-slate-400">
@@ -2624,7 +2627,7 @@ VITE_SUPABASE_ANON_KEY=
                                                 type="range"
                                                 min="1"
                                                 max="5"
-                                                value={surveyValues[q.id]}
+                                                value={surveyValues[q.id] ?? NEUTRAL_SURVEY_VALUE}
                                                 onChange={(e) => handleSurveyChange(q.id, Number(e.target.value))}
                                                 className="flex-1"
                                             />
@@ -2637,7 +2640,8 @@ VITE_SUPABASE_ANON_KEY=
                                 <span className="text-sm text-slate-500">응답 경향은 제출 후 검토용 카드에서 확인됩니다.</span>
                                 <button
                                     onClick={submitSurvey}
-                                    className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 rounded text-sm font-semibold"
+                                    disabled={surveyQuestionsLoading || surveyQuestions.length === 0}
+                                    className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 rounded text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     설문 제출
                                 </button>
@@ -2650,7 +2654,7 @@ VITE_SUPABASE_ANON_KEY=
                         </div>
 
                         <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                            <h3 className="font-bold text-lg mb-4">스킬 입력 (X축)</h3>
+                            <h3 className="font-bold text-lg mb-4">스킬 입력</h3>
                             <div className="space-y-3">
                                 {skillItems.map((item, idx) => (
                                     <div key={`${item.tag}-${idx}`} className="flex items-center gap-2">
