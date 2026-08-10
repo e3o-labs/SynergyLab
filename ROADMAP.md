@@ -107,6 +107,11 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-08-10)
+- WG-2: 관리자 대시보드 "입력" 탭이 하드코딩된 옛 문항 텍스트(`SURVEY_QUESTIONS`, 2026-01-29 최초 구현 당시 짧은 문구)를 쓰고 있어 공개 참여 설문(`prompt_text` 반영, 2026-04-06)과 표시 문장이 달랐던 문제를 근본 수정. `trait_questions`를 로그인 사용자 권한으로 DB에서 직접 조회하도록 전환하고 표시/채점 로직을 순수 모듈로 분리(`demo/src/lib/traitSurveyQuestions.js`). RLS 변경 없이 기존 정책으로 충분함을 확인, `qa:fast`(42 tests)/`qa:rls`/`qa:admin` PASS. "(X축)"/"(Y축)" 헤더 표기도 제거. 레포 루트에 방치돼있던 미사용 mock `SynergyLabDashboard.jsx`(258줄, 초기 커밋 이후 미수정)도 함께 제거.
+- 감사 후속: `docs/reports/final-session-audit-2026-07-13.md`의 L-3(SECURITY.md 연락처)와 data-model.md 8테이블 미문서화 항목을 해소하고 감사 리포트 자체의 추적 상태도 갱신. M-3(legacy JWT)는 legacy API 키 프로젝트 단위 disable까지 추가 진전(완전 무효화는 선택적 후속으로 유지).
+- 운영: 2026-07-13~08-10 사이 저장소가 짧게 GitHub Public으로 전환된 적이 있었음(Vercel Git 연동 시도 과정) — gitleaks 전체 이력 재스캔으로 실제 키/토큰 유출은 없음을 확인 후 다시 Private로 전환. Vercel GitHub App 연동은 완료되어 이후 `main` push 시 자동 배포되며, Root Directory는 `demo`로 설정됨.
+
 ## Status (2026-07-10, 세션 갱신)
 - Internal Beta: D0 운영자 점검 4개 블로커(로컬 Supabase env, 노출된 service_role 키, GitHub Actions secrets 미등록, Vercel 배포 stale) 전부 해소. 참가자 6명(`selim1`~`selim6`) 생성 및 초대 링크 발급 완료, D1(제출 수집) 진입 가능 상태. Vercel 프로젝트가 GitHub Git 연동이 없어 `main` push 자동 배포가 동작한 적이 없었다는 것을 확인했고, 지금은 `vercel deploy --prod` 수동 트리거로 최신 코드가 반영된 상태다 — 자동 배포가 필요하면 별도로 Git 연동을 구성해야 한다.
 - 보안: 세션 로그에 평문 노출됐던 `SUPABASE_SERVICE_ROLE_KEY`를 새 secret 타입 키로 교체하고 legacy API 키를 프로젝트 단위로 비활성화했다. `qa:public-intake`/`qa:smoke` 재검증으로 회귀 없음을 확인했다.

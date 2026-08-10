@@ -72,4 +72,12 @@
 3. Vercel: `npx vercel@latest deploy --prod` (demo/에서)
 - 하위호환: alias 미지정/기존 초대는 수동 입력 경로로 동작. 기발급 selim1~6 초대에 가명 자동 표시를 원하면 alias 지정 후 재발급.
 
-**미조치(후속 유지)**: M-2 레이트리밋(공개 확대 전), M-3 legacy JWT(불필요 판단 유지), L-3 SECURITY 연락처, L-4 localStorage, data-model.md 8테이블, THIRD-PARTY-NOTICES, access-control pre_*/public_* 매트릭스, 커밋 이력 내 selim 언급 정리(레포 공개 전).
+## 5. 조치 결과 (후속 세션, 2026-07-13 세션 로그 유출 대응 ~ 2026-08-10)
+
+| 항목 | 조치 | 상태 |
+|---|---|---|
+| M-3 | 세션 로그에 평문 노출됐던 legacy `SUPABASE_SERVICE_ROLE_KEY`를 새 `secret` 타입 키로 교체하고, **legacy API 키(anon/service_role)를 프로젝트 단위로 disable** 처리(원래 기록된 "판단 유지"보다 진전됨). `qa:public-intake`/`qa:smoke` 재검증으로 회귀 없음 확인. 잔여: legacy JWT 자체는 Supabase 정책상 개별 삭제가 안 되어 이론상 여전히 유효할 수 있음 — 완전 무효화는 JWT secret 전체 재발급(anon 키/세션 전체 영향)뿐이며 현재는 불필요 판단 유지 | 진전됨 (완전 해소는 선택적 후속) |
+| L-3 | `SECURITY.md`에 임시 연락처(`redsunjin@gmail.com`, 전용 보안 메일 마련 전까지) 명시 | 완료 |
+| data-model P0/P1 | `data-model.md`에 누락된 8테이블(`pre_users`/`pre_trait_responses`/`pre_skill_assessments`/`pre_skill_items`/`pre_user_mapping_history`/`public_intake_invites`/`public_intake_submissions`/`schema_migration_log`) 추가, `Users`→`profiles`(+`app_role`) 명칭 정합화, FK 참조(`profiles.id`) 일괄 수정, 관계 요약 갱신 — 실제 DB 스키마 조회 기준으로 작성 | 완료 |
+
+**미조치(후속 유지)**: M-2 레이트리밋(공개 확대 전), M-3 완전 무효화(JWT secret 전체 재발급, 선택적), L-4 localStorage, THIRD-PARTY-NOTICES, access-control pre_*/public_* 매트릭스, 커밋 이력 내 selim 언급 정리(레포 공개 전 — 2026-08 기준 조직명 노출이 실제 문제인지는 재검토 필요, 대표 본인 회사 프로젝트라 숨길 의도가 없다면 우선순위 낮음).
