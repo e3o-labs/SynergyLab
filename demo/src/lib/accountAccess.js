@@ -60,3 +60,29 @@ export function describeAuthLinkError(errorCode) {
   }
   return '인증 링크를 확인할 수 없습니다. 아래에서 인증 메일을 다시 요청해 주세요.';
 }
+
+// 인증 메일 링크로 들어온 뒤 비밀번호를 저장하기 전에 새로고침해도 설정 폼이 사라지지 않도록,
+// "비밀번호 설정 대기" 상태를 저장소에 남긴다. (Supabase는 세션만 유지하고 URL의 토큰은 지운다)
+// 로그아웃하거나 비밀번호를 저장하면 지운다. storage는 window.localStorage 형태(getItem/setItem/removeItem)를 받는다.
+export const PENDING_PASSWORD_SETUP_KEY = 'synergylab.pendingPasswordSetup';
+
+function safeStorageCall(storage, method, ...args) {
+  try {
+    return storage?.[method]?.(...args) ?? null;
+  } catch {
+    return null; // 저장소 접근이 막힌 환경(시크릿 모드 등)에서도 화면은 계속 동작해야 한다.
+  }
+}
+
+export function markPendingPasswordSetup(storage, type) {
+  if (!SUPPORTED_LINK_TYPES.has(type)) return;
+  safeStorageCall(storage, 'setItem', PENDING_PASSWORD_SETUP_KEY, type);
+}
+
+export function readPendingPasswordSetup(storage) {
+  return SUPPORTED_LINK_TYPES.has(safeStorageCall(storage, 'getItem', PENDING_PASSWORD_SETUP_KEY));
+}
+
+export function clearPendingPasswordSetup(storage) {
+  safeStorageCall(storage, 'removeItem', PENDING_PASSWORD_SETUP_KEY);
+}

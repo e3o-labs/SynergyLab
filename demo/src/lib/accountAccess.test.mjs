@@ -3,10 +3,14 @@ import assert from 'node:assert/strict';
 
 import {
   PASSWORD_MIN_LENGTH,
+  PENDING_PASSWORD_SETUP_KEY,
+  clearPendingPasswordSetup,
   describeAuthLinkError,
   isValidEmail,
+  markPendingPasswordSetup,
   normalizeEmail,
   parseAuthLink,
+  readPendingPasswordSetup,
   validateNewPassword,
 } from './accountAccess.js';
 
@@ -69,4 +73,41 @@ test('describeAuthLinkError gives a specific message for expired links and a gen
   assert.match(describeAuthLinkError('otp_expired'), /만료/);
   assert.match(describeAuthLinkError('something_else'), /확인할 수 없습니다/);
   assert.match(describeAuthLinkError(null), /다시 요청/);
+});
+
+function memoryStorage() {
+  const data = new Map();
+  return {
+    getItem: (key) => (data.has(key) ? data.get(key) : null),
+    setItem: (key, value) => data.set(key, String(value)),
+    removeItem: (key) => data.delete(key),
+    _data: data,
+  };
+}
+
+test('pending password setup survives until cleared (reload after invite link)', () => {
+  const storage = memoryStorage();
+  assert.equal(readPendingPasswordSetup(storage), false);
+  markPendingPasswordSetup(storage, 'invite');
+  assert.equal(storage._data.get(PENDING_PASSWORD_SETUP_KEY), 'invite');
+  assert.equal(readPendingPasswordSetup(storage), true);
+  clearPendingPasswordSetup(storage);
+  assert.equal(readPendingPasswordSetup(storage), false);
+});
+
+test('pending password setup ignores unsupported link types and unusable storage', () => {
+  const storage = memoryStorage();
+  markPendingPasswordSetup(storage, 'signup');
+  markPendingPasswordSetup(storage, null);
+  assert.equal(readPendingPasswordSetup(storage), false);
+
+  const blocked = {
+    getItem() { throw new Error('denied'); },
+    setItem() { throw new Error('denied'); },
+    removeItem() { throw new Error('denied'); },
+  };
+  assert.doesNotThrow(() => markPendingPasswordSetup(blocked, 'recovery'));
+  assert.equal(readPendingPasswordSetup(blocked), false);
+  assert.doesNotThrow(() => clearPendingPasswordSetup(blocked));
+  assert.equal(readPendingPasswordSetup(null), false);
 });
