@@ -259,6 +259,23 @@
 - 설명: 감사 로그 조회
 - Query: `actor_id`, `target_type`, `action`, `page`, `limit`
 
+## 7) 계정 접근 (이메일 인증)
+
+### POST /functions/v1/account-access  (Edge Function, 비로그인 호출, `--no-verify-jwt`)
+- 요청: `{ "email": "...", "redirect_to": "https://<app-origin>/" }` — `redirect_to`는 허용 origin만 사용되고 아니면 운영 주소로 대체된다.
+- 동작: `signup_allowlist`에 있는 이메일이면 계정이 없을 때 초대 메일, 있을 때 비밀번호 재설정 메일을 보낸다. 같은 이메일은 60초에 1회만 처리한다.
+- 응답: 형식이 맞으면 허용 여부·쿨다운·계정 존재·메일 발송 실패와 관계없이 항상 `200 { "ok": true, "message": "..." }`(허용 여부 비노출). 이메일 형식 오류만 `400 { "error": { "code": "invalid_email" } }`, JSON 아님은 `400 invalid_json`, POST 외는 `405`.
+- 전제: Supabase Auth의 신규 가입(sign-up)을 꺼서 이 함수 외의 직접 가입을 막는다. 적용 절차는 `docs/plans/account-access-rollout-2026-12-07.md`.
+
+### GET|POST|DELETE /signup_allowlist  (REST, admin 전용 — RLS `signup_allowlist_admin_all`)
+- `GET /signup_allowlist?select=email,note,invited_by,created_at,last_request_at,request_count`
+- `POST /signup_allowlist` — `{ "email", "note"? }`. 이메일은 서버에서 소문자/공백 정규화되고 형식·길이를 검증한다. 중복은 `409`(unique violation).
+- `DELETE /signup_allowlist?email=eq.<email>` — 이미 만들어진 계정에는 영향 없음.
+- 추가/삭제는 `admin_audit_log`에 `signup_allowlist_add` / `signup_allowlist_remove`로 기록된다(로그인한 admin의 변경만).
+
+### RPC claim_signup_request(target_email, cooldown_seconds=60)  (service_role 전용)
+- 허용 여부 확인과 쿨다운 선점을 원자적으로 처리한다. 반환: `ok` | `not_allowed` | `cooldown` | `invalid`. anon/authenticated는 실행 불가.
+
 ## 정규화 규칙 (v0)
 - Y 점수: 9문항(1~5) 합산(9~45)을 0~100으로 선형 변환
 - X 점수: `items.proficiency` 평균을 1~10에서 0~100으로 선형 변환

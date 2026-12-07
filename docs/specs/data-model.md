@@ -235,6 +235,16 @@ DB 스키마 자동 적용 이력 (`scripts/smoke/ensure-pre-user-schema.mjs`)
 - applied_by (text, required; default `CURRENT_USER`)
 - tool_name (text, required; default `scripts/smoke/ensure-pre-user-schema.mjs`)
 
+### 21) signup_allowlist
+관리자가 허용한 이메일 목록. 여기에 있는 이메일만 인증 메일(초대/비밀번호 설정)로 계정을 만들 수 있다 (2026-12-07 추가, `docs/specs/account-access-update-2026-12-07.sql`)
+- email (text, PK) — 소문자/공백 정규화, 형식·길이(3~254자) 검증
+- note (text, optional; 200자 이하)
+- invited_by (uuid, optional, FK -> profiles.id) — 등록한 admin
+- created_at (timestamptz, required)
+- last_request_at (timestamptz, optional) — 마지막 인증 메일 요청 시각(60초 쿨다운 기준)
+- request_count (integer, required; default 0) — 인증 메일 요청 횟수
+- 접근: admin만 조회/수정(RLS), 선점 RPC `claim_signup_request`는 service_role만
+
 ## 관계 요약
 - profiles 1:N trait_responses
 - trait_surveys 1:N trait_questions
@@ -252,6 +262,7 @@ DB 스키마 자동 적용 이력 (`scripts/smoke/ensure-pre-user-schema.mjs`)
 - pre_users 1:N public_intake_invites (활성 초대는 1개로 제한, `uq_public_intake_invites_pre_user_active`)
 - public_intake_invites 1:N public_intake_submissions
 - public_intake_submissions 1:N pre_trait_responses / pre_skill_assessments (source 보존용 `submission_id`)
+- signup_allowlist: 독립 테이블(이메일 키). 계정 생성 여부는 `auth.users`/`profiles`와 이메일로만 대응하며 FK는 없다
 
 ## 계산 메모
 - Y 점수: 설문(1~5) 합산 후 0~100 정규화

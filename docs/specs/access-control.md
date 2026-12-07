@@ -32,6 +32,7 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - `matrix_scores`, `matrix_score_history`: 본인 또는 관리자
 - `team_synergy_scores`, `team_synergy_history`: 팀 멤버 또는 관리자
 - `admin_audit_log`: admin 전용
+- `signup_allowlist`: admin 전용 (인증 메일 가입 허용 이메일 목록)
 - `member_cards`, `member_trait_responses`, `member_skill_assessments`, `member_skill_items`, `member_card_link_history`: 관리자(초기)
 
 ### 3-2. 쓰기(INSERT/UPDATE/DELETE)
@@ -43,6 +44,7 @@ RLS 정책과 API 접근 제어의 공식 기준으로 사용합니다.
 - `matrix_score_history`: **서비스 역할 전용** (단, 보정 RPC 내부에서 기록)
 - `team_synergy_scores`, `team_synergy_history`: **서비스 역할 전용**
 - `admin_audit_log`: 관리자(시스템/운영)
+- `signup_allowlist`: admin 전용(추가/삭제는 감사 로그 기록). 가입 요청 선점 RPC `claim_signup_request`는 **서비스 역할 전용**이며 Edge Function `account-access`만 호출한다
 - `member_cards`: 관리자 등록/수정 (초기), 카드-계정 연결은 RPC 기반
 - `member_trait_responses`: 관리자 입력 허용 (초기)
 - `member_skill_assessments`, `member_skill_items`: 관리자 입력 허용 (초기)

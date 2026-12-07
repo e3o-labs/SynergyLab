@@ -182,6 +182,7 @@ const migrations = [
   'docs/specs/pre-user-update-2026-02-26.sql',
   'docs/specs/public-intake-update-2026-04-06.sql',
   'docs/specs/public-intake-alias-update-2026-07-13.sql',
+  'docs/specs/account-access-update-2026-12-07.sql',
   'docs/specs/display-mode-update-2026-02-27.sql',
   'docs/specs/display-mode-aggregation-update-2026-02-27.sql',
   'docs/specs/matrix-score-sync-update-2026-02-27.sql',
