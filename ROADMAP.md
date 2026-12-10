@@ -107,6 +107,9 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-12-07)
+- WG-2: 계정이 필요한 사람(관리자/매니저/등록 회원)을 위해 이메일 인증 기반 계정 접근을 구현했다. 관리자가 허용한 이메일만 인증 메일(초대/비밀번호 재설정)을 받을 수 있고(Edge Function `account-access` + `signup_allowlist`), 로그인 화면에서 인증 링크로 돌아오면 비밀번호를 정한다. 허용 여부는 응답으로 노출되지 않고 이메일별 60초 쿨다운이 있으며 새 계정은 항상 `user`다. 비회원 가명 설문은 계정이 필요 없는 초대 링크 방식 그대로다. **코드는 브랜치에 있고 DB/Auth 설정/함수/프론트 배포는 미적용** — Supabase 프로젝트가 8월 이후 비활성으로 정지되어 복구가 먼저 필요하다 (`docs/plans/account-access-rollout-2026-12-07.md`).
+
 ## Status (2026-08-10)
 - WG-2: 관리자 대시보드 "입력" 탭이 하드코딩된 옛 문항 텍스트(`SURVEY_QUESTIONS`, 2026-01-29 최초 구현 당시 짧은 문구)를 쓰고 있어 공개 참여 설문(`prompt_text` 반영, 2026-04-06)과 표시 문장이 달랐던 문제를 근본 수정. `trait_questions`를 로그인 사용자 권한으로 DB에서 직접 조회하도록 전환하고 표시/채점 로직을 순수 모듈로 분리(`demo/src/lib/traitSurveyQuestions.js`). RLS 변경 없이 기존 정책으로 충분함을 확인, `qa:fast`(42 tests)/`qa:rls`/`qa:admin` PASS. "(X축)"/"(Y축)" 헤더 표기도 제거. 레포 루트에 방치돼있던 미사용 mock `SynergyLabDashboard.jsx`(258줄, 초기 커밋 이후 미수정)도 함께 제거.
 - 감사 후속: `docs/reports/final-session-audit-2026-07-13.md`의 L-3(SECURITY.md 연락처)와 data-model.md 8테이블 미문서화 항목을 해소하고 감사 리포트 자체의 추적 상태도 갱신. M-3(legacy JWT)는 legacy API 키 프로젝트 단위 disable까지 추가 진전(완전 무효화는 선택적 후속으로 유지).

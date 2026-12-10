@@ -20,6 +20,9 @@ import {
     Link2,
     Copy,
 } from 'lucide-react';
+import { AccountAccessRequestCard, SetPasswordPanel, SignupAllowlistPanel } from './AccountAccess.jsx';
+import { INITIAL_AUTH_LINK, INITIAL_PENDING_PASSWORD_SETUP, authLinkStorage } from './lib/authLinkCapture.js';
+import { clearPendingPasswordSetup } from './lib/accountAccess.js';
 import {
     getTraitSurveyQuestions,
     postSurveyResponses,
@@ -294,7 +297,11 @@ const CustomTooltip = ({ active, payload }) => {
 
 // 메인 앱 컴포넌트
 export default function SynergyLabDashboard() {
-    const [viewMode, setViewMode] = useState('dashboard');
+    const [viewMode, setViewMode] = useState(
+        INITIAL_PENDING_PASSWORD_SETUP || INITIAL_AUTH_LINK.hasError ? 'input' : 'dashboard'
+    );
+    // 인증 메일 링크로 들어와 아직 비밀번호를 저장하지 않은 상태(새로고침해도 유지, 로그아웃/저장 시 해제)
+    const [passwordSetupPending, setPasswordSetupPending] = useState(INITIAL_PENDING_PASSWORD_SETUP);
     const [people, setPeople] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
     const [team, setTeam] = useState([]);
@@ -432,7 +439,11 @@ export default function SynergyLabDashboard() {
             }
         };
         syncSession();
-        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_OUT') {
+                clearPendingPasswordSetup(authLinkStorage);
+                setPasswordSetupPending(false);
+            }
             setAuthUser(session?.user ?? null);
             if (session?.user?.id) {
                 setUserId(session.user.id);
@@ -1839,6 +1850,9 @@ export default function SynergyLabDashboard() {
             setAuthStatus({ type: 'error', message: error.message });
             return;
         }
+        // 비밀번호로 직접 로그인했다면 이전 인증 메일의 "비밀번호 설정 대기"는 더 이상 유효하지 않다.
+        clearPendingPasswordSetup(authLinkStorage);
+        setPasswordSetupPending(false);
         setAuthStatus({ type: 'success', message: '로그인 완료' });
     };
 
@@ -2569,7 +2583,7 @@ VITE_SUPABASE_ANON_KEY=
                             <div className="mt-3 text-xs text-slate-400">
                                 {authUser
                                     ? `로그인됨: ${authUser.email} / ${authUser.id} / role=${authRole ?? 'loading'}`
-                                    : '로그인 필요: Supabase Auth 사용자로 로그인하세요.'}
+                                    : '로그인 필요: 허용된 이메일 계정으로 로그인하세요.'}
                             </div>
                             {authStatus && (
                                 <p className={`mt-2 text-xs ${authStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
@@ -2577,6 +2591,10 @@ VITE_SUPABASE_ANON_KEY=
                                 </p>
                             )}
                         </div>
+                        {passwordSetupPending && authUser && (
+                            <SetPasswordPanel onDone={() => clearPendingPasswordSetup(authLinkStorage)} />
+                        )}
+                        {!authUser && <AccountAccessRequestCard />}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <label className="text-sm">
                                 설문 템플릿 ID
@@ -2992,6 +3010,8 @@ VITE_SUPABASE_ANON_KEY=
                                     </div>
                                 </div>
                             </section>
+
+                            <SignupAllowlistPanel />
 
                             <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
                                 <div className="flex items-center justify-between mb-4">

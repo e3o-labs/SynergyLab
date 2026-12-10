@@ -14,6 +14,7 @@ Public intake route:
 - Backend validation/write path: `SUPABASE_URL/functions/v1/public-intake/{token}`
 - Optional env: `VITE_PUBLIC_INTAKE_PAGE_BASE_URL`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL`
 - Current scope: respondent name, Y-axis survey with respondent-facing `prompt_text`, X-axis skills, and AX self-observation are stored in staging/admin review; operational `matrix_scores` are not auto-updated.
+- Account access: people who need to log in (admins, managers, registered members) get an account through email verification inside the app — the admin registers allowed emails (Admin console > "계정 허용 이메일"), the person requests a verification mail on the login screen, opens the link, and sets a password. New accounts are always role `user`. Rollout steps (including the required Supabase Auth settings): `docs/plans/account-access-rollout-2026-12-07.md`. Non-member pseudonymous survey participants never need an account.
 - Respondent alias: an admin can attach a pseudonymous alias when issuing an invite (`respondent_alias`); the intake page then pre-fills the alias so participants never type identifying values (`docs/specs/public-intake-alias-update-2026-07-13.sql`).
 
 Admin FDE advisory preview:
@@ -59,6 +60,7 @@ Survey delivery scope:
 - Specs: `docs/specs/pre-user-update-2026-02-26.sql`
 - Specs: `docs/specs/public-intake-update-2026-04-06.sql`
 - Specs: `docs/specs/public-intake-alias-update-2026-07-13.sql`
+- Specs: `docs/specs/account-access-update-2026-12-07.sql`
 - Specs: `docs/specs/public-intake-survey.md`
 - Specs: `docs/specs/display-mode-update-2026-02-27.sql`
 - Specs: `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
@@ -90,6 +92,7 @@ Survey delivery scope:
 - Plans: `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`
 - Plans: `docs/plans/closed-human-pilot-prep-2026-05-03.md`
 - Plans: `docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`
+- Plans: `docs/plans/account-access-rollout-2026-12-07.md`
 - Reports: `docs/reports/survey-deployment-verification-2026-05-14.md`
 - Reviews: `docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`
 - Reviews: `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`

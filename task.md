@@ -1,5 +1,12 @@
 # task
 
+## now (2026-12-07 기준)
+- [WG-2/P1] **이메일 인증 기반 계정 접근 구현(코드 완료, 적용 대기)** — 로그인이 필요한 사람(관리자/매니저/등록 회원)이 시너지랩 화면에서 이메일 인증으로 계정을 만들고 비밀번호를 정하거나 되찾는 기능. 가입은 **관리자 허용 목록(`signup_allowlist`)에 등록된 이메일만** 가능(2026-12-07 사용자 결정). 브랜치 `feature/email-account-access-2026-12-07` (`docs/plans/account-access-rollout-2026-12-07.md`, `docs/specs/account-access-update-2026-12-07.sql`, `supabase/functions/account-access/index.ts`, `demo/src/AccountAccess.jsx`, `demo/src/lib/accountAccess.js`)
+  - 검증 완료: `qa:fast`(50 tests + lint + build), 브라우저에서 로그인 화면 카드/입력 검증/연결 실패 문구/만료·초대 링크 진입(입력 탭 자동 열림) 확인
+  - **미검증(실환경 없음)**: SQL 적용, Edge Function, 인증 메일 발송, 비밀번호 설정 화면, 관리자 허용 목록 패널 — Supabase 프로젝트가 정지돼 있고 이전 PAT가 폐기돼 있음
+  - **적용 순서(사람 필요)**: ① Supabase 프로젝트 Restore ② SQL 적용 ③ Auth 설정(**신규 가입 끄기 필수**, URL 설정, SMTP, 메일 템플릿) ④ `SUPABASE_ACCESS_TOKEN=<PAT> node scripts/ops/deploy-edge-function.mjs account-access` ⑤ PR 머지 후 Vercel 수동 배포 ⑥ `npm --prefix demo run qa:account-access` + 수동 E2E
+  - 후속: IP 단위 레이트리밋(공개 확대 전 M-2와 함께), 허용 목록 CSV 일괄 등록(필요 시)
+
 ## now (2026-08-10 기준)
 - [WG-2/P1] **대시보드 "입력" 탭 성향 설문 문항 DB 동적 조회 전환 완료(2026-08-10)**: 하드코딩 `SURVEY_QUESTIONS` 상수를 제거하고 `trait_questions`를 로그인 사용자 권한으로 직접 조회하도록 변경. 표시 필드 매핑(`prompt_text` → `category` → 기본값 fallback)과 문항 수 무관 0~100 정규화 산식을 순수 모듈로 분리하고 유닛 테스트 9건 추가 (`demo/src/lib/traitSurveyQuestions.js`, `demo/src/lib/traitSurveyQuestions.test.mjs`, `demo/src/api/apiClient.js`, `demo/src/SynergyLabDashboard.jsx`, `demo/package.json`)
   - RLS 확인 결과: 기존 `trait_questions_select_authenticated`/`trait_surveys_select_authenticated` 정책으로 일반 로그인 사용자 SELECT가 이미 허용됨 — 신규 정책/SQL 변경 없음

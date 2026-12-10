@@ -1,4 +1,5 @@
 import { getAccessToken } from './supabaseClient.js';
+import { normalizeEmail } from '../lib/accountAccess.js';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -9,6 +10,7 @@ const PUBLIC_INTAKE_FUNCTION_BASE_URL = import.meta.env.VITE_PUBLIC_INTAKE_FUNCT
   : (SUPABASE_URL ? `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/public-intake` : '');
 
 const restBase = SUPABASE_URL ? `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1` : '';
+const ACCOUNT_ACCESS_FUNCTION_URL = SUPABASE_URL ? `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/account-access` : '';
 const MATRIX_DISPLAY_MODES = ['self_only', 'weighted_mix', 'manager_only'];
 const PRIVILEGED_ROLES = new Set(['manager', 'admin']);
 
@@ -487,4 +489,58 @@ export async function postMemberCardSkills({ cardId, source, summary, items, rec
       proficiency: item.proficiency,
     }))
   );
+}
+
+// ---------------------------------------------------------------------------
+// 이메일 인증 기반 계정 접근 (docs/specs/account-access-update-2026-12-07.sql)
+// ---------------------------------------------------------------------------
+
+// 로그인 전에 호출한다. 관리자가 허용한 이메일이면 인증 메일(초대 또는 비밀번호 재설정)이 발송된다.
+// 허용 여부는 응답으로 구분되지 않는다(항상 같은 안내 문구).
+export async function requestAccountAccess(email) {
+  if (!ACCOUNT_ACCESS_FUNCTION_URL || !SUPABASE_ANON_KEY) {
+    throw new Error('Supabase URL/키가 설정되지 않았습니다.');
+  }
+  const res = await fetch(ACCOUNT_ACCESS_FUNCTION_URL, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      email: normalizeEmail(email),
+      redirect_to: typeof window !== 'undefined' ? `${window.location.origin}/` : undefined,
+    }),
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(formatErrorMessage(text, res.status));
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { ok: true, message: '' };
+  }
+}
+
+// 아래 3개는 admin 전용(RLS: signup_allowlist_admin_all).
+export async function getSignupAllowlist(limit = 200) {
+  return request(
+    'GET',
+    `/signup_allowlist?select=email,note,invited_by,created_at,last_request_at,request_count&order=created_at.desc&limit=${Number(limit)}`
+  );
+}
+
+export async function addSignupAllowlistEmail({ email, note }) {
+  const trimmedNote = String(note ?? '').trim();
+  return request(
+    'POST',
+    '/signup_allowlist',
+    { email: normalizeEmail(email), note: trimmedNote || null },
+    { Prefer: 'return=representation' }
+  );
+}
+
+export async function removeSignupAllowlistEmail(email) {
+  return request('DELETE', `/signup_allowlist?email=eq.${encodeURIComponent(normalizeEmail(email))}`);
 }
