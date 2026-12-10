@@ -14,8 +14,8 @@
     "test:trait-questions": "node --test src/lib/traitSurveyQuestions.test.mjs",
     "test:account-access": "node --test src/lib/accountAccess.test.mjs",
     "test:tuning-compare": "node --test ../scripts/ops/compare-team-synergy-tuning-windows.test.mjs",
-    "test:unit": "node --test src/lib/fdeRoleAdvisory.test.mjs src/lib/teamSynergyMetrics.test.mjs src/lib/traitSurveyQuestions.test.mjs src/lib/accountAccess.test.mjs ../scripts/ops/summarize-fde-review-gate.test.mjs ../scripts/ops/compare-team-synergy-tuning-windows.test.mjs ../scripts/ops/simulate-team-synergy-thresholds.test.mjs ../scripts/ops/aggregate-ai-prereview.test.mjs",
-    "qa:fast": "npm run test:unit && npm run lint && npm run build",
+    "test:unit": "node --test src/lib/fdeRoleAdvisory.test.mjs src/lib/teamSynergyMetrics.test.mjs src/lib/traitSurveyQuestions.test.mjs src/lib/accountAccess.test.mjs ../scripts/ops/summarize-fde-review-gate.test.mjs ../scripts/ops/compare-team-synergy-tuning-windows.test.mjs ../scripts/ops/simulate-team-synergy-thresholds.test.mjs ../scripts/ops/aggregate-ai-prereview.test.mjs ../scripts/ops/local-setup.test.mjs",
+    "qa:fast": "npm run test:unit && npm run check:migrations && npm run lint && npm run build",
     "qa:ensure-db": "node ../scripts/smoke/ensure-pre-user-schema.mjs",
     "qa:ensure-preuser": "npm run qa:ensure-db",
     "qa:rls": "npm run qa:ensure-db && node ../scripts/smoke/rls-smoke.mjs",
@@ -25,7 +25,9 @@
     "qa:account-access": "node ../scripts/smoke/account-access-smoke.mjs",
     "qa:agent-pilot": "node ../scripts/smoke/agent-public-intake-pilot.mjs",
     "qa:smoke": "npm run qa:fast && npm run qa:rls && npm run qa:admin",
-    "qa:gate": "npm run qa:smoke"
+    "qa:gate": "npm run qa:smoke",
+    "check:migrations": "node ../scripts/ops/sync-local-migrations.mjs --check",
+    "local:bootstrap": "node ../scripts/ops/bootstrap-local.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

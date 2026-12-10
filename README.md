@@ -2,12 +2,31 @@
 
 SynergyLab is a team capability and work-trait analytics system based on a Skill-Trait matrix. This repository contains the demo UI and the agent governance framework for ongoing development.
 
-## Demo
+## Quick start (local, no cloud account needed)
+
+Requirements: Node.js 20+, Docker (Docker Desktop or compatible), about 3 GB of disk for the Supabase images.
+
 ```bash
-cd demo
-npm install
-npm run dev
+npm --prefix demo ci
+npx supabase start                      # local Postgres/Auth/API/Edge runtime + all migrations
+npm --prefix demo run local:bootstrap   # local admin/manager/user accounts + demo/.env + scripts/smoke/.env
+npx supabase functions serve            # optional: public survey links and account e-mail (separate terminal)
+npm --prefix demo run dev               # http://localhost:5173
 ```
+
+- `local:bootstrap` prints the three local accounts (`admin@synergylab.local`, `manager@…`, `user@…`) with fresh passwords; rerun it any time to reset them. It never touches a non-local Supabase, and it leaves an existing `demo/.env` / `scripts/smoke/.env` that it did not create alone unless you pass `-- --write-env` (the old file is backed up).
+- Mail sent by the local stack (account invites, password resets) lands in Mailpit at http://127.0.0.1:54324.
+- Reset the database to a clean state: `npx supabase db reset`, then rerun `local:bootstrap`.
+- Smoke tests against the local stack: `npm --prefix demo run qa:smoke`.
+- Stop everything: `npx supabase stop`.
+
+How the schema is organized: the SQL that production has applied lives in `docs/specs/*.sql`; `supabase/migrations/` is generated from it in dependency order by `node scripts/ops/sync-local-migrations.mjs` (`qa:fast` fails if the two drift). Edit the `docs/specs` file, then rerun the sync script. Draft SQL (`*-draft-*`, `algorithm-evidence-*`, `ax-evidence-*`) is intentionally not part of the migrations.
+
+### First admin on a hosted Supabase project
+1. Apply the migrations to a **new, empty** project: `npx supabase link --project-ref <ref>` then `npx supabase db push`. Do not run `db push` against a project whose schema was built from `docs/specs` by hand (such as the existing SynergyLab pilot project): it has no migration history and would re-run everything. Keep using `npm --prefix demo run qa:ensure-db` there.
+2. Create your account in the Supabase dashboard (Authentication > Users > Add user).
+3. Promote it: `SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node scripts/ops/set-app-role.mjs you@example.com admin`.
+4. Turn off self sign-up and set the Edge Function secret `ACCOUNT_ACCESS_REDIRECT_ORIGINS` to your site origin (see `docs/plans/account-access-rollout-2026-12-07.md`).
 
 Public intake route:
 - App page: `/public/intake/{token}`
@@ -25,10 +44,10 @@ Admin FDE advisory preview:
 Vercel deployment for public intake:
 - Current pilot deployment: `https://synergylab-demo.vercel.app`
 - Public intake page base for preflight: `PUBLIC_INTAKE_PAGE_BASE_URL=https://synergylab-demo.vercel.app/public/intake`
-- Initial one-time Vercel project setup uses project root `demo` (build `npm run build`, output `dist`); this does not enable deploy-on-push — see the manual deploy note below.
+- Initial one-time Vercel project setup uses project root `demo` (build `npm run build`, output `dist`).
 - Set Production env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PUBLIC_INTAKE_PAGE_BASE_URL=https://<vercel-domain>/public/intake`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL=https://<supabase-project>.supabase.co/functions/v1/public-intake`.
 - `demo/vercel.json` rewrites `/public/intake/{token}` to the SPA entry so message links can be opened directly.
-- **No Git integration is configured** (confirmed 2026-07-10, project `link` is null) — pushing to `main` does **not** trigger an automatic deployment. Deploy manually with the Vercel CLI from `demo/`: `npx vercel@latest deploy --prod --token=<personal-access-token>`. Project identifiers live in gitignored `demo/.vercel/project.json` (do not commit them). Connect the GitHub repo in the Vercel dashboard if automatic deploy-on-push is desired.
+- Deploys: the Vercel project is connected to this GitHub repository (Root Directory `demo`), so merging to `main` deploys production. For a manual deploy run the Vercel CLI from the repository root (not from `demo/`), and keep project identifiers out of git (`demo/.vercel/` is ignored).
 - Deploy the Supabase Edge Function separately: `supabase functions deploy public-intake --no-verify-jwt`.
 - Deployment preflight: `npm --prefix demo run qa:public-intake-preflight` verifies the deployed SPA rewrite and JWT-free Edge Function access before human pilot invites.
 - Synthetic agent pilot: `npm --prefix demo run qa:agent-pilot` validates public intake flow/admin review with built-in personas; it is not algorithm accuracy evidence.

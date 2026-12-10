@@ -1,0 +1,6 @@
+-- Local seed for `npx supabase start` / `npx supabase db reset`.
+--
+-- The trait survey every install needs is created by migration
+-- 20260129000000_trait_survey_seed.sql, so nothing is required here.
+-- Local accounts (admin / manager / user) are created through the Auth API by:
+--   node scripts/ops/bootstrap-local.mjs

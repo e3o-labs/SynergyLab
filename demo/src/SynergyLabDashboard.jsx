@@ -112,7 +112,9 @@ const normalizeUser = (row) => {
     };
 };
 
-const DEFAULT_SURVEY_ID = '8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10';
+// 기본 성향 설문 id. 마이그레이션 20260129000000_trait_survey_seed가 이 id로 설문을 만든다.
+// 다른 설문을 쓰는 설치본은 VITE_DEFAULT_SURVEY_ID로 바꾼다.
+const DEFAULT_SURVEY_ID = import.meta.env.VITE_DEFAULT_SURVEY_ID || '8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10';
 const USER_STATUS_OPTIONS = ['active', 'inactive', 'leave'];
 const APP_ROLE_OPTIONS = ['user', 'registrar', 'manager', 'admin'];
 const TEAM_STATUS_OPTIONS = ['active', 'inactive', 'archived'];
