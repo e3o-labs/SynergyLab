@@ -3,12 +3,17 @@
 ## Prerequisites
 - Node.js 20+
 - npm
-- Supabase project credentials for smoke tests (`scripts/smoke/.env`)
+- Docker (for the local Supabase stack used by the smoke tests)
 
 ## Local Setup
+Requires Docker. No cloud account is needed:
 ```bash
 npm --prefix demo ci
+npx supabase start
+npm --prefix demo run local:bootstrap
+npm --prefix demo run dev
 ```
+See "Quick start" in `README.md`. Schema changes go in `docs/specs/*.sql`, followed by `node scripts/ops/sync-local-migrations.mjs` (add new files to its manifest); `qa:fast` fails if `supabase/migrations/` drifts.
 
 ## Branching and Worktree Rules
 1. Do not develop directly on `main`.

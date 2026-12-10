@@ -1,5 +1,7 @@
 # Supabase 클라우드 시작 가이드 (MVP)
 
+> **2026-12-10 갱신:** 이 문서는 초기 MVP 기록입니다. 현재 설치 방법은 `README.md`의 "Quick start"(로컬)와 "First admin on a hosted Supabase project"(클라우드)를 따르세요. 스키마는 `supabase/migrations/`(=`docs/specs` 적용 SQL에서 생성)로 한 번에 적용됩니다.
+
 이 문서는 **Supabase 클라우드로 시작**하기 위한 최소 단계만 정리합니다.
 
 ## 1) 프로젝트 생성
