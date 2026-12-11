@@ -5,3 +5,5 @@ scripts/smoke/.env
 .worktrees/
 supabase/.temp/
 .private/
+# Backups written by scripts/ops/bootstrap-local.mjs --write-env (contain credentials)
+.env.backup-*

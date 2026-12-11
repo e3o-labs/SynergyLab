@@ -29,7 +29,9 @@ const CORS_HEADERS = {
 };
 
 const COOLDOWN_SECONDS = 60;
-const DEFAULT_REDIRECT_ORIGINS = ["https://synergylab-demo.vercel.app", "http://localhost:5173"];
+// 배포 환경은 Function secret ACCOUNT_ACCESS_REDIRECT_ORIGINS(쉼표 구분, 첫 항목이 기본 주소)를 반드시 설정한다.
+// 미설정 시에는 로컬 개발 주소만 허용해, 다른 설치본의 인증 링크가 엉뚱한 사이트로 가지 않게 한다.
+const DEFAULT_REDIRECT_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NEUTRAL_MESSAGE =
   "허용된 이메일이면 인증 메일을 보냈습니다. 메일함(스팸함 포함)을 확인해 주세요. 메일이 오지 않으면 관리자에게 허용 여부를 확인하세요.";

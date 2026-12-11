@@ -49,7 +49,7 @@
    ```bash
    SUPABASE_ACCESS_TOKEN=<새 Personal Access Token> node scripts/ops/deploy-edge-function.mjs account-access
    ```
-   필요하면 Function secret `ACCOUNT_ACCESS_REDIRECT_ORIGINS`(쉼표 구분)로 인증 링크가 돌아올 수 있는 주소를 바꾼다. 기본값은 운영 주소와 `http://localhost:5173`이다. 배포 후 토큰은 대시보드에서 폐기한다.
+   **필수:** Function secret `ACCOUNT_ACCESS_REDIRECT_ORIGINS=https://synergylab-demo.vercel.app`를 설정한다(Edge Functions → Secrets, 쉼표 구분·첫 항목이 기본 주소). 2026-12-10부터 미설정 시 기본값은 로컬 개발 주소(`http://localhost:5173`)뿐이라, 설정하지 않으면 운영 인증 링크가 로컬 주소로 간다. 배포 후 토큰은 대시보드에서 폐기한다.
 5. **프론트엔드 배포** — 이 브랜치를 PR로 머지한 뒤 프로젝트 관례대로 Vercel에 수동 배포한다(배포 후 실서빙 번들에서 "인증 메일 받기" 문구를 확인).
 6. **검증**
    - 자동: `npm --prefix demo run qa:account-access` (허용 안 된 이메일 / 허용된 이메일 / 쿨다운 / anon·일반 사용자 접근 차단). 허용 목록에 넣은 임시 `@example.com` 주소로 초대 메일 발송을 1회 시도한다.

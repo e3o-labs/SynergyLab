@@ -1,161 +1,122 @@
 # SynergyLab
 
-SynergyLab is a team capability and work-trait analytics system based on a Skill-Trait matrix. This repository contains the demo UI and the agent governance framework for ongoing development.
+SynergyLab helps a team lead or PM look at **how a team is put together**, not at how good each person is. Each member becomes a point on a two-axis matrix: X is job skill (Junior to Master), Y is work style (Guardian/stable to Explorer/exploratory). From that distribution SynergyLab reports quadrant balance, role diversity and trait spread, and warns when a team leans heavily one way.
 
-## Demo
+> **Status: research prototype, not validated.** The scores and formulas have not yet been checked against real team outcomes. Treat every result as a prompt for discussion, never as a decision. Do **not** use SynergyLab for hiring, pay, performance reviews or automatic role assignment. The code enforces this: survey results go to a staging area for human review and are never written straight into the official scores.
+
+The UI is in Korean. Most design documents are in Korean too; this README and the contributor guide are in English.
+
+## Features
+
+- **Skill-Trait matrix**: a scatter plot of team members, with a radar chart for each person. Three display modes: self-reported, weighted mix, or manager-assessed.
+- **Input**: a nine-item work-style survey and a skill self-assessment. Managers can correct or approve scores, and a reason is required for every correction.
+- **Team synergy report**: quadrant balance, role diversity, trait spread, an overall score and warnings, saved with history. The dashboard simulator lets you try different team compositions; reports export as JSON.
+- **Non-member survey links**: an admin issues a one-time, expiring link, with an optional pseudonym. The respondent needs no account, and answers wait in staging for admin review.
+- **Admin console**: users and roles (`user` / `registrar` / `manager` / `admin`), teams and members, non-member records and mapping them to accounts, an audit log, and an email allowlist for account sign-up.
+- **Account access without open sign-up**: only allowlisted emails get an invite or password-reset mail.
+- **Role-gap preview (experimental)**: classifies a project into Type A–F and shows which roles the selected team is missing. Nothing is saved, and it never assigns anyone.
+
+**Not implemented yet:** sending survey links automatically by email or messenger, editing surveys in the UI, configurable formula weights, multiple organizations in one install, and deleting a participant's data.
+
+## Quick start (local, no cloud account needed)
+
+Requirements: Node.js 20+, Docker (Docker Desktop or compatible), about 3 GB of disk for the Supabase images.
+
 ```bash
-cd demo
-npm install
-npm run dev
+npm --prefix demo ci
+npx supabase start                      # local Postgres/Auth/API/Edge runtime + all migrations
+npm --prefix demo run local:bootstrap   # local admin/manager/user accounts + demo/.env + scripts/smoke/.env
+npx supabase functions serve            # optional: survey links and account e-mail (separate terminal)
+npm --prefix demo run dev               # http://localhost:5173
 ```
 
-Public intake route:
-- App page: `/public/intake/{token}`
-- Backend validation/write path: `SUPABASE_URL/functions/v1/public-intake/{token}`
-- Optional env: `VITE_PUBLIC_INTAKE_PAGE_BASE_URL`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL`
-- Current scope: respondent name, Y-axis survey with respondent-facing `prompt_text`, X-axis skills, and AX self-observation are stored in staging/admin review; operational `matrix_scores` are not auto-updated.
-- Account access: people who need to log in (admins, managers, registered members) get an account through email verification inside the app — the admin registers allowed emails (Admin console > "계정 허용 이메일"), the person requests a verification mail on the login screen, opens the link, and sets a password. New accounts are always role `user`. Rollout steps (including the required Supabase Auth settings): `docs/plans/account-access-rollout-2026-12-07.md`. Non-member pseudonymous survey participants never need an account.
-- Respondent alias: an admin can attach a pseudonymous alias when issuing an invite (`respondent_alias`); the intake page then pre-fills the alias so participants never type identifying values (`docs/specs/public-intake-alias-update-2026-07-13.sql`).
+- `local:bootstrap` prints three local accounts (`admin@synergylab.local`, `manager@…`, `user@…`) with fresh passwords. Rerun it any time to reset them.
+  - It only ever talks to a local Supabase.
+  - It won't overwrite a `demo/.env` or `scripts/smoke/.env` it didn't create. Pass `-- --write-env` to replace them; the old file is first backed up as an ignored `.env.backup-*`.
+- Mail from the local stack (invites, password resets) shows up in Mailpit at http://127.0.0.1:54324.
+- To reset the database, run `npx supabase db reset`, then `local:bootstrap` again.
+- To stop the stack, run `npx supabase stop`.
 
-Admin FDE advisory preview:
-- Surface: admin console actual-team management panel
-- Current scope: project Type A-F classification, required/support role coverage, and role-gap preview from selected team members.
-- Guardrail: preview-only; no DB persistence, public-intake expansion, participant-facing FDE labels, automatic assignment, or operational `matrix_scores` sync.
+## Deploy your own
 
-Vercel deployment for public intake:
-- Current pilot deployment: `https://synergylab-demo.vercel.app`
-- Public intake page base for preflight: `PUBLIC_INTAKE_PAGE_BASE_URL=https://synergylab-demo.vercel.app/public/intake`
-- Initial one-time Vercel project setup uses project root `demo` (build `npm run build`, output `dist`); this does not enable deploy-on-push — see the manual deploy note below.
-- Set Production env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PUBLIC_INTAKE_PAGE_BASE_URL=https://<vercel-domain>/public/intake`, `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL=https://<supabase-project>.supabase.co/functions/v1/public-intake`.
-- `demo/vercel.json` rewrites `/public/intake/{token}` to the SPA entry so message links can be opened directly.
-- **No Git integration is configured** (confirmed 2026-07-10, project `link` is null) — pushing to `main` does **not** trigger an automatic deployment. Deploy manually with the Vercel CLI from `demo/`: `npx vercel@latest deploy --prod --token=<personal-access-token>`. Project identifiers live in gitignored `demo/.vercel/project.json` (do not commit them). Connect the GitHub repo in the Vercel dashboard if automatic deploy-on-push is desired.
-- Deploy the Supabase Edge Function separately: `supabase functions deploy public-intake --no-verify-jwt`.
-- Deployment preflight: `npm --prefix demo run qa:public-intake-preflight` verifies the deployed SPA rewrite and JWT-free Edge Function access before human pilot invites.
-- Synthetic agent pilot: `npm --prefix demo run qa:agent-pilot` validates public intake flow/admin review with built-in personas; it is not algorithm accuracy evidence.
-- Closed human pilot prep: `docs/plans/closed-human-pilot-prep-2026-05-03.md` defines the 5-10 participant collection workflow and separated evidence templates.
+SynergyLab is a static React app (`demo/`) plus a Supabase project (Postgres with row-level security, Auth, and two Edge Functions).
 
-Survey delivery scope:
-- Implemented delivery is manual link sharing: admin issues a public intake invite, copies the generated app URL, and sends it through an external approved channel.
-- Automatic email/SMS/Kakao/Slack delivery and bulk dispatch are not implemented.
+1. **Database.** Create a new Supabase project, then apply the migrations:
+   ```bash
+   npx supabase link --project-ref <your-project-ref>
+   ```
+   ```bash
+   npx supabase db push
+   ```
+   Run `db push` only on a **new, empty** project.
+2. **Auth settings** (dashboard → Authentication):
+   - Turn off "Allow new users to sign up". Accounts come from the allowlist.
+   - Set Site URL and Redirect URLs to your site's address.
+   - Connect your own SMTP server, because the built-in mailer has very low limits.
+3. **Edge Functions:**
+   ```bash
+   npx supabase functions deploy public-intake --no-verify-jwt
+   ```
+   ```bash
+   npx supabase functions deploy account-access --no-verify-jwt
+   ```
+   Then set the function secret `ACCOUNT_ACCESS_REDIRECT_ORIGINS` to your site's origin, for example `https://teams.example.com` (comma-separated; the first one is the default). Without it, account mails only link back to `http://localhost:5173`.
+4. **Frontend.** Build `demo/` (`npm run build`, output `dist`) on any static host. Rewrite `/public/intake/*` to `index.html` (see `demo/vercel.json`). Set these environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `VITE_SUPABASE_URL` | `https://<ref>.supabase.co` |
+   | `VITE_SUPABASE_ANON_KEY` | the project's anon / publishable key |
+   | `VITE_PUBLIC_INTAKE_PAGE_BASE_URL` | `https://<your-site>/public/intake` |
+   | `VITE_PUBLIC_INTAKE_FUNCTION_BASE_URL` | `https://<ref>.supabase.co/functions/v1/public-intake` |
+   | `VITE_DEFAULT_SURVEY_ID` | optional; defaults to the survey the migrations create |
+
+5. **First admin.** Create your user in the dashboard (Authentication → Users → Add user), then promote it from your machine. The service-role key never leaves it:
+   ```bash
+   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<key> node scripts/ops/set-app-role.mjs you@example.com admin
+   ```
+   After that, add other people through the admin console's email allowlist.
+
+## Repository layout
+
+```text
+demo/                 React + Vite app (the whole UI)
+  src/lib/            Pure logic with unit tests (synergy formula, survey scoring, role preview, account flow)
+  src/api/            Supabase REST/Auth client
+supabase/
+  migrations/         GENERATED from docs/specs/*.sql: do not edit by hand
+  functions/          Edge Functions: public-intake, account-access
+  config.jsonc        Local stack settings
+scripts/
+  smoke/              End-to-end checks against a running Supabase (RLS, admin, public intake, accounts)
+  ops/                Local setup, schema sync, tuning and evidence-review tools
+docs/                 Concepts, specs, plans, reviews, reports (index: docs/README.md)
+.agent/               Maintainer workflow for AI-assisted development
+```
+
+## Development
+
+| Command | What it does |
+|---|---|
+| `npm --prefix demo run dev` | Dev server |
+| `npm --prefix demo run qa:fast` | Unit tests, migration sync check, lint, build. **Runs in CI on every PR** |
+| `npm --prefix demo run qa:smoke` | `qa:fast`, then RLS and admin smoke tests against the Supabase in `scripts/smoke/.env` |
+| `npm --prefix demo run qa:public-intake` | Survey-link flow (needs `supabase functions serve`) |
+| `npm --prefix demo run qa:account-access` | Allowlist and account-mail flow (needs `supabase functions serve`) |
+
+**Changing the schema:** `docs/specs/*.sql` is the source of truth, because the hosted pilot applies those files. Add or edit a file there, register a new one in the manifest in `scripts/ops/sync-local-migrations.mjs`, then run `node scripts/ops/sync-local-migrations.mjs`. `qa:fast` fails when `supabase/migrations/` is out of sync. Draft SQL (`*-draft-*`, `algorithm-evidence-*`, `ax-evidence-*`) is deliberately left out.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## Documentation
-- Concepts: `docs/concepts/skill-trait-synergy.md`
-- Concepts: `docs/concepts/fde-role-model-synergylab-v1.md`
-- Specs: `docs/specs/data-model.md`
-- Specs: `docs/specs/api-contract-v0.md`
-- Specs: `docs/specs/admin-features-plan.md`
-- Specs: `docs/specs/supabase-schema.sql`
-- Specs: `docs/specs/access-control.md`
-- Specs: `docs/specs/phase-2-input-spec.md`
-- Specs: `docs/specs/survey-seed-2026-01-29.sql`
-- Specs: `docs/specs/survey-seed-llm-2026-01-29.sql`
-- Specs: `docs/specs/survey-llm-framework.md`
-- Specs: `docs/specs/survey-llm-generated-2026-01-29.json`
-- Specs: `docs/specs/survey-ui-map-template.json`
-- Specs: `docs/specs/survey-ui-map-8c2a2d7e-2026-01-29.json`
-- Specs: `docs/specs/team-synergy-metrics.md`
-- Specs: `docs/specs/evaluation-input-policy.md`
-- Specs: `docs/specs/member-card-foundation.md`
-- Specs: `docs/specs/member-card-update-2026-02-24.sql`
-- Specs: `docs/specs/pre-user-update-2026-02-26.sql`
-- Specs: `docs/specs/public-intake-update-2026-04-06.sql`
-- Specs: `docs/specs/public-intake-alias-update-2026-07-13.sql`
-- Specs: `docs/specs/account-access-update-2026-12-07.sql`
-- Specs: `docs/specs/public-intake-survey.md`
-- Specs: `docs/specs/display-mode-update-2026-02-27.sql`
-- Specs: `docs/specs/display-mode-aggregation-update-2026-02-27.sql`
-- Specs: `docs/specs/matrix-score-sync-update-2026-02-27.sql`
-- Specs: `docs/specs/team-synergy-report-update-2026-02-28.sql`
-- Specs: `docs/specs/algorithm-evidence-baseline-draft-2026-04-21.sql`
-- Specs: `docs/specs/algorithm-evidence-measurement-model-v1.md`
-- Specs: `docs/specs/algorithm-evidence-item-bank-v1-2.md`
-- Specs: `docs/specs/algorithm-evidence-item-review-log-v1.md`
-- Specs: `docs/specs/algorithm-evidence-ai-synthetic-reviewer-protocol-v1.md`
-- Specs: `docs/specs/algorithm-evidence-external-trait-observations-draft-2026-04-23.sql`
-- Specs: `docs/specs/team-contribution-balance-model-v1.md`
-- Specs: `docs/specs/team-contribution-balance-mapping-v1.md`
-- Specs: `docs/specs/team-contribution-behavior-rating-scale-v1.md`
-- Specs: `docs/specs/ax-capability-model-v1.md`
-- Specs: `docs/specs/ax-capability-team-contribution-crosswalk-v1.md`
-- Specs: `docs/specs/ax-behavior-rating-scale-v1.md`
-- Specs: `docs/specs/ax-validation-outcome-schema-v1.md`
-- Specs: `docs/specs/ax-evidence-validation-draft-2026-04-28.sql`
-- Specs: `docs/specs/fde-role-fit-assessment-framework-v1.md`
-- Specs: `docs/specs/project-role-deployment-matrix-v1.md`
-- Specs: `docs/specs/project-type-classification-checklist-v1.md`
-- Specs: `docs/specs/fde-admin-advisory-runtime-v0-2026-05-19.md`
-- Plans: `docs/plans/algorithm-evidence-baseline-2026-04-21.md`
-- Plans: `docs/plans/saas-evidence-validation-plan-2026-04-21.md`
-- Plans: `docs/plans/fde-adoption-roadmap-v1.md`
-- Plans: `docs/plans/fde-project-application-analysis-2026-05-18.md`
-- Plans: `docs/plans/fde-closed-human-pilot-linkage-decision-2026-05-18.md`
-- Plans: `docs/plans/agent-public-intake-pilot-runbook-2026-04-29.md`
-- Plans: `docs/plans/closed-human-pilot-prep-2026-05-03.md`
-- Plans: `docs/plans/closed-human-pilot-execution-runbook-2026-05-13.md`
-- Plans: `docs/plans/account-access-rollout-2026-12-07.md`
-- Reports: `docs/reports/survey-deployment-verification-2026-05-14.md`
-- Reviews: `docs/reviews/algorithm-evidence-content-validity-review-packet-v1-2-2026-04-23.md`
-- Reviews: `docs/reviews/algorithm-evidence-item-bank-pre-review-2026-04-23.md`
-- Reviews: `docs/reviews/algorithm-evidence-item-review-log-template-v1-2026-04-23.csv`
-- Reviews: `docs/reviews/algorithm-evidence-item-review-summary-template-v1-2026-04-23.csv`
-- Reviews: `docs/reviews/nemotron-personas-korea-aeb-fit-review-2026-04-23.md`
-- Reviews: `docs/reviews/big-five-belbin-aeb-fit-review-2026-04-23.md`
-- Reviews: `docs/reviews/team-contribution-balance-review-packet-v1-2026-04-23.md`
-- Reviews: `docs/reviews/team-contribution-balance-mapping-review-template-v1-2026-04-23.csv`
-- Reviews: `docs/reviews/team-contribution-behavior-rating-review-template-v1-2026-04-23.csv`
-- Reviews: `docs/reviews/ax-organization-fit-review-2026-04-26.md`
-- Reviews: `docs/reviews/ax-capability-theory-background-review-2026-04-26.md`
-- Reviews: `docs/reviews/ax-evidence-peer-review-2026-04-28.md`
-- Reviews: `docs/reviews/fde-role-deployment-review-packet-v1-2026-05-18.md`
-- Reviews: `docs/reviews/fde-project-classification-template-v1-2026-05-18.csv`
-- Reviews: `docs/reviews/fde-role-fit-observation-template-v1-2026-05-18.csv`
-- Reviews: `docs/reviews/fde-misuse-risk-feedback-template-v1-2026-05-18.csv`
-- Reviews: `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
-- Reviews: `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
-- Reviews: `docs/reviews/fde-project-classification-reviewer-a-v1-2026-05-19.csv`
-- Reviews: `docs/reviews/fde-project-classification-reviewer-b-v1-2026-05-19.csv`
-- Reviews: `docs/reviews/fde-role-fit-observation-review-v1-closed-human-pilot-2026-05-19.csv`
-- Reviews: `docs/reviews/fde-misuse-risk-feedback-reviewer-a-v1-2026-05-19.csv`
-- Reviews: `docs/reviews/fde-misuse-risk-feedback-reviewer-b-v1-2026-05-19.csv`
-- Reviews: `docs/reviews/fde-role-deployment-review-summary-template-v1-2026-05-19.md`
-- Reviews: `docs/reviews/survey-theory-scoring-review-2026-04-21.md`
-- Reviews: `docs/reviews/closed-human-pilot-participant-log-template-2026-05-03.csv`
-- Reviews: `docs/reviews/closed-human-pilot-manager-rating-template-2026-05-03.csv`
-- Reviews: `docs/reviews/closed-human-pilot-outcome-note-template-2026-05-03.csv`
-- Reviews: `docs/reviews/closed-human-pilot-wording-feedback-template-2026-05-03.csv`
-- Plans: `docs/plans/branch-protection-qa-gate-guide-2026-02-27.md`
-- Plans: `docs/plans/mvp-roadmap.md`
-- Plans: `docs/plans/progress-framework.md`
-- Plans: `docs/plans/test-automation-plan.md`
-- Plans: `docs/plans/phase-2-plan.md`
-- Plans: `docs/plans/automation-execution-plan-2026-02-24.md`
-- Plans: `docs/plans/worktree-parallel-agent-runbook-2026-02-24.md`
-- Plans: `docs/plans/multi-agent-go-no-go-checklist-2026-02-26.md`
-- Plans: `docs/plans/public-release-process.md`
-- Plans: `docs/plans/wg3-team-synergy-report-v1-execution-plan-2026-02-28.md`
-- Plans: `docs/plans/project-complete-uat-checklist-2026-03-03.md`
-- Reports: `docs/reports/project-complete-user-journey-2026-03-03.md`
-- Reports: `docs/reports/project-complete-uat-execution-2026-03-03.md`
-- Reports: `docs/reports/agent-public-intake-pilot-result-2026-04-29.md`
-- Plans: `docs/plans/internal-beta-test-01-2026-06-30.md`
-- Plans: `docs/plans/internal-member-mvp-reliability-gate-2026-06-30.md`
-- Reports: `docs/reports/fde-internal-mvp-reliability-gate-current-2026-06-30.md`
-- Reports: `docs/reports/fde-internal-mvp-gate-automation-verification-2026-06-30.md`
-- Reports: `service-comprehensive-evaluation-2026-07-09.md` (저장소 루트)
-- Reviews: `docs/reviews/algorithm-evidence-ai-pre-review-v1-2-2026-07-10-summary.md` (+ `.csv`, `.jsonl`, `-personas-2026-07-10.json`)
-- Reports: `docs/reports/team-synergy-threshold-simulation-sample-2026-07-10.json`
-- Reports: `docs/reports/internal-beta-01-d0-readiness-2026-07-10.md`
-- Reports: `docs/reports/next-session-handoff-2026-07-10.md`
-- Reports: `docs/reports/final-session-audit-2026-07-13.md`
 
-## Agent Governance
-- Policy: `.agent/agent.md`
-- QA workflow: `.agent/workflows/qa_workflow.md`
-- CI gate workflow: `.github/workflows/qa-gate.yml` (fast QA + smoke + smoke-guard + secret scan)
-- Release gate workflow (manual): `.github/workflows/release-gate.yml` (FDE reliability gate `--fail-on-no-go`)
-- Supabase functions: `supabase/functions/README.md`
-- Release docs: `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`
+- [docs/README.md](docs/README.md): index of every concept, spec, plan, review and report, plus the hosted pilot's operating notes
+- Concept and theory: `docs/concepts/skill-trait-synergy.md`
+- Data model, API, access rules: `docs/specs/data-model.md`, `docs/specs/api-contract-v0.md`, `docs/specs/access-control.md`
+- Team synergy formula: `docs/specs/team-synergy-metrics.md`
+- Roadmap and current work: [ROADMAP.md](ROADMAP.md), [task.md](task.md), [CHANGELOG.md](CHANGELOG.md)
 
-## Status
-See `ROADMAP.md` and `task.md` for current milestones and short-term work items.
-Latest session handoff: `docs/reports/next-session-handoff-2026-07-10.md`.
+## Security and license
+
+- Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
+- **License:** [Apache License 2.0](LICENSE). Keep the [NOTICE](NOTICE) file when you redistribute. The license allows any use. The advisory-only guardrail above is the project's strong request, and the code is built to support it, but the license doesn't enforce it. If you deploy SynergyLab for real people, you are responsible for using it lawfully and fairly.

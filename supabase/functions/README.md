@@ -11,7 +11,7 @@
 - Purpose:
   - `POST /account-access`: 관리자가 `signup_allowlist`에 등록한 이메일에만 인증 메일(신규=초대 메일, 기존 계정=비밀번호 재설정 메일)을 발송
   - 허용 여부/쿨다운/발송 실패를 응답으로 구분하지 않고(항상 같은 안내 문구), 같은 이메일은 60초에 1회만 처리
-- Optional env: `ACCOUNT_ACCESS_REDIRECT_ORIGINS` (쉼표 구분. 인증 링크가 돌아올 수 있는 origin, 기본은 운영 주소 + `http://localhost:5173`)
+- Env (배포 시 필수): `ACCOUNT_ACCESS_REDIRECT_ORIGINS` (쉼표 구분, 첫 항목이 기본 주소. 인증 링크가 돌아올 수 있는 origin. 미설정 시 로컬 개발 주소 `http://localhost:5173`만 허용)
 - 사전 적용 SQL: `docs/specs/account-access-update-2026-12-07.sql`
 - 전제: Supabase Auth의 신규 가입(sign-up) 비활성화. 절차는 `docs/plans/account-access-rollout-2026-12-07.md`
 
