@@ -54,3 +54,11 @@ test('local accounts cover admin, manager and user with .local emails', () => {
   assert.deepEqual(LOCAL_ACCOUNTS.map((a) => a.appRole), ['admin', 'manager', 'user']);
   for (const a of LOCAL_ACCOUNTS) assert.match(a.email, /@synergylab\.local$/);
 });
+
+test('env backups written by bootstrap-local --write-env are git-ignored', async () => {
+  const { execFileSync } = await import('node:child_process');
+  for (const rel of ['demo/.env.backup-2026-01-01T00-00-00-000Z', 'scripts/smoke/.env.backup-2026-01-01T00-00-00-000Z']) {
+    // exits non-zero (throws) when the path is NOT ignored
+    assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '-q', rel], { cwd: repoRoot }), `${rel} is not ignored`);
+  }
+});
