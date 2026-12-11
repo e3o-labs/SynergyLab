@@ -4,7 +4,8 @@
 - [OSS/P0] **로컬 설치 경로 추가(브랜치 `feature/local-install-path-2026-12-10`)** — 클라우드 계정 없이 `npx supabase start` → `npm --prefix demo run local:bootstrap` → `npm --prefix demo run dev`로 실행. `supabase/migrations/`는 `docs/specs/*.sql`에서 생성(`scripts/ops/sync-local-migrations.mjs`, `qa:fast`가 불일치 검사). 첫 관리자 지정 `scripts/ops/set-app-role.mjs`.
   - 검증: 빈 로컬 DB에 마이그레이션 15개 적용, `qa:ensure-db`/`qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access` PASS, 브라우저에서 로컬 관리자 로그인과 설문 9문항 표시 확인, `qa:fast` 59 tests
   - **배포 영향**: `account-access`의 기본 redirect 주소가 로컬 전용으로 바뀜 → 운영 배포 시 Function secret `ACCOUNT_ACCESS_REDIRECT_ORIGINS=https://synergylab-demo.vercel.app` 필수(롤아웃 문서 4단계 반영)
-  - 후속(오픈소스 P0 나머지): OSI 라이선스 결정, 외부 기여자용 README/CONTRIBUTING 정리, 데모(샘플 데이터) 모드, CI 스모크를 로컬 스택 기반으로 전환해 포크 PR도 검증
+  - 외부 기여자용 README/CONTRIBUTING 재작성 + `docs/README.md` 문서 인덱스 + PR·이슈 템플릿 완료(2026-12-11, 같은 PR)
+  - 후속(오픈소스 P0 나머지): **OSI 라이선스 결정(사용자 결정 필요)**, 데모(샘플 데이터) 모드, CI 스모크를 로컬 스택 기반으로 전환해 포크 PR도 검증
 
 ## now (2026-12-07 기준)
 - [WG-2/P1] **이메일 인증 기반 계정 접근 구현(코드 완료, 적용 대기)** — 로그인이 필요한 사람(관리자/매니저/등록 회원)이 시너지랩 화면에서 이메일 인증으로 계정을 만들고 비밀번호를 정하거나 되찾는 기능. 가입은 **관리자 허용 목록(`signup_allowlist`)에 등록된 이메일만** 가능(2026-12-07 사용자 결정). 브랜치 `feature/email-account-access-2026-12-07` (`docs/plans/account-access-rollout-2026-12-07.md`, `docs/specs/account-access-update-2026-12-07.sql`, `supabase/functions/account-access/index.ts`, `demo/src/AccountAccess.jsx`, `demo/src/lib/accountAccess.js`)
