@@ -11,4 +11,5 @@
 - [ ] Schema changes: SQL in `docs/specs/`, manifest updated, `supabase/migrations/` regenerated, RLS policies included
 - [ ] `README.md` / `docs/specs/` updated if behavior or setup changed, plus a line in `CHANGELOG.md`
 - [ ] No secrets or real personal data in the diff
+- [ ] I wrote this code or have the right to submit it under Apache-2.0
 - [ ] Doesn't use results for hiring, pay, performance reviews or automatic role assignment

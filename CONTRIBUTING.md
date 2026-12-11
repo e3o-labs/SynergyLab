@@ -2,7 +2,7 @@
 
 Thanks for your interest. Bug reports, fixes, tests, docs and translations are welcome. Before you start, please note:
 
-- **License:** the code is currently "all rights reserved" (see `LICENSE`), and an open-source license hasn't been chosen yet. Until one is, please open an issue before contributing code. The maintainers will confirm how your contribution will be licensed.
+- **License:** SynergyLab is licensed under the [Apache License 2.0](LICENSE). Unless you say otherwise in the pull request, you submit your contribution under the same license (Apache-2.0, section 5). Only contribute code you wrote yourself or have the right to submit under that license.
 - **Product guardrail:** SynergyLab is an *advisory, not-yet-validated* team-composition tool. We will not merge changes that use its results for hiring, pay, performance reviews or automatic role assignment. We also won't merge changes that write survey answers directly into the official `matrix_scores` without human review. If you're unsure, open an issue first.
 
 ## Getting set up

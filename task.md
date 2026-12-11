@@ -4,8 +4,9 @@
 - [OSS/P0] **로컬 설치 경로 추가(브랜치 `feature/local-install-path-2026-12-10`)** — 클라우드 계정 없이 `npx supabase start` → `npm --prefix demo run local:bootstrap` → `npm --prefix demo run dev`로 실행. `supabase/migrations/`는 `docs/specs/*.sql`에서 생성(`scripts/ops/sync-local-migrations.mjs`, `qa:fast`가 불일치 검사). 첫 관리자 지정 `scripts/ops/set-app-role.mjs`.
   - 검증: 빈 로컬 DB에 마이그레이션 15개 적용, `qa:ensure-db`/`qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access` PASS, 브라우저에서 로컬 관리자 로그인과 설문 9문항 표시 확인, `qa:fast` 59 tests
   - **배포 영향**: `account-access`의 기본 redirect 주소가 로컬 전용으로 바뀜 → 운영 배포 시 Function secret `ACCOUNT_ACCESS_REDIRECT_ORIGINS=https://synergylab-demo.vercel.app` 필수(롤아웃 문서 4단계 반영)
+  - 라이선스 Apache-2.0 전환 완료(2026-12-11, 사용자 결정): LICENSE 원문·NOTICE·package.json, 기여 조건(inbound=outbound) 명시
   - 외부 기여자용 README/CONTRIBUTING 재작성 + `docs/README.md` 문서 인덱스 + PR·이슈 템플릿 완료(2026-12-11, 같은 PR)
-  - 후속(오픈소스 P0 나머지): **OSI 라이선스 결정(사용자 결정 필요)**, 데모(샘플 데이터) 모드, CI 스모크를 로컬 스택 기반으로 전환해 포크 PR도 검증
+  - 후속(오픈소스 P0 나머지): 데모(샘플 데이터) 모드, CI 스모크를 로컬 스택 기반으로 전환해 포크 PR도 검증
 
 ## now (2026-12-07 기준)
 - [WG-2/P1] **이메일 인증 기반 계정 접근 구현(코드 완료, 적용 대기)** — 로그인이 필요한 사람(관리자/매니저/등록 회원)이 시너지랩 화면에서 이메일 인증으로 계정을 만들고 비밀번호를 정하거나 되찾는 기능. 가입은 **관리자 허용 목록(`signup_allowlist`)에 등록된 이메일만** 가능(2026-12-07 사용자 결정). 브랜치 `feature/email-account-access-2026-12-07` (`docs/plans/account-access-rollout-2026-12-07.md`, `docs/specs/account-access-update-2026-12-07.sql`, `supabase/functions/account-access/index.ts`, `demo/src/AccountAccess.jsx`, `demo/src/lib/accountAccess.js`)
@@ -118,7 +119,7 @@
 - [Product/P1] 검증 데이터 수집 스펙: 팀 구성 추천 수용/거절, 프로젝트 outcome, 리더 사후 평가, 경고 과탐지/미탐지 로그 모델 설계
 - [AEB/P1] team-local calibration 스펙 리뷰: `team_calibration_profiles`, `team_calibration_samples`, `team_qualitative_ratings` 초안 및 표본 수별 보정 적용 규칙 검토
 - [운영/P0] Phase B 병렬 트랙 실작업 착수(Policy API/UI 구현, Release 법무 확정, WG-4 설정 적용, Integrator 통합)
-- [Release/P1] `LICENSE` 최종 라이선스 유형 확정(법무/운영 승인)
+- [x] [Release/P1] `LICENSE` 최종 라이선스 유형 확정 → Apache-2.0 (2026-12-11)
 - [WG-4/P2] 협업/배포 전환 시점에 GitHub Branch Protection(`QA Gate`) 적용 + 검증 로그 기록
 
 ## done (2026-01-30~2026-03-03)

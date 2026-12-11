@@ -119,4 +119,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 ## Security and license
 
 - Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
-- **License:** the code is currently **all rights reserved** (see [LICENSE](LICENSE)). It is public to read, but you need the maintainers' permission to reuse it. Choosing an open-source license is on the roadmap.
+- **License:** [Apache License 2.0](LICENSE). Keep the [NOTICE](NOTICE) file when you redistribute. The license allows any use. The advisory-only guardrail above is the project's strong request, and the code is built to support it, but the license doesn't enforce it. If you deploy SynergyLab for real people, you are responsible for using it lawfully and fairly.
