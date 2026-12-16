@@ -69,7 +69,7 @@ function runSupabaseStatus() {
   return execFileSync('npx', ['--yes', 'supabase', 'status', '-o', 'env'], options);
 }
 
-function readLocalStatus() {
+export function readLocalStatus() {
   let output;
   try {
     output = runSupabaseStatus();
