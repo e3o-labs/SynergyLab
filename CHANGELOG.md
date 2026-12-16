@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 2026-12-16 (dashboard split, part 1)
+- First step in breaking up `demo/src/SynergyLabDashboard.jsx` (4,074 → ~3,590 lines). No behavior change is intended.
+  - The pure logic moved to `demo/src/lib/` with unit tests:
+    - `dashboardModel.js`: radar stats, row normalisation, team-from-members, skill score, score tone, survey butterfly rows, formatters.
+    - `adminConsoleModel.js`: option lists, edit drafts, and one `filterRowsByQuery` that replaces four copies of the admin list search.
+    - `teamSynergyFeedback.js`: warning summary, operator feedback log, v1.2 tuning hints, and the report/feedback-log JSON export payloads and file names.
+  - The browser download is now `lib/downloadJson.js`.
+  - `ButterflyTraitRow`, `MatrixTooltip` and `AuditLogPanel` (which now owns its own search state) moved to `demo/src/components/`.
+  - Unit tests: 84 (24 new).
+- Verified on a local stack with `local:seed-demo` data, signed in as the local admin:
+  - **Input tab:** survey and skill submit, butterfly rows, skill score.
+  - **Dashboard:** matrix tooltip, radar axes, loading a sample team (source message, score 56 in amber, quadrant warning).
+  - **Admin console:** user, team and audit-log search, and the team synergy report (warnings high 1 / medium 1, metric values, tuning hint).
+  - No console errors; `qa:rls`/`qa:admin` pass. The JSON export buttons were not clicked: their payloads and file names are covered by unit tests.
+
 ## 2026-12-16 (local demo seed)
 - Added `npm --prefix demo run local:seed-demo` (`scripts/ops/seed-local-demo.mjs`), so a fresh local install has something on the matrix. It adds 10 fictional sample people to a local stack: names end in "(샘플)", e-mails are on `@sample.synergylab.local`, and passwords are random and never printed. Each has self and manager survey answers and skill ratings, so the self/weighted/manager display modes differ. It also adds two sample teams with computed synergy reports: "[샘플] 균형 팀" covers all four quadrants (score 87), and "[샘플] 쏠림 팀" sits in one quadrant (score 56, quadrant warning). The answers are generated to reproduce each target score under the same formula `get_matrix_view` uses. Rerunning resets the data, `--remove` deletes it, and the script refuses non-local URLs (it reuses `readLocalStatus` from `bootstrap-local.mjs`). Unit tests: 65 (`scripts/ops/seed-local-demo.test.mjs`: score round-trip, sample marking, team composition checked with `computeTeamSynergy`). Verified on a local stack: seeding twice, `--remove`, the dashboard as the local admin (sample names, team load, report and warning), and all four smoke suites with sample data present.
 - README quick start, CONTRIBUTING and `scripts/ops/README.md` describe the sample data. The older `docs/specs/demo-target-seed-2026-03-13.sql` is marked as the hosted-pilot showcase seed.

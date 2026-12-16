@@ -107,6 +107,9 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-12-16, 대시보드 분해 1차)
+- OSS/코드 구조: 4천 줄 대시보드 분해 시작. 순수 로직 3개 모듈을 `demo/src/lib/`로, 화면 조각 3개를 `demo/src/components/`로 옮기고 단위 테스트 24건을 추가했다(동작 변경 없음). 다음은 탭별 컴포넌트와 훅 분리다.
+
 ## Status (2026-12-16, 데모 시드)
 - OSS/설치: 로컬 스택용 샘플 데이터 `local:seed-demo` 추가. 가상의 샘플 인원 10명("(샘플)" 표시)과 샘플 팀 2개(균형/쏠림)가 생기고 시너지 리포트도 계산되므로, 새 설치본에서도 매트릭스·레이더·팀 리포트·경고를 바로 볼 수 있다. 로컬 전용이고 `--remove`로 지운다. 백엔드 없는 데모 모드는 대시보드 분해 뒤로 미룬다.
 

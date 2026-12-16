@@ -38,7 +38,7 @@ CI runs all of these on every pull request, forks included: it starts a fresh lo
 ## Where things go
 
 - **Logic lives in `demo/src/lib/`** as pure functions with a `*.test.mjs` next to them (Node's built-in test runner). Add the new test file to `test:unit` in `demo/package.json`.
-- **Don't grow `demo/src/SynergyLabDashboard.jsx`.** It is a 4,000-line component we are breaking up. New UI goes in its own component file, and moving existing panels out is a welcome contribution.
+- **Don't grow `demo/src/SynergyLabDashboard.jsx`.** It is a ~3,600-line component we are breaking up. New UI goes in its own file under `demo/src/components/`, and its logic goes in `demo/src/lib/`. Moving existing panels out is a welcome contribution: give the panel its data and callbacks as props, keep state that only the panel uses inside it (see `AuditLogPanel.jsx`), and check the screen in the browser against a local stack with `local:seed-demo` data.
 - **Database changes:** add a SQL file to `docs/specs/`, then add it to the manifest in `scripts/ops/sync-local-migrations.mjs` and run `node scripts/ops/sync-local-migrations.mjs`. Never edit `supabase/migrations/` by hand. Write SQL that can be re-run safely (`create … if not exists`, `create or replace`, `drop policy if exists` before `create policy`). Every new table needs row-level security and policies. Show that the access rules work with a smoke test in `scripts/smoke/`.
 - **Edge Functions** (`supabase/functions/`) are Deno/TypeScript. Keep secrets in environment variables and never in code.
 - **User-facing text** is Korean. Keep it plain, and never present a result as a verdict about a person.
