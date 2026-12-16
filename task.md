@@ -1,7 +1,12 @@
 # task
 
+## now (2026-12-16 기준, 대시보드 분해)
+- [OSS/P1] **대시보드 분해 1차(브랜치 `refactor/dashboard-split-1-2026-12-16`)** — 동작 변경 없이 순수 로직을 `demo/src/lib/`(`dashboardModel`, `adminConsoleModel`, `teamSynergyFeedback`, `downloadJson`)로, 작은 화면 조각(`ButterflyTraitRow`, `MatrixTooltip`, `AuditLogPanel`)을 `demo/src/components/`로 옮김. 4,074 → 약 3,590줄
+  - 검증: `qa:fast` 85 tests(신규 24), 로컬 스택 + 샘플 데이터로 입력·대시보드·운영 탭 브라우저 확인, 콘솔 오류 없음, `qa:rls`/`qa:admin` PASS
+  - 다음 단계(각각 PR 하나): ② 대시보드 탭(매트릭스, 상세, 팀 시뮬레이터)을 컴포넌트와 `useMatrix`/`useTeamSimulator` 훅으로 ③ 입력 탭(설문, 스킬, 관리자 보정) ④ 운영 콘솔 패널(사용자, pre-user, 팀/시너지)을 패널별 컴포넌트와 훅으로. 그다음 백엔드 없는 데모 모드(B안)
+
 ## now (2026-12-16 기준)
-- [OSS/P0] **CI 스모크 로컬 스택 전환(브랜치 `ci/local-stack-smoke-2026-12-16`)** — `qa-gate.yml`의 시크릿 의존 `smoke`/`check-secrets`/`smoke-guard`를 `Local Stack Smoke` 잡 하나로 교체. `supabase start`(CLI 3.6.0 고정) → `local:bootstrap` → `qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access`.
+- [OSS/P0] **CI 스모크 로컬 스택 전환(PR #11, 2026-12-16 머지)** — `qa-gate.yml`의 시크릿 의존 `smoke`/`check-secrets`/`smoke-guard`를 `Local Stack Smoke` 잡 하나로 교체. `supabase start`(CLI 3.6.0 고정) → `local:bootstrap` → `qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access`.
   - 검증: env 파일 없는 worktree에서 같은 단계 실행해 4개 스모크 PASS(CI와 같은 `psql` 스키마 ensure 경로 포함), `qa:fast` 60 tests PASS. 빈 DB에서의 최종 확인은 PR CI 실행으로 한다.
   - 사용자 판단: 저장소 시크릿 `SUPABASE_*`/`TEST_*`는 이제 CI가 쓰지 않음. 삭제할지는 사용자 결정(운영 세션 소관)
   - 다음 OSS 작업: 데모(샘플 데이터) 모드 → 대시보드 분해 → 공개 Edge Function 레이트리밋(M-2) → THIRD-PARTY-NOTICES
