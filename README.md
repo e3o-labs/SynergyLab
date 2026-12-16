@@ -34,6 +34,14 @@ npm --prefix demo run dev               # http://localhost:5173
   - It won't overwrite a `demo/.env` or `scripts/smoke/.env` it didn't create. Pass `-- --write-env` to replace them; the old file is first backed up as an ignored `.env.backup-*`.
 - Mail from the local stack (invites, password resets) shows up in Mailpit at http://127.0.0.1:54324.
 - To reset the database, run `npx supabase db reset`, then `local:bootstrap` again.
+
+**Sample data (optional).** A fresh install has nobody on the matrix. To see a populated matrix, radar charts and team synergy reports right away, load a small fictional sample team:
+
+```bash
+npm --prefix demo run local:seed-demo
+```
+
+Sign in as the local admin or manager and open the dashboard. It adds 10 invented people (names end in "(샘플)") with self and manager answers, so the three display modes differ. It also adds two teams: "[샘플] 균형 팀" spreads across all four quadrants, and "[샘플] 쏠림 팀" sits in one quadrant so the warnings show. The people and numbers are made up and say nothing about real people. Like `local:bootstrap`, it only talks to a local stack. Rerun it to reset the sample data, or remove it with `npm --prefix demo run local:seed-demo -- --remove`.
 - To stop the stack, run `npx supabase stop`.
 
 ## Deploy your own

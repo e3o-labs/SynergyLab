@@ -1,7 +1,12 @@
 # task
 
+## now (2026-12-16 기준, 데모 시드)
+- [OSS/P0] **로컬 데모 시드(브랜치 `feature/local-demo-seed-2026-12-16`)** — `npm --prefix demo run local:seed-demo`로 가상의 샘플 인원 10명(이름 "(샘플)", `@sample.synergylab.local`)과 self/manager 응답, 샘플 팀 2개(균형 87점 / 쏠림 56점, 분면 편중 경고)를 로컬 스택에 넣는다. 재실행하면 초기화, `--remove`로 삭제, 로컬 URL만 허용
+  - 검증: `qa:fast` 65 tests, 로컬 스택에서 2회 시드·삭제 확인, 로컬 관리자로 대시보드 확인(샘플 이름, 팀 불러오기, 리포트·경고), 샘플 데이터가 있는 상태에서 스모크 4종 PASS
+  - 후속: 백엔드 없는 데모 모드(B안)는 대시보드 분해(3번) 뒤에 진행. CI(로컬 스택 스모크)에 시드 적용 단계를 넣을지 검토
+
 ## now (2026-12-16 기준)
-- [OSS/P0] **CI 스모크 로컬 스택 전환(브랜치 `ci/local-stack-smoke-2026-12-16`)** — `qa-gate.yml`의 시크릿 의존 `smoke`/`check-secrets`/`smoke-guard`를 `Local Stack Smoke` 잡 하나로 교체. `supabase start`(CLI 3.6.0 고정) → `local:bootstrap` → `qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access`.
+- [OSS/P0] **CI 스모크 로컬 스택 전환(PR #11, 2026-12-16 머지)** — `qa-gate.yml`의 시크릿 의존 `smoke`/`check-secrets`/`smoke-guard`를 `Local Stack Smoke` 잡 하나로 교체. `supabase start`(CLI 3.6.0 고정) → `local:bootstrap` → `qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access`.
   - 검증: env 파일 없는 worktree에서 같은 단계 실행해 4개 스모크 PASS(CI와 같은 `psql` 스키마 ensure 경로 포함), `qa:fast` 60 tests PASS. 빈 DB에서의 최종 확인은 PR CI 실행으로 한다.
   - 사용자 판단: 저장소 시크릿 `SUPABASE_*`/`TEST_*`는 이제 CI가 쓰지 않음. 삭제할지는 사용자 결정(운영 세션 소관)
   - 다음 OSS 작업: 데모(샘플 데이터) 모드 → 대시보드 분해 → 공개 Edge Function 레이트리밋(M-2) → THIRD-PARTY-NOTICES

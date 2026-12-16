@@ -16,7 +16,7 @@ npm --prefix demo run local:bootstrap
 npm --prefix demo run dev
 ```
 
-The README's "Quick start" section explains each step. The local accounts the bootstrap prints exist only on your machine.
+The README's "Quick start" section explains each step. The local accounts the bootstrap prints exist only on your machine. For UI work, `npm --prefix demo run local:seed-demo` adds a fictional sample team so the matrix and synergy screens have something to show; keep sample data clearly fictional and marked "(샘플)" if you extend it.
 
 ## Making a change
 

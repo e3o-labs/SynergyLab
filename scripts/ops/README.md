@@ -1,5 +1,14 @@
 # Ops Scripts
 
+## Local stack
+
+- `bootstrap-local.mjs` (`npm --prefix demo run local:bootstrap`): local admin/manager/user accounts with fresh passwords, plus `demo/.env` and `scripts/smoke/.env` for the local stack.
+- `seed-local-demo.mjs` (`npm --prefix demo run local:seed-demo [-- --remove]`): a fictional sample team for a local stack: 10 people marked "(샘플)" on `@sample.synergylab.local`, self and manager survey answers and skill ratings, two teams ("[샘플] 균형 팀", "[샘플] 쏠림 팀") and their synergy reports. Rerunning resets it, `--remove` deletes it. It refuses non-local URLs. Sample accounts get random passwords that are never printed.
+- `set-app-role.mjs`: promote a user (first admin of a new install).
+- `sync-local-migrations.mjs`: generate `supabase/migrations/` from `docs/specs/*.sql` (`--check` in `qa:fast`).
+
+`docs/specs/demo-target-seed-2026-03-13.sql` is the older showcase seed for the hosted pilot (fixed password, applied by hand). For local installs use `local:seed-demo` instead.
+
 ## WG-3 feedback analysis
 
 Generate a non-destructive tuning recommendation report from exported team-synergy feedback logs.
