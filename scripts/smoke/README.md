@@ -71,19 +71,10 @@ npm --prefix demo run qa:smoke
 ```
 
 ## CI (GitHub Actions)
-- Workflow: `.github/workflows/qa-gate.yml`
-- Required secrets for smoke job:
-  - `SUPABASE_URL`
-  - `SUPABASE_ANON_KEY`
-  - `SUPABASE_SERVICE_ROLE_KEY`
-  - `TEST_USER_EMAIL`
-  - `TEST_USER_PASSWORD`
-  - `TEST_MANAGER_EMAIL`
-  - `TEST_MANAGER_PASSWORD`
-- Optional for auto SQL apply:
-  - `SUPABASE_DB_URL`
-  - `DATABASE_URL`
-  - or `SUPABASE_DB_PASSWORD` (+ optional `SUPABASE_DB_HOST/PORT/USER/NAME`)
+- Workflow: `.github/workflows/qa-gate.yml`, job `Local Stack Smoke`.
+- The job starts a fresh local Supabase stack in the runner (`supabase start`, which also serves both Edge Functions), runs `npm --prefix demo run local:bootstrap` to create throwaway admin/manager/user accounts and write the env files, then runs `qa:rls`, `qa:admin`, `qa:public-intake` and `qa:account-access`.
+- No repository secrets are used, so pull requests from forks and Dependabot get the same check. CI never connects to the hosted pilot; run `qa:smoke` against the pilot yourself before deploying schema or function changes there.
+- Mail sent during the run (the account-access invite) goes to the local stack's Mailpit, never to a real address.
 
 ## Notes
 - The script creates two teams and assigns one user to team A only.
@@ -94,9 +85,9 @@ npm --prefix demo run qa:smoke
 - The public-intake deployment preflight issues a real invite, verifies the deployed SPA route `/public/intake/{token}` and `/public/intake/{token}/` return the app HTML, and verifies the Edge Function resolves the invite without auth. Run it before closed human pilot invites.
 - The agent pilot creates synthetic personas, issues real public intake links, submits through the deployed Edge Function, and verifies admin summary/detail. It is a flow and wording stress test, not evidence of algorithm accuracy. Set `AGENT_PILOT_KEEP_DATA=true` if you want to inspect generated pre-users in the admin console.
 - The demo app issues message-safe page URLs as `/public/intake/{token}`; the backend function base remains `${SUPABASE_URL}/functions/v1/public-intake` unless overridden.
-- The account-access smoke covers the deployed `account-access` Edge Function and `signup_allowlist` (invalid email 400, neutral 200 for non-allowlisted addresses with no account created, request history + 60s cooldown for allowlisted addresses, and anon/non-admin access blocked). It tries to send one invite mail to a temporary `@example.com` address when SMTP is configured, so it is intentionally excluded from `qa:smoke` (run `npm --prefix demo run qa:account-access` after applying `docs/specs/account-access-update-2026-12-07.sql` and deploying `account-access`).
+- The account-access smoke covers the deployed `account-access` Edge Function and `signup_allowlist` (invalid email 400, neutral 200 for non-allowlisted addresses with no account created, request history + 60s cooldown for allowlisted addresses, and anon/non-admin access blocked). It tries to send one invite mail to a temporary `@example.com` address, so it is excluded from `qa:smoke`, which can point at the hosted pilot with real SMTP. On a local stack the mail lands in Mailpit, and CI runs it there. Against a hosted project, run it after applying `docs/specs/account-access-update-2026-12-07.sql` and deploying `account-access`.
 - `qa:rls` first runs DB schema ensure (`qa:ensure-db`) and then executes RLS smoke.
-- `qa:public-intake` is intentionally separate from `qa:smoke` until the Edge Function is deployed in the target Supabase project.
+- `qa:public-intake` is separate from `qa:smoke` because a hosted target needs the Edge Function deployed first. CI runs it against the local stack.
 - `qa:public-intake-preflight` is intentionally separate from `qa:smoke` because it requires a deployed app page base URL and confirms production-style routing.
 - Marker-only mode limitation: without DB connection, object existence is verified but in-function logic changes are not fully guaranteed.
 - By default, test data is cleaned up (set `SMOKE_CLEANUP=false` to keep).

@@ -107,6 +107,9 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-12-16)
+- OSS/CI: CI 스모크를 러너 안에서 띄운 로컬 Supabase 스택 기반으로 전환했다. 시크릿 없이 `qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access`를 실행하므로 포크 PR도 전체 검증되고, 두 Edge Function이 처음으로 CI에 들어갔다. CI는 더 이상 운영 파일럿 DB에 접속하지 않는다. 운영 배포 전 파일럿 대상 `qa:smoke`는 메인테이너가 수동으로 실행한다.
+
 ## Status (2026-12-10)
 - OSS/설치: 로컬 설치 경로 추가 — `npx supabase start`가 `docs/specs` 적용 SQL에서 생성한 `supabase/migrations/` 15개로 전체 DB를 만들고, `local:bootstrap`이 로컬 관리자/매니저/일반 계정과 env를 준비한다. 첫 관리자 지정 스크립트(`set-app-role.mjs`) 추가. 로컬 스택에서 RLS/관리자/공개 설문/계정 접근 스모크 전부 PASS. `account-access` 운영 배포 시 `ACCOUNT_ACCESS_REDIRECT_ORIGINS` 설정이 필수가 됐다.
 

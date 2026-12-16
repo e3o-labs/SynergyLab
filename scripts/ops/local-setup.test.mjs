@@ -62,3 +62,9 @@ test('env backups written by bootstrap-local --write-env are git-ignored', async
     assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '-q', rel], { cwd: repoRoot }), `${rel} is not ignored`);
   }
 });
+
+test('supabase CLI env drops the npm prefix that `npm --prefix demo` exports', async () => {
+  const { supabaseCliEnv } = await import('./bootstrap-local.mjs');
+  const env = supabaseCliEnv({ PATH: '/bin', npm_config_prefix: 'demo', NPM_CONFIG_PREFIX: 'demo', HOME: '/h' });
+  assert.deepEqual(env, { PATH: '/bin', HOME: '/h' });
+});

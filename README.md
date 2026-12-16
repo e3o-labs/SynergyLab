@@ -26,7 +26,6 @@ Requirements: Node.js 20+, Docker (Docker Desktop or compatible), about 3 GB of 
 npm --prefix demo ci
 npx supabase start                      # local Postgres/Auth/API/Edge runtime + all migrations
 npm --prefix demo run local:bootstrap   # local admin/manager/user accounts + demo/.env + scripts/smoke/.env
-npx supabase functions serve            # optional: survey links and account e-mail (separate terminal)
 npm --prefix demo run dev               # http://localhost:5173
 ```
 
@@ -101,8 +100,10 @@ docs/                 Concepts, specs, plans, reviews, reports (index: docs/READ
 | `npm --prefix demo run dev` | Dev server |
 | `npm --prefix demo run qa:fast` | Unit tests, migration sync check, lint, build. **Runs in CI on every PR** |
 | `npm --prefix demo run qa:smoke` | `qa:fast`, then RLS and admin smoke tests against the Supabase in `scripts/smoke/.env` |
-| `npm --prefix demo run qa:public-intake` | Survey-link flow (needs `supabase functions serve`) |
-| `npm --prefix demo run qa:account-access` | Allowlist and account-mail flow (needs `supabase functions serve`) |
+| `npm --prefix demo run qa:public-intake` | Survey-link flow (Edge Function `public-intake`) |
+| `npm --prefix demo run qa:account-access` | Allowlist and account-mail flow (Edge Function `account-access`) |
+
+CI (`.github/workflows/qa-gate.yml`) runs `qa:fast`, then starts a local Supabase stack in the runner and runs the RLS, admin, public-intake and account-access smoke tests against it. It needs no secrets, so pull requests from forks get the full check. `npx supabase start` also serves both Edge Functions; `npx supabase functions serve` is only needed for hot reload while you edit them.
 
 **Changing the schema:** `docs/specs/*.sql` is the source of truth, because the hosted pilot applies those files. Add or edit a file there, register a new one in the manifest in `scripts/ops/sync-local-migrations.mjs`, then run `node scripts/ops/sync-local-migrations.mjs`. `qa:fast` fails when `supabase/migrations/` is out of sync. Draft SQL (`*-draft-*`, `algorithm-evidence-*`, `ax-evidence-*`) is deliberately left out.
 
