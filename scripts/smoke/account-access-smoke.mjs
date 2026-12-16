@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // 배포된 account-access Edge Function + signup_allowlist 동작 검증.
 // 주의: 허용 목록에 넣은 임시 주소(@example.com)로 초대 메일 발송을 1회 시도한다(SMTP 설정 시 실제 발송 시도).
-// qa:smoke(CI)에는 포함하지 않는다. 수동으로 `npm --prefix demo run qa:account-access`.
+// qa:smoke(운영 파일럿 대상일 수 있음)에는 포함하지 않는다. CI는 로컬 스택(메일은 Mailpit)에서 실행한다.
+// 수동 실행: `npm --prefix demo run qa:account-access`.
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';

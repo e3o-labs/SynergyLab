@@ -31,9 +31,9 @@ The README's "Quick start" section explains each step. The local accounts the bo
 |---|---|---|
 | Unit tests, schema sync, lint, build | every PR (CI runs it too) | `npm --prefix demo run qa:fast` |
 | RLS and admin smoke tests | DB, RLS, API or admin-console changes | `npm --prefix demo run qa:smoke` against your local stack |
-| Survey-link and account flows | changes to `public-intake` / `account-access` or their UI | run `npx supabase functions serve`, then `qa:public-intake` / `qa:account-access` |
+| Survey-link and account flows | changes to `public-intake` / `account-access` or their UI | `qa:public-intake` / `qa:account-access` against your local stack |
 
-CI can't run the smoke tests for pull requests from forks, because they need repository secrets. Mention in your PR description which smoke tests you ran locally; a maintainer will run the rest.
+CI runs all of these on every pull request, forks included: it starts a fresh local Supabase stack in the runner, runs `local:bootstrap`, then `qa:rls`, `qa:admin`, `qa:public-intake` and `qa:account-access`. No repository secrets are involved. Running them locally first is still the fastest way to debug a failure.
 
 ## Where things go
 
@@ -63,4 +63,4 @@ CI can't run the smoke tests for pull requests from forks, because they need rep
 
 ## For maintainers
 
-The maintainers work with AI coding agents under the process in `.agent/agent.md` (a session sync routine, plan-first approval, and keeping `ROADMAP.md` / `task.md` / `CHANGELOG.md` up to date). Outside contributors don't need to follow it. Before merging, maintainers also run `qa:smoke` against the hosted pilot. Pilot-specific operations are in `docs/README.md`. Never run `supabase db push` against the pilot project: its schema was applied from `docs/specs` without migration history, so it stays on `npm --prefix demo run qa:ensure-db`.
+The maintainers work with AI coding agents under the process in `.agent/agent.md` (a session sync routine, plan-first approval, and keeping `ROADMAP.md` / `task.md` / `CHANGELOG.md` up to date). Outside contributors don't need to follow it. CI smoke runs against a local stack only, so before deploying a schema or function change to the hosted pilot, maintainers also run `qa:smoke` against the pilot. Pilot-specific operations are in `docs/README.md`. Never run `supabase db push` against the pilot project: its schema was applied from `docs/specs` without migration history, so it stays on `npm --prefix demo run qa:ensure-db`.

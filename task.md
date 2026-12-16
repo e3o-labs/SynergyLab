@@ -1,5 +1,11 @@
 # task
 
+## now (2026-12-16 기준)
+- [OSS/P0] **CI 스모크 로컬 스택 전환(브랜치 `ci/local-stack-smoke-2026-12-16`)** — `qa-gate.yml`의 시크릿 의존 `smoke`/`check-secrets`/`smoke-guard`를 `Local Stack Smoke` 잡 하나로 교체. `supabase start`(CLI 3.6.0 고정) → `local:bootstrap` → `qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access`.
+  - 검증: env 파일 없는 worktree에서 같은 단계 실행해 4개 스모크 PASS(CI와 같은 `psql` 스키마 ensure 경로 포함), `qa:fast` 60 tests PASS. 빈 DB에서의 최종 확인은 PR CI 실행으로 한다.
+  - 사용자 판단: 저장소 시크릿 `SUPABASE_*`/`TEST_*`는 이제 CI가 쓰지 않음. 삭제할지는 사용자 결정(운영 세션 소관)
+  - 다음 OSS 작업: 데모(샘플 데이터) 모드 → 대시보드 분해 → 공개 Edge Function 레이트리밋(M-2) → THIRD-PARTY-NOTICES
+
 ## now (2026-12-10 기준)
 - [OSS/P0] **로컬 설치 경로 추가(브랜치 `feature/local-install-path-2026-12-10`)** — 클라우드 계정 없이 `npx supabase start` → `npm --prefix demo run local:bootstrap` → `npm --prefix demo run dev`로 실행. `supabase/migrations/`는 `docs/specs/*.sql`에서 생성(`scripts/ops/sync-local-migrations.mjs`, `qa:fast`가 불일치 검사). 첫 관리자 지정 `scripts/ops/set-app-role.mjs`.
   - 검증: 빈 로컬 DB에 마이그레이션 15개 적용, `qa:ensure-db`/`qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access` PASS, 브라우저에서 로컬 관리자 로그인과 설문 9문항 표시 확인, `qa:fast` 59 tests
