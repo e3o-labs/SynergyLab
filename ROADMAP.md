@@ -107,6 +107,9 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-12-16, 대시보드 분해 1차)
+- OSS/코드 구조: 4천 줄 대시보드 분해 시작. 순수 로직 3개 모듈을 `demo/src/lib/`로, 화면 조각 3개를 `demo/src/components/`로 옮기고 단위 테스트 24건을 추가했다(동작 변경 없음). 다음은 탭별 컴포넌트와 훅 분리다.
+
 ## Status (2026-12-16)
 - OSS/CI: CI 스모크를 러너 안에서 띄운 로컬 Supabase 스택 기반으로 전환했다. 시크릿 없이 `qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access`를 실행하므로 포크 PR도 전체 검증되고, 두 Edge Function이 처음으로 CI에 들어갔다. CI는 더 이상 운영 파일럿 DB에 접속하지 않는다. 운영 배포 전 파일럿 대상 `qa:smoke`는 메인테이너가 수동으로 실행한다.
 
