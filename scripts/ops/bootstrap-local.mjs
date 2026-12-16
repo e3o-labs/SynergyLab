@@ -48,14 +48,31 @@ export function assertLocalUrl(url) {
   }
 }
 
+// `npm --prefix demo run ...` exports npm_config_prefix=demo, which would make a
+// nested `npx supabase` look for a "global" install under demo/lib. Drop it.
+export function supabaseCliEnv(env = process.env) {
+  const clean = { ...env };
+  for (const key of Object.keys(clean)) {
+    if (key.toLowerCase() === 'npm_config_prefix') delete clean[key];
+  }
+  return clean;
+}
+
+function runSupabaseStatus() {
+  const options = { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: supabaseCliEnv() };
+  try {
+    // a CLI on PATH (Homebrew, supabase/setup-cli in CI) first
+    return execFileSync('supabase', ['status', '-o', 'env'], options);
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  return execFileSync('npx', ['--yes', 'supabase', 'status', '-o', 'env'], options);
+}
+
 function readLocalStatus() {
   let output;
   try {
-    output = execFileSync('npx', ['supabase', 'status', '-o', 'env'], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    output = runSupabaseStatus();
   } catch (err) {
     const detail = err.stderr?.toString().trim() || err.message;
     throw new Error(`Could not read the local stack status. Is it running? Start it with "npx supabase start".\n${detail}`);
