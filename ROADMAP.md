@@ -107,6 +107,9 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-12-16, 데모 시드)
+- OSS/설치: 로컬 스택용 샘플 데이터 `local:seed-demo` 추가. 가상의 샘플 인원 10명("(샘플)" 표시)과 샘플 팀 2개(균형/쏠림)가 생기고 시너지 리포트도 계산되므로, 새 설치본에서도 매트릭스·레이더·팀 리포트·경고를 바로 볼 수 있다. 로컬 전용이고 `--remove`로 지운다. 백엔드 없는 데모 모드는 대시보드 분해 뒤로 미룬다.
+
 ## Status (2026-12-16)
 - OSS/CI: CI 스모크를 러너 안에서 띄운 로컬 Supabase 스택 기반으로 전환했다. 시크릿 없이 `qa:rls`/`qa:admin`/`qa:public-intake`/`qa:account-access`를 실행하므로 포크 PR도 전체 검증되고, 두 Edge Function이 처음으로 CI에 들어갔다. CI는 더 이상 운영 파일럿 DB에 접속하지 않는다. 운영 배포 전 파일럿 대상 `qa:smoke`는 메인테이너가 수동으로 실행한다.
 
