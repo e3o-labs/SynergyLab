@@ -107,6 +107,9 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-12-22, 대시보드 분해 2차)
+- OSS/코드 구조: 대시보드 탭(매트릭스, 상세, 팀 시뮬레이터)을 컴포넌트 4개와 훅 2개(`useMatrix`, `useTeamSimulator`)로 분리했다. `SynergyLabDashboard.jsx`는 3,587줄에서 약 2,960줄로 줄었다. 다음은 입력 탭, 그다음 운영 콘솔 패널이다.
+
 ## Status (2026-12-16, 대시보드 분해 1차)
 - OSS/코드 구조: 4천 줄 대시보드 분해 시작. 순수 로직 3개 모듈을 `demo/src/lib/`로, 화면 조각 3개를 `demo/src/components/`로 옮기고 단위 테스트 24건을 추가했다(동작 변경 없음). 다음은 탭별 컴포넌트와 훅 분리다.
 
