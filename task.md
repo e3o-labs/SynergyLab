@@ -1,7 +1,13 @@
 # task
 
+## now (2026-12-22 기준, 대시보드 분해 2차)
+- [OSS/P1] **대시보드 분해 2차(브랜치 `refactor/dashboard-split-2-2026-12-22`)** — 대시보드 탭을 `MatrixPanel`/`PersonDetailPanel`/`TeamSimulatorPanel`/`TeamSynergySummary`와 `useMatrix`/`useTeamSimulator` 훅으로 분리. 저장 검증·멤버 동기화 계획은 `demo/src/lib/teamSimulator.js`. 3,587 → 약 2,960줄
+  - 검증: `qa:fast` 97 tests(신규 7), 로컬 스택 + 샘플 데이터로 관리자·일반 사용자 화면 확인(팀 생성·업데이트는 DB까지), 콘솔 오류 없음, `qa:rls`/`qa:admin` PASS
+  - 후속(기존 동작): 로그아웃해도 시뮬레이터의 팀 구성(이름)이 같은 탭에 남는다. 로그아웃 시 초기화 필요
+  - 다음 단계: ③ 입력 탭 ④ 운영 콘솔 패널
+
 ## now (2026-12-16 기준, 대시보드 분해)
-- [OSS/P1] **대시보드 분해 1차(브랜치 `refactor/dashboard-split-1-2026-12-16`)** — 동작 변경 없이 순수 로직을 `demo/src/lib/`(`dashboardModel`, `adminConsoleModel`, `teamSynergyFeedback`, `downloadJson`)로, 작은 화면 조각(`ButterflyTraitRow`, `MatrixTooltip`, `AuditLogPanel`)을 `demo/src/components/`로 옮김. 4,074 → 약 3,590줄
+- [OSS/P1] **대시보드 분해 1차(PR #13, 2026-12-22 머지)** — 동작 변경 없이 순수 로직을 `demo/src/lib/`(`dashboardModel`, `adminConsoleModel`, `teamSynergyFeedback`, `downloadJson`)로, 작은 화면 조각(`ButterflyTraitRow`, `MatrixTooltip`, `AuditLogPanel`)을 `demo/src/components/`로 옮김. 4,074 → 약 3,590줄
   - 검증: `qa:fast` 90 tests(신규 24), 로컬 스택 + 샘플 데이터로 입력·대시보드·운영 탭 브라우저 확인, 콘솔 오류 없음, `qa:rls`/`qa:admin` PASS
   - 다음 단계(각각 PR 하나): ② 대시보드 탭(매트릭스, 상세, 팀 시뮬레이터)을 컴포넌트와 `useMatrix`/`useTeamSimulator` 훅으로 ③ 입력 탭(설문, 스킬, 관리자 보정) ④ 운영 콘솔 패널(사용자, pre-user, 팀/시너지)을 패널별 컴포넌트와 훅으로. 그다음 백엔드 없는 데모 모드(B안)
 

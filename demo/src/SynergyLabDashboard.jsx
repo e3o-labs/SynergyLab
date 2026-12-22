@@ -1,17 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
-    ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-    ReferenceLine, ReferenceArea, Cell, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
-} from 'recharts';
-import {
-    User,
     Users,
-    Shield,
-    Compass,
-    Zap,
-    Activity,
-    Info,
-    Plus,
     X,
     FlaskConical,
     Settings2,
@@ -26,8 +15,6 @@ import {
     getTraitSurveyQuestions,
     postSurveyResponses,
     postSkills,
-    getMatrix,
-    normalizeMatrixDisplayMode,
     getMatrixScore,
     upsertMatrixScores,
     getProfile,
@@ -61,13 +48,8 @@ import {
     FDE_ROLE_DEFINITIONS,
     buildFdeRoleAdvisory,
 } from './lib/fdeRoleAdvisory.js';
-import { computeTeamSynergy, TEAM_SYNERGY_METRIC_LABELS } from './lib/teamSynergyMetrics.js';
+import { TEAM_SYNERGY_METRIC_LABELS } from './lib/teamSynergyMetrics.js';
 import {
-    DASHBOARD_QUADRANT_META,
-    MATRIX_DISPLAY_OPTIONS,
-    buildDashboardTeamFromMembers as buildTeamFromMemberRows,
-    buildRadarData,
-    buildStatsFromScores,
     buildSurveyButterflyData,
     computeSkillScore,
     formatDateTime,
@@ -75,13 +57,10 @@ import {
     normalizeRows,
     normalizeSingleRow,
     normalizeUser,
-    synergyScoreTone,
 } from './lib/dashboardModel.js';
 import {
     ADMIN_SEARCH_FIELDS,
     APP_ROLE_OPTIONS,
-    DASHBOARD_TEAM_DRAFT_DEFAULT,
-    DASHBOARD_TEAM_SOURCE_DEFAULT,
     PRE_USER_STATUS_OPTIONS,
     PUBLIC_INTAKE_STATUS_LABELS,
     TEAM_STATUS_OPTIONS,
@@ -89,7 +68,6 @@ import {
     buildAdminPreUserDraft,
     buildAdminTeamDraft,
     buildAdminUserDraft,
-    dashboardTeamSourceMessage as describeDashboardTeamSource,
     filterRowsByQuery,
 } from './lib/adminConsoleModel.js';
 import {
@@ -109,7 +87,11 @@ import {
 import { downloadJson } from './lib/downloadJson.js';
 import AuditLogPanel from './components/AuditLogPanel.jsx';
 import ButterflyTraitRow from './components/ButterflyTraitRow.jsx';
-import MatrixTooltip from './components/MatrixTooltip.jsx';
+import MatrixPanel from './components/MatrixPanel.jsx';
+import PersonDetailPanel from './components/PersonDetailPanel.jsx';
+import TeamSimulatorPanel from './components/TeamSimulatorPanel.jsx';
+import { useMatrix } from './hooks/useMatrix.js';
+import { useTeamSimulator } from './hooks/useTeamSimulator.js';
 import {
     NEUTRAL_SURVEY_VALUE,
     normalizeTraitQuestions,
@@ -152,15 +134,6 @@ export default function SynergyLabDashboard() {
     );
     // 인증 메일 링크로 들어와 아직 비밀번호를 저장하지 않은 상태(새로고침해도 유지, 로그아웃/저장 시 해제)
     const [passwordSetupPending, setPasswordSetupPending] = useState(INITIAL_PENDING_PASSWORD_SETUP);
-    const [people, setPeople] = useState([]);
-    const [selectedUser, setSelectedUser] = useState(null);
-    const [team, setTeam] = useState([]);
-    const [dashboardTeamStatus, setDashboardTeamStatus] = useState(null);
-    const [dashboardTeamLoading, setDashboardTeamLoading] = useState(false);
-    const [dashboardTeamSaving, setDashboardTeamSaving] = useState(false);
-    const [dashboardTeamSelectionId, setDashboardTeamSelectionId] = useState('');
-    const [dashboardTeamDraft, setDashboardTeamDraft] = useState({ ...DASHBOARD_TEAM_DRAFT_DEFAULT });
-    const [dashboardTeamSource, setDashboardTeamSource] = useState({ ...DASHBOARD_TEAM_SOURCE_DEFAULT });
     const [surveyId, setSurveyId] = useState(DEFAULT_SURVEY_ID);
     const [userId, setUserId] = useState('');
     const [surveyQuestions, setSurveyQuestions] = useState([]);
@@ -181,12 +154,10 @@ export default function SynergyLabDashboard() {
     const [adminYScore, setAdminYScore] = useState('');
     const [adminReason, setAdminReason] = useState('');
     const [adminStatus, setAdminStatus] = useState(null);
-    const [dataStatus, setDataStatus] = useState({ error: null, loading: false });
     const [authEmail, setAuthEmail] = useState('');
     const [authPassword, setAuthPassword] = useState('');
     const [authUser, setAuthUser] = useState(null);
     const [authRole, setAuthRole] = useState(null);
-    const [matrixDisplayMode, setMatrixDisplayMode] = useState('self_only');
     const [authStatus, setAuthStatus] = useState(null);
     const [adminUsers, setAdminUsers] = useState([]);
     const [adminUsersLoading, setAdminUsersLoading] = useState(false);
@@ -398,61 +369,17 @@ export default function SynergyLabDashboard() {
     const canUseAdminActions = authRole === 'manager' || authRole === 'admin';
     const canUseAdvancedDisplayMode = authRole === 'manager' || authRole === 'admin';
     const isAdmin = authRole === 'admin';
-    const dashboardCanManageTeams = isAdmin;
-    const effectiveMatrixDisplayMode = useMemo(
-        () => normalizeMatrixDisplayMode(matrixDisplayMode, authRole ?? 'user'),
-        [matrixDisplayMode, authRole]
-    );
-
-    useEffect(() => {
-        if (!authRole) return;
-        setMatrixDisplayMode((prev) => {
-            const normalized = normalizeMatrixDisplayMode(prev, authRole);
-            if (normalized !== prev) {
-                return normalized;
-            }
-            if ((authRole === 'manager' || authRole === 'admin') && prev === 'self_only') {
-                return 'weighted_mix';
-            }
-            return prev;
-        });
-    }, [authRole]);
-
-    useEffect(() => {
-        if (!isConfigured) return;
-        let cancelled = false;
-        const loadMatrix = async () => {
-            try {
-                setDataStatus({ error: null, loading: true });
-                const res = await getMatrix({
-                    displayMode: effectiveMatrixDisplayMode,
-                    appRole: authRole ?? 'user',
-                });
-                const list = Array.isArray(res?.data) ? res.data : res;
-                const mapped = Array.isArray(list) ? list.map(normalizeUser) : [];
-                if (!cancelled) {
-                    setPeople(mapped);
-                    setDataStatus({ error: null, loading: false });
-                }
-            } catch (err) {
-                if (!cancelled) {
-                    setPeople([]);
-                    setDataStatus({ error: err.message, loading: false });
-                }
-            }
-        };
-        loadMatrix();
-        return () => {
-            cancelled = true;
-        };
-    }, [authRole, effectiveMatrixDisplayMode, isConfigured]);
-
-    const activeSelectedUser = useMemo(() => {
-        if (!selectedUser) return null;
-        return people.find((p) => p.id === selectedUser.id) ?? selectedUser;
-    }, [people, selectedUser]);
-
-    const buildDashboardTeamFromMembers = (rows) => buildTeamFromMemberRows(rows, people);
+    const {
+        people,
+        status: dataStatus,
+        displayMode: matrixDisplayMode,
+        setDisplayMode: setMatrixDisplayMode,
+        selectedPerson,
+        selectPerson,
+        savePerson,
+        updatePersonProfile,
+        updatePersonScores,
+    } = useMatrix({ isConfigured, authRole });
 
     const filteredAdminUsers = useMemo(
         () => filterRowsByQuery(adminUsers, adminUserQuery, ADMIN_SEARCH_FIELDS.users),
@@ -471,10 +398,6 @@ export default function SynergyLabDashboard() {
         () => adminTeams.find((row) => row.id === adminSelectedTeamId) ?? null,
         [adminTeams, adminSelectedTeamId]
     );
-    const selectedDashboardTeam = useMemo(
-        () => adminTeams.find((row) => row.id === dashboardTeamSelectionId) ?? null,
-        [adminTeams, dashboardTeamSelectionId]
-    );
 
     const selectedAdminPreUser = useMemo(
         () => adminPreUsers.find((row) => row.id === adminSelectedPreUserId) ?? null,
@@ -490,11 +413,6 @@ export default function SynergyLabDashboard() {
     const activeIssuedInvite = useMemo(() => (
         adminPreUserIssuedInvite?.preUserId === adminSelectedPreUserId ? adminPreUserIssuedInvite : null
     ), [adminPreUserIssuedInvite, adminSelectedPreUserId]);
-    const dashboardTeamSourceMessage = useMemo(
-        () => describeDashboardTeamSource(dashboardTeamSource),
-        [dashboardTeamSource]
-    );
-
     const loadAdminUsers = async () => {
         if (!isAdmin) return;
         setAdminUsersLoading(true);
@@ -611,12 +529,12 @@ export default function SynergyLabDashboard() {
     };
 
     useEffect(() => {
-        if (!dashboardCanManageTeams || !isConfigured) return;
+        if (!isAdmin || !isConfigured) return;
         if (adminTeams.length > 0 || adminTeamsLoading) return;
         if (adminTeamsInitialLoadRequested.current) return;
         adminTeamsInitialLoadRequested.current = true;
         loadAdminTeamsRef.current?.();
-    }, [dashboardCanManageTeams, isConfigured, adminTeams.length, adminTeamsLoading]);
+    }, [isAdmin, isConfigured, adminTeams.length, adminTeamsLoading]);
 
     const loadAdminPreUserHistory = async (preUserId) => {
         if (!isAdmin) return;
@@ -952,11 +870,7 @@ export default function SynergyLabDashboard() {
             if (updated) {
                 setAdminUsers((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)));
                 setAdminUserDraft(buildAdminUserDraft(updated));
-                setPeople((prev) => prev.map((person) => (
-                    person.id === updated.id
-                        ? { ...person, name: updated.name, role: updated.role }
-                        : person
-                )));
+                updatePersonProfile(updated);
             }
             setAdminUserStatus({ type: 'success', message: '사용자 정보가 저장되었습니다.' });
             await loadAdminAudit();
@@ -1226,173 +1140,16 @@ export default function SynergyLabDashboard() {
         await refreshAdminConsole();
     };
 
-    const resetDashboardTeamSimulator = () => {
-        setTeam([]);
-        setDashboardTeamSelectionId('');
-        setDashboardTeamDraft({ ...DASHBOARD_TEAM_DRAFT_DEFAULT });
-        setDashboardTeamSource({ ...DASHBOARD_TEAM_SOURCE_DEFAULT });
-        setDashboardTeamStatus(null);
-    };
-
-    const loadDashboardOperationTeam = async () => {
-        setDashboardTeamStatus(null);
-        if (!dashboardCanManageTeams) {
-            setDashboardTeamStatus({ type: 'error', message: '운영 팀 불러오기는 admin 계정에서만 지원합니다.' });
-            return;
-        }
-        if (!dashboardTeamSelectionId) {
-            setDashboardTeamStatus({ type: 'error', message: '불러올 운영 팀을 선택하세요.' });
-            return;
-        }
-        setDashboardTeamLoading(true);
-        try {
-            const rows = normalizeRows(await getTeamMembers(dashboardTeamSelectionId));
-            const members = buildDashboardTeamFromMembers(rows);
-            const teamRow = selectedDashboardTeam;
-            setTeam(members);
-            setSelectedUser(members[0] ?? null);
-            if (teamRow) {
-                setDashboardTeamDraft(buildAdminTeamDraft(teamRow));
-            }
-            setDashboardTeamSource({
-                kind: 'operations',
-                teamId: dashboardTeamSelectionId,
-                teamName: teamRow?.name ?? dashboardTeamSelectionId,
-            });
-            setDashboardTeamStatus({
-                type: 'success',
-                message: `운영 팀 "${teamRow?.name ?? dashboardTeamSelectionId}"을 대시보드 조합으로 불러왔습니다.`,
-            });
-        } catch (err) {
-            setDashboardTeamStatus({ type: 'error', message: `운영 팀 불러오기 실패: ${err.message}` });
-        } finally {
-            setDashboardTeamLoading(false);
-        }
-    };
-
-    const syncDashboardTeamToOperations = async ({ createNew = false } = {}) => {
-        setDashboardTeamStatus(null);
-        if (!isAdmin) {
-            setDashboardTeamStatus({ type: 'error', message: '운영 팀 저장은 admin 계정에서만 지원합니다.' });
-            return;
-        }
-        if (team.length === 0) {
-            setDashboardTeamStatus({ type: 'error', message: '저장할 시뮬레이션 조합이 없습니다.' });
-            return;
-        }
-        if (!dashboardTeamDraft.name.trim()) {
-            setDashboardTeamStatus({ type: 'error', message: '운영 팀 이름을 입력하세요.' });
-            return;
-        }
-        if (!createNew && !dashboardTeamSelectionId) {
-            setDashboardTeamStatus({ type: 'error', message: '업데이트할 운영 팀을 선택하세요.' });
-            return;
-        }
-
-        setDashboardTeamSaving(true);
-        try {
-            const payload = {
-                name: dashboardTeamDraft.name.trim(),
-                purpose: dashboardTeamDraft.purpose.trim() || null,
-                status: TEAM_STATUS_OPTIONS.includes(dashboardTeamDraft.status) ? dashboardTeamDraft.status : 'active',
-            };
-
-            let targetTeamId = createNew ? '' : dashboardTeamSelectionId;
-            let targetTeamRow = createNew ? null : selectedDashboardTeam;
-
-            if (createNew) {
-                const createdRows = await createTeam(payload);
-                targetTeamRow = normalizeRows(createdRows)[0] ?? null;
-                targetTeamId = targetTeamRow?.id ?? '';
-                if (!targetTeamId) {
-                    throw new Error('운영 팀 생성 결과를 확인할 수 없습니다.');
-                }
-            } else {
-                const updatedRows = await updateTeam(targetTeamId, payload);
-                targetTeamRow = normalizeRows(updatedRows)[0] ?? targetTeamRow;
-            }
-
-            const currentMembers = normalizeRows(await getTeamMembers(targetTeamId));
-            const currentMembersByUserId = new Map(currentMembers.map((member) => [member.user_id, member]));
-            const targetMemberIds = new Set(team.map((member) => member.id));
-
-            await Promise.all([
-                ...team.map((member) => upsertTeamMember({
-                    teamId: targetTeamId,
-                    userId: member.id,
-                    roleInTeam: currentMembersByUserId.get(member.id)?.role_in_team ?? member.role ?? null,
-                })),
-                ...currentMembers
-                    .filter((member) => !targetMemberIds.has(member.user_id))
-                    .map((member) => deactivateTeamMember({
-                        teamId: targetTeamId,
-                        userId: member.user_id,
-                    })),
-            ]);
-
-            let recomputeError = null;
-            try {
-                await recomputeTeamSynergyReport({
-                    teamId: targetTeamId,
-                    reason: createNew ? 'dashboard_create' : 'dashboard_update',
-                });
-            } catch (err) {
-                recomputeError = err;
-            }
-
-            await Promise.all([loadAdminTeams(targetTeamId), loadAdminAudit()]);
-            const nextDraft = buildAdminTeamDraft(targetTeamRow ?? payload);
-            setAdminSelectedTeamId(targetTeamId);
-            setDashboardTeamSelectionId(targetTeamId);
-            setDashboardTeamDraft(nextDraft);
-            setDashboardTeamSource({
-                kind: 'operations',
-                teamId: targetTeamId,
-                teamName: nextDraft.name || targetTeamId,
-            });
-            setDashboardTeamStatus({
-                type: recomputeError ? 'error' : 'success',
-                message: recomputeError
-                    ? `운영 팀 저장은 완료했지만 리포트 재계산은 실패했습니다: ${recomputeError.message}`
-                    : createNew
-                        ? `현재 조합을 새 운영 팀 "${nextDraft.name}"으로 저장했습니다.`
-                        : `현재 조합으로 운영 팀 "${nextDraft.name}"을 업데이트했습니다.`,
-            });
-        } catch (err) {
-            setDashboardTeamStatus({ type: 'error', message: `운영 팀 저장 실패: ${err.message}` });
-        } finally {
-            setDashboardTeamSaving(false);
-        }
-    };
-
-    // 팀에 멤버 추가/제거
-    const toggleTeamMember = (user) => {
-        setDashboardTeamStatus(null);
-        setTeam((prev) => {
-            if (prev.find((member) => member.id === user.id)) {
-                return prev.filter((member) => member.id !== user.id);
-            }
-            return [...prev, user];
-        });
-    };
-
-    const teamSynergy = useMemo(() => computeTeamSynergy(team), [team]);
-
-    // 팀 밸런스 표시값: 시너지 계산과 동일한 소스에서 파생해 표시 불일치를 방지
-    const teamStats = {
-        avgX: teamSynergy.avgX,
-        avgY: Math.round(teamSynergy.avgY),
-        count: team.length,
-    };
-
-    const synergyTone = synergyScoreTone(teamSynergy.scoreTotal);
-    const dashboardQuadrantCards = useMemo(
-        () => DASHBOARD_QUADRANT_META.map((item) => ({
-            ...item,
-            count: teamSynergy.quadrant?.[item.key] ?? 0,
-        })),
-        [teamSynergy]
-    );
+    const simulator = useTeamSimulator({
+        isAdmin,
+        people,
+        teams: adminTeams,
+        onSelectPerson: selectPerson,
+        onTeamSaved: async (teamId) => {
+            await Promise.all([loadAdminTeams(teamId), loadAdminAudit()]);
+            setAdminSelectedTeamId(teamId);
+        },
+    });
 
     const adminTeamReportScore = adminTeamSynergyReport?.score ?? {};
     const adminTeamReportQuadrant = adminTeamSynergyReport?.quadrant_distribution ?? {};
@@ -1493,17 +1250,7 @@ export default function SynergyLabDashboard() {
             const xScore = existing?.x_score ?? 0;
             await upsertMatrixScores({ userId, xScore, yScore: surveyScore });
             const profile = await getProfile(userId);
-            setPeople((prev) => {
-                const next = [...prev];
-                const idx = next.findIndex((p) => p.id === userId);
-                const entry = normalizeUser({ ...profile, user_id: userId, x_score: xScore, y_score: surveyScore });
-                if (idx >= 0) {
-                    next[idx] = { ...next[idx], ...entry };
-                } else {
-                    next.push(entry);
-                }
-                return next;
-            });
+            savePerson(normalizeUser({ ...profile, user_id: userId, x_score: xScore, y_score: surveyScore }));
             setSubmittedSurveyResult({
                 values: { ...surveyValues },
                 score: surveyScore,
@@ -1543,17 +1290,7 @@ export default function SynergyLabDashboard() {
             const yScore = existing?.y_score ?? 0;
             await upsertMatrixScores({ userId, xScore: skillScore, yScore });
             const profile = await getProfile(userId);
-            setPeople((prev) => {
-                const next = [...prev];
-                const idx = next.findIndex((p) => p.id === userId);
-                const entry = normalizeUser({ ...profile, user_id: userId, x_score: skillScore, y_score: yScore });
-                if (idx >= 0) {
-                    next[idx] = { ...next[idx], ...entry };
-                } else {
-                    next.push(entry);
-                }
-                return next;
-            });
+            savePerson(normalizeUser({ ...profile, user_id: userId, x_score: skillScore, y_score: yScore }));
             setSubmittedSkillResult({
                 items: trimmedItems,
                 score: skillScore,
@@ -1566,16 +1303,8 @@ export default function SynergyLabDashboard() {
     };
 
     const applyLocalMatrixUpdate = (targetId, xScore, yScore) => {
-        const stats = buildStatsFromScores(xScore, yScore);
-        setPeople((prev) => prev.map((p) => (
-            p.id === targetId ? { ...p, x: xScore, y: yScore, stats } : p
-        )));
-        setTeam((prev) => prev.map((p) => (
-            p.id === targetId ? { ...p, x: xScore, y: yScore, stats } : p
-        )));
-        setSelectedUser((prev) => (
-            prev && prev.id === targetId ? { ...prev, x: xScore, y: yScore, stats } : prev
-        ));
+        updatePersonScores(targetId, xScore, yScore);
+        simulator.updateMemberScores(targetId, xScore, yScore);
     };
 
     const submitAdminOverride = async () => {
@@ -1651,7 +1380,6 @@ export default function SynergyLabDashboard() {
     );
     const hasSubmittedSelfResult = Boolean(submittedSurveyResult || submittedSkillResult);
 
-    const radarData = buildRadarData(activeSelectedUser);
 
     if (!isConfigured) {
         return (
@@ -1720,392 +1448,34 @@ VITE_SUPABASE_ANON_KEY=
                     </div>
                     <div className="text-right">
                         <p className="text-xs text-slate-400">현재 팀 구성</p>
-                        <p className="font-bold text-xl text-emerald-400">{team.length}명</p>
+                        <p className="font-bold text-xl text-emerald-400">{simulator.team.length}명</p>
                     </div>
                 </div>
             </header>
 
             {viewMode === 'dashboard' && (
                 <main className="flex-1 flex gap-6 h-full">
-
-                {/* Left: The Synergy Matrix (Scatter Plot) */}
-                <section className="flex-1 bg-slate-800 rounded-xl p-4 shadow-lg border border-slate-700 flex flex-col relative">
-                    <div className="absolute top-4 left-4 z-10 bg-slate-900/80 p-2 rounded backdrop-blur-sm">
-                        <h2 className="font-bold text-lg flex items-center gap-2">
-                            <Compass className="w-5 h-5 text-indigo-400" /> Synergy Matrix
-                        </h2>
-                        <p className="text-xs text-slate-400">X축: 직무 역량 / Y축: 업무 성향</p>
-                        <div className="mt-2">
-                            <p className="text-[11px] text-slate-400">
-                                표시 모드: <span className="text-slate-200">{effectiveMatrixDisplayMode}</span>
-                            </p>
-                            <div className="mt-1 flex flex-wrap gap-1">
-                                {MATRIX_DISPLAY_OPTIONS
-                                    .filter((option) => canUseAdvancedDisplayMode || option.value === 'self_only')
-                                    .map((option) => (
-                                        <button
-                                            key={option.value}
-                                            onClick={() => setMatrixDisplayMode(option.value)}
-                                            className={`px-2 py-1 rounded text-[11px] border ${effectiveMatrixDisplayMode === option.value
-                                                ? 'bg-indigo-500/30 border-indigo-400 text-indigo-100'
-                                                : 'bg-slate-800 border-slate-600 text-slate-300 hover:border-slate-400'
-                                                }`}
-                                        >
-                                            {option.label}
-                                        </button>
-                                    ))}
-                            </div>
-                            <p className="mt-1 text-[10px] text-slate-500">
-                                요청 시 display mode/role 정보를 함께 전달합니다.
-                            </p>
-                            {!canUseAdvancedDisplayMode && (
-                                <p className="text-[10px] text-slate-500">
-                                    manager/admin 계정에서만 mixed/manager 모드 사용 가능
-                                </p>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="flex-1 min-h-[500px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                                <XAxis
-                                    type="number"
-                                    dataKey="x"
-                                    name="역량"
-                                    stroke="#94a3b8"
-                                    domain={[0, 100]}
-                                    tick={false}
-                                    tickLine={false}
-                                    label={{ value: 'Junior ──── Skill Level ──── Master', position: 'bottom', fill: '#94a3b8', offset: 0 }}
-                                />
-                                <YAxis
-                                    type="number"
-                                    dataKey="y"
-                                    name="성향"
-                                    stroke="#94a3b8"
-                                    domain={[0, 100]}
-                                    tick={false}
-                                    tickLine={false}
-                                    label={{ value: 'Guardian ──── Work Trait ──── Explorer', angle: -90, position: 'left', fill: '#94a3b8' }}
-                                />
-                                <Tooltip content={<MatrixTooltip />} cursor={{ strokeDasharray: '3 3' }} />
-
-                                {/* Quadrant Backgrounds */}
-                                <ReferenceArea x1={50} x2={100} y1={50} y2={100} fill="#6366f1" fillOpacity={0.1} stroke="none" />
-                                <ReferenceArea x1={50} x2={100} y1={0} y2={50} fill="#10b981" fillOpacity={0.1} stroke="none" />
-                                <ReferenceArea x1={0} x2={50} y1={50} y2={100} fill="#f59e0b" fillOpacity={0.05} stroke="none" />
-                                <ReferenceArea x1={0} x2={50} y1={0} y2={50} fill="#64748b" fillOpacity={0.05} stroke="none" />
-
-                                {/* Quadrant Labels */}
-                                <ReferenceArea x1={80} x2={100} y1={90} y2={100} fill="transparent" stroke="none" label={{ value: "🚀 개척자 (Pioneer)", fill: "#818cf8", fontSize: 12, fontWeight: 'bold' }} />
-                                <ReferenceArea x1={80} x2={100} y1={5} y2={15} fill="transparent" stroke="none" label={{ value: "🛡️ 전략가 (Strategist)", fill: "#34d399", fontSize: 12, fontWeight: 'bold' }} />
-                                <ReferenceArea x1={5} x2={25} y1={90} y2={100} fill="transparent" stroke="none" label={{ value: "🌱 루키 (Rookie)", fill: "#fbbf24", fontSize: 12, fontWeight: 'bold' }} />
-                                <ReferenceArea x1={5} x2={25} y1={5} y2={15} fill="transparent" stroke="none" label={{ value: "⚓ 수호자 (Anchor)", fill: "#94a3b8", fontSize: 12, fontWeight: 'bold' }} />
-
-                                <Scatter name="Employees" data={people} fill="#8884d8" onClick={(e) => setSelectedUser(e.payload)}>
-                                    {people.map((entry, index) => (
-                                        <Cell
-                                            key={`cell-${index}`}
-                                            fill={entry.role === 'Backend' ? '#6366f1' : entry.role === 'Frontend' ? '#ec4899' : '#10b981'}
-                                            stroke={activeSelectedUser?.id === entry.id ? '#fff' : 'none'}
-                                            strokeWidth={2}
-                                            className="cursor-pointer transition-all duration-300 hover:opacity-80"
-                                        />
-                                    ))}
-                                </Scatter>
-                            </ScatterChart>
-                        </ResponsiveContainer>
-                    </div>
-                </section>
-
-                {/* Right: Detail Panel & Team Builder */}
-                <aside className="w-1/3 flex flex-col gap-6">
-
-                    {/* 1. Selected User Detail (Radar Chart) */}
-                    <div className="bg-slate-800 rounded-xl p-5 shadow-lg border border-slate-700 min-h-[300px]">
-                        <h2 className="font-bold text-lg mb-4 flex items-center gap-2 text-slate-200">
-                            <User className="w-5 h-5" /> 구성원 상세 분석
-                        </h2>
-                        {activeSelectedUser ? (
-                            <div className="animate-fade-in">
-                                <div className="flex items-center gap-4 mb-4">
-                                    <div className="text-4xl">{activeSelectedUser.avatar}</div>
-                                        <div>
-                                            <h3 className="text-xl font-bold text-white">{activeSelectedUser.name}</h3>
-                                            <span className="text-sm bg-indigo-900 text-indigo-200 px-2 py-1 rounded">{activeSelectedUser.role}</span>
-                                        </div>
-                                        <button
-                                            onClick={() => toggleTeamMember(activeSelectedUser)}
-                                            className={`ml-auto px-3 py-1 rounded text-sm font-bold flex items-center gap-1 ${team.find(m => m.id === activeSelectedUser.id) ? 'bg-red-500 hover:bg-red-600' : 'bg-emerald-500 hover:bg-emerald-600'}`}
-                                        >
-                                            {team.find(m => m.id === activeSelectedUser.id) ? <><X size={14} /> 제외</> : <><Plus size={14} /> 조합 추가</>}
-                                        </button>
-                                    </div>
-
-                                <div className="h-[200px] w-full">
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                                            <PolarGrid stroke="#475569" />
-                                            <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                                            <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                                            <Radar name={activeSelectedUser.name} dataKey="A" stroke="#818cf8" fill="#818cf8" fillOpacity={0.6} />
-                                            <Tooltip contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155' }} />
-                                        </RadarChart>
-                                    </ResponsiveContainer>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="h-full flex flex-col items-center justify-center text-slate-500">
-                                <Info size={40} className="mb-2 opacity-50" />
-                                <p>좌측 그래프에서 인원을 선택하세요.</p>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* 2. Team Builder Simulator */}
-                    <div className="bg-slate-800 rounded-xl p-5 shadow-lg border border-slate-700 flex-1 flex flex-col">
-                        <h2 className="font-bold text-lg mb-4 flex items-center gap-2 text-slate-200">
-                            <FlaskConical className="w-5 h-5 text-indigo-400" /> 간단 대시보드 팀 시뮬레이터
-                        </h2>
-                        <p className="text-xs text-slate-400 mb-4">
-                            대시보드는 현재 프로필을 빠르게 조합해 보는 화면입니다. 저장 전까지 실제 운영 팀 데이터는 변경되지 않습니다.
-                        </p>
-
-                        <div className="mb-4 rounded-lg border border-indigo-500/20 bg-indigo-950/20 p-3 space-y-3">
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div>
-                                    <p className="text-sm font-semibold text-slate-100">현재 조합 상태</p>
-                                    <p className="text-[11px] text-slate-400">{dashboardTeamSourceMessage}</p>
-                                </div>
-                                <button
-                                    onClick={resetDashboardTeamSimulator}
-                                    className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600"
-                                >
-                                    조합 초기화
-                                </button>
-                            </div>
-
-                            {dashboardCanManageTeams ? (
-                                <>
-                                    <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-2 items-end">
-                                        <label className="text-xs">
-                                            운영 팀 불러오기
-                                            <select
-                                                value={dashboardTeamSelectionId}
-                                                onChange={(e) => {
-                                                    const nextId = e.target.value;
-                                                    const nextTeam = adminTeams.find((row) => row.id === nextId) ?? null;
-                                                    setDashboardTeamSelectionId(nextId);
-                                                    if (nextTeam) {
-                                                        setDashboardTeamDraft(buildAdminTeamDraft(nextTeam));
-                                                    }
-                                                    setDashboardTeamStatus(null);
-                                                }}
-                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
-                                            >
-                                                <option value="">운영 팀 선택</option>
-                                                {adminTeams.map((row) => (
-                                                    <option key={row.id} value={row.id}>
-                                                        {row.name} ({row.status})
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </label>
-                                        <button
-                                            onClick={loadDashboardOperationTeam}
-                                            disabled={!dashboardTeamSelectionId || dashboardTeamLoading || adminTeamsLoading}
-                                            className="h-10 px-3 rounded bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold"
-                                        >
-                                            {dashboardTeamLoading ? '불러오는 중...' : '운영 팀 불러오기'}
-                                        </button>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr_140px] gap-2 items-end">
-                                        <label className="text-xs">
-                                            운영 팀 이름
-                                            <input
-                                                value={dashboardTeamDraft.name}
-                                                onChange={(e) => {
-                                                    setDashboardTeamDraft((prev) => ({ ...prev, name: e.target.value }));
-                                                    setDashboardTeamStatus(null);
-                                                }}
-                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
-                                                placeholder="예: Demo Tiger Team"
-                                            />
-                                        </label>
-                                        <label className="text-xs">
-                                            목적
-                                            <input
-                                                value={dashboardTeamDraft.purpose}
-                                                onChange={(e) => {
-                                                    setDashboardTeamDraft((prev) => ({ ...prev, purpose: e.target.value }));
-                                                    setDashboardTeamStatus(null);
-                                                }}
-                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
-                                                placeholder="운영 팀 목적"
-                                            />
-                                        </label>
-                                        <label className="text-xs">
-                                            상태
-                                            <select
-                                                value={dashboardTeamDraft.status}
-                                                onChange={(e) => {
-                                                    setDashboardTeamDraft((prev) => ({ ...prev, status: e.target.value }));
-                                                    setDashboardTeamStatus(null);
-                                                }}
-                                                className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
-                                            >
-                                                {TEAM_STATUS_OPTIONS.map((status) => (
-                                                    <option key={status} value={status}>{status}</option>
-                                                ))}
-                                            </select>
-                                        </label>
-                                    </div>
-
-                                    <div className="flex flex-wrap gap-2">
-                                        <button
-                                            onClick={() => syncDashboardTeamToOperations({ createNew: true })}
-                                            disabled={dashboardTeamSaving || dashboardTeamLoading}
-                                            className="px-3 py-2 rounded bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold"
-                                        >
-                                            {dashboardTeamSaving ? '저장 중...' : '새 운영 팀 저장'}
-                                        </button>
-                                        <button
-                                            onClick={() => syncDashboardTeamToOperations({ createNew: false })}
-                                            disabled={!dashboardTeamSelectionId || dashboardTeamSaving || dashboardTeamLoading}
-                                            className="px-3 py-2 rounded bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold"
-                                        >
-                                            선택 팀 업데이트
-                                        </button>
-                                    </div>
-
-                                    {adminTeamsLoading && (
-                                        <p className="text-[11px] text-slate-500">운영 팀 목록을 불러오는 중입니다.</p>
-                                    )}
-                                </>
-                            ) : (
-                                <p className="text-[11px] text-slate-500">
-                                    일반 사용자 대시보드는 본인 결과 조회와 로컬 조합 보기만 제공합니다.
-                                </p>
-                            )}
-
-                            {dashboardTeamStatus && (
-                                <p className={`text-xs ${dashboardTeamStatus.type === 'error' ? 'text-rose-300' : 'text-emerald-300'}`}>
-                                    {dashboardTeamStatus.message}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto mb-4 bg-slate-900/50 rounded-lg p-2 border border-slate-700">
-                            {team.length === 0 ? (
-                                <p className="text-center text-slate-500 text-sm py-8">조합된 인원이 없습니다. 구성원을 추가하거나 운영 팀을 불러오세요.</p>
-                            ) : (
-                                <div className="space-y-2">
-                                    {team.map(member => (
-                                        <div key={member.id} className="flex justify-between items-center bg-slate-800 p-2 rounded border border-slate-700">
-                                            <div className="flex items-center gap-2">
-                                                <span>{member.avatar}</span>
-                                                <span className="font-bold text-sm">{member.name}</span>
-                                                <span className="text-xs text-slate-400">({member.role})</span>
-                                            </div>
-                                            <button onClick={() => toggleTeamMember(member)} className="text-slate-400 hover:text-red-400">
-                                                <X size={16} />
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Team Stats Summary */}
-                        <div className="bg-slate-900 p-4 rounded-lg border border-slate-700">
-                            <div className="flex justify-between mb-2">
-                                <span className="text-sm text-slate-400">평균 기술 역량</span>
-                                <span className={`font-bold ${teamStats.avgX > 70 ? 'text-emerald-400' : 'text-slate-200'}`}>{teamStats.avgX}점</span>
-                            </div>
-                            <div className="w-full bg-slate-700 h-2 rounded-full mb-4">
-                                <div className="bg-indigo-500 h-2 rounded-full" style={{ width: `${teamStats.avgX}%` }}></div>
-                            </div>
-
-                            <div className="flex justify-between mb-2">
-                                <span className="text-sm text-slate-400">성향 밸런스</span>
-                                <span className="font-bold text-slate-200">
-                                    {teamStats.avgY < 40 ? "🛡️ 수비형" : teamStats.avgY > 60 ? "🚀 공격형" : "⚖️ 균형형"} ({teamStats.avgY})
-                                </span>
-                            </div>
-                            <div className="w-full bg-slate-700 h-2 rounded-full relative">
-                                <div className="absolute left-0 top-0 h-2 w-1/2 bg-gradient-to-r from-emerald-600 to-slate-600 rounded-l-full opacity-50"></div>
-                                <div className="absolute right-0 top-0 h-2 w-1/2 bg-gradient-to-l from-indigo-600 to-slate-600 rounded-r-full opacity-50"></div>
-                                <div
-                                    className="absolute top-[-4px] w-4 h-4 bg-white rounded-full shadow border-2 border-slate-900 transition-all duration-500"
-                                    style={{ left: `${teamStats.avgY}%` }}
-                                ></div>
-                            </div>
-
-                            <div className="mt-4 border-t border-slate-700/70 pt-4">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-sm text-slate-400">팀 시너지 점수</span>
-                                    <span className={`font-bold ${synergyTone}`}>{teamSynergy.scoreTotal}점</span>
-                                </div>
-                                <div className="w-full bg-slate-700 h-2 rounded-full mb-3">
-                                    <div
-                                        className={`h-2 rounded-full ${teamSynergy.scoreTotal >= 70 ? 'bg-emerald-500' : teamSynergy.scoreTotal >= 40 ? 'bg-amber-500' : 'bg-rose-500'}`}
-                                        style={{ width: `${teamSynergy.scoreTotal}%` }}
-                                    ></div>
-                                </div>
-
-                                <div className="space-y-2 text-[11px] text-slate-400">
-                                    <div className="flex items-center justify-between">
-                                        <span>{TEAM_SYNERGY_METRIC_LABELS.balance_index}</span>
-                                        <span className="text-slate-200">{teamSynergy.balanceIndex}점</span>
-                                    </div>
-                                    <div className="w-full bg-slate-800 h-1.5 rounded-full">
-                                        <div className="bg-indigo-500 h-1.5 rounded-full" style={{ width: `${teamSynergy.balanceIndex}%` }}></div>
-                                    </div>
-
-                                    <div className="flex items-center justify-between">
-                                        <span>{TEAM_SYNERGY_METRIC_LABELS.role_diversity}</span>
-                                        <span className="text-slate-200">{teamSynergy.roleDiversity}점</span>
-                                    </div>
-                                    <div className="w-full bg-slate-800 h-1.5 rounded-full">
-                                        <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${teamSynergy.roleDiversity}%` }}></div>
-                                    </div>
-
-                                    <div className="flex items-center justify-between">
-                                        <span>{TEAM_SYNERGY_METRIC_LABELS.psychological_safety_proxy}</span>
-                                        <span className="text-slate-200">{teamSynergy.psychSafety}점</span>
-                                    </div>
-                                    <div className="w-full bg-slate-800 h-1.5 rounded-full">
-                                        <div className="bg-amber-500 h-1.5 rounded-full" style={{ width: `${teamSynergy.psychSafety}%` }}></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="mt-4 border-t border-slate-700/70 pt-4">
-                                <p className="text-[11px] uppercase tracking-wide text-slate-500 mb-2">분면 분포</p>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {dashboardQuadrantCards.map((item) => (
-                                        <div key={item.key} className={`rounded border px-3 py-2 ${item.tone}`}>
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-[11px]">{item.label}</span>
-                                                <span className="text-sm font-bold">{item.count}명</span>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* AI Insight */}
-                            <div className="mt-4 p-3 bg-indigo-900/30 border border-indigo-500/30 rounded text-xs text-indigo-200 flex gap-2">
-                                <Zap className="w-4 h-4 shrink-0" />
-                                <p>{teamSynergy.insightSummary}</p>
-                            </div>
-
-                        </div>
-                    </div>
-                </aside>
+                    <MatrixPanel
+                        people={people}
+                        selectedPersonId={selectedPerson?.id}
+                        displayMode={matrixDisplayMode}
+                        canUseAdvancedModes={canUseAdvancedDisplayMode}
+                        onDisplayModeChange={setMatrixDisplayMode}
+                        onSelectPerson={selectPerson}
+                    />
+                    <aside className="w-1/3 flex flex-col gap-6">
+                        <PersonDetailPanel
+                            person={selectedPerson}
+                            inTeam={Boolean(selectedPerson) && simulator.hasMember(selectedPerson.id)}
+                            onToggleTeam={simulator.toggleMember}
+                        />
+                        <TeamSimulatorPanel
+                            simulator={simulator}
+                            teams={adminTeams}
+                            teamsLoading={adminTeamsLoading}
+                            canManageTeams={isAdmin}
+                        />
+                    </aside>
                 </main>
             )}
 
