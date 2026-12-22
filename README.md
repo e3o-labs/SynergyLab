@@ -88,7 +88,8 @@ SynergyLab is a static React app (`demo/`) plus a Supabase project (Postgres wit
 
 ```text
 demo/                 React + Vite app (the whole UI)
-  src/lib/            Pure logic with unit tests (synergy formula, survey scoring, role preview, account flow)
+  src/lib/            Pure logic with unit tests (synergy formula, survey scoring, role preview, account flow, dashboard/admin helpers)
+  src/components/     Presentational pieces split out of the dashboard
   src/api/            Supabase REST/Auth client
 supabase/
   migrations/         GENERATED from docs/specs/*.sql: do not edit by hand

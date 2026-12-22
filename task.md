@@ -1,7 +1,12 @@
 # task
 
+## now (2026-12-16 기준, 대시보드 분해)
+- [OSS/P1] **대시보드 분해 1차(브랜치 `refactor/dashboard-split-1-2026-12-16`)** — 동작 변경 없이 순수 로직을 `demo/src/lib/`(`dashboardModel`, `adminConsoleModel`, `teamSynergyFeedback`, `downloadJson`)로, 작은 화면 조각(`ButterflyTraitRow`, `MatrixTooltip`, `AuditLogPanel`)을 `demo/src/components/`로 옮김. 4,074 → 약 3,590줄
+  - 검증: `qa:fast` 90 tests(신규 24), 로컬 스택 + 샘플 데이터로 입력·대시보드·운영 탭 브라우저 확인, 콘솔 오류 없음, `qa:rls`/`qa:admin` PASS
+  - 다음 단계(각각 PR 하나): ② 대시보드 탭(매트릭스, 상세, 팀 시뮬레이터)을 컴포넌트와 `useMatrix`/`useTeamSimulator` 훅으로 ③ 입력 탭(설문, 스킬, 관리자 보정) ④ 운영 콘솔 패널(사용자, pre-user, 팀/시너지)을 패널별 컴포넌트와 훅으로. 그다음 백엔드 없는 데모 모드(B안)
+
 ## now (2026-12-16 기준, 데모 시드)
-- [OSS/P0] **로컬 데모 시드(브랜치 `feature/local-demo-seed-2026-12-16`)** — `npm --prefix demo run local:seed-demo`로 가상의 샘플 인원 10명(이름 "(샘플)", `@sample.synergylab.local`)과 self/manager 응답, 샘플 팀 2개(균형 87점 / 쏠림 56점, 분면 편중 경고)를 로컬 스택에 넣는다. 재실행하면 초기화, `--remove`로 삭제, 로컬 URL만 허용
+- [OSS/P0] **로컬 데모 시드(PR #12, 2026-12-22 머지)** — `npm --prefix demo run local:seed-demo`로 가상의 샘플 인원 10명(이름 "(샘플)", `@sample.synergylab.local`)과 self/manager 응답, 샘플 팀 2개(균형 87점 / 쏠림 56점, 분면 편중 경고)를 로컬 스택에 넣는다. 재실행하면 초기화, `--remove`로 삭제, 로컬 URL만 허용
   - 검증: `qa:fast` 65 tests, 로컬 스택에서 2회 시드·삭제 확인, 로컬 관리자로 대시보드 확인(샘플 이름, 팀 불러오기, 리포트·경고), 샘플 데이터가 있는 상태에서 스모크 4종 PASS
   - 후속: 백엔드 없는 데모 모드(B안)는 대시보드 분해(3번) 뒤에 진행. CI(로컬 스택 스모크)에 시드 적용 단계를 넣을지 검토
 

@@ -16,7 +16,6 @@ import {
     FlaskConical,
     Settings2,
     RefreshCcw,
-    ClipboardList,
     Link2,
     Copy,
 } from 'lucide-react';
@@ -62,7 +61,55 @@ import {
     FDE_ROLE_DEFINITIONS,
     buildFdeRoleAdvisory,
 } from './lib/fdeRoleAdvisory.js';
-import { clampPercent, computeTeamSynergy, TEAM_SYNERGY_METRIC_LABELS } from './lib/teamSynergyMetrics.js';
+import { computeTeamSynergy, TEAM_SYNERGY_METRIC_LABELS } from './lib/teamSynergyMetrics.js';
+import {
+    DASHBOARD_QUADRANT_META,
+    MATRIX_DISPLAY_OPTIONS,
+    buildDashboardTeamFromMembers as buildTeamFromMemberRows,
+    buildRadarData,
+    buildStatsFromScores,
+    buildSurveyButterflyData,
+    computeSkillScore,
+    formatDateTime,
+    formatMetricValue,
+    normalizeRows,
+    normalizeSingleRow,
+    normalizeUser,
+    synergyScoreTone,
+} from './lib/dashboardModel.js';
+import {
+    ADMIN_SEARCH_FIELDS,
+    APP_ROLE_OPTIONS,
+    DASHBOARD_TEAM_DRAFT_DEFAULT,
+    DASHBOARD_TEAM_SOURCE_DEFAULT,
+    PRE_USER_STATUS_OPTIONS,
+    PUBLIC_INTAKE_STATUS_LABELS,
+    TEAM_STATUS_OPTIONS,
+    USER_STATUS_OPTIONS,
+    buildAdminPreUserDraft,
+    buildAdminTeamDraft,
+    buildAdminUserDraft,
+    dashboardTeamSourceMessage as describeDashboardTeamSource,
+    filterRowsByQuery,
+} from './lib/adminConsoleModel.js';
+import {
+    TEAM_SYNERGY_FEEDBACK_CATEGORIES,
+    TEAM_SYNERGY_FEEDBACK_LOG_LIMIT,
+    TEAM_SYNERGY_FEEDBACK_LOG_STORAGE_KEY,
+    TEAM_SYNERGY_WARNING_SEVERITY_LABELS,
+    buildFeedbackLogExport,
+    buildTeamSynergyExport,
+    buildTuningRecommendations,
+    getWarningMetricValue,
+    prependFeedbackLogEntry,
+    reportWarnings,
+    summarizeFeedbackLog,
+    summarizeWarnings,
+} from './lib/teamSynergyFeedback.js';
+import { downloadJson } from './lib/downloadJson.js';
+import AuditLogPanel from './components/AuditLogPanel.jsx';
+import ButterflyTraitRow from './components/ButterflyTraitRow.jsx';
+import MatrixTooltip from './components/MatrixTooltip.jsx';
 import {
     NEUTRAL_SURVEY_VALUE,
     normalizeTraitQuestions,
@@ -71,82 +118,9 @@ import {
     computeSurveyScore,
 } from './lib/traitSurveyQuestions.js';
 
-// --- 1. Data Shape ---
-// 실제 DB에서 가져올 데이터 구조입니다.
-
-const DEFAULT_STATS = {
-    tech: 50,
-    stability: 50,
-    innovation: 50,
-    comm: 50,
-    docs: 50,
-    speed: 50,
-};
-
-const buildStatsFromScores = (xScore, yScore) => {
-    const x = clampPercent(Number(xScore ?? 0));
-    const y = clampPercent(Number(yScore ?? 0));
-    const traitBalance = clampPercent(100 - Math.abs(y - 50) * 2);
-    return {
-        tech: x,
-        speed: clampPercent(x * 0.85 + y * 0.15),
-        comm: traitBalance,
-        docs: clampPercent(x * 0.6 + (100 - y) * 0.4),
-        stability: clampPercent((100 - y) * 0.7 + x * 0.3),
-        innovation: clampPercent(y * 0.7 + x * 0.3),
-    };
-};
-
-const normalizeUser = (row) => {
-    const x = row.x ?? row.x_score ?? 0;
-    const y = row.y ?? row.y_score ?? 0;
-    const baseStats = buildStatsFromScores(x, y);
-    return {
-        id: row.id ?? row.user_id,
-        name: row.name ?? row.profiles?.name ?? 'Unknown',
-        role: row.role ?? row.profiles?.role ?? 'Unknown',
-        x,
-        y,
-        avatar: row.avatar ?? '👤',
-        stats: row.stats ? { ...baseStats, ...row.stats } : baseStats,
-    };
-};
-
 // 기본 성향 설문 id. 마이그레이션 20260129000000_trait_survey_seed가 이 id로 설문을 만든다.
 // 다른 설문을 쓰는 설치본은 VITE_DEFAULT_SURVEY_ID로 바꾼다.
 const DEFAULT_SURVEY_ID = import.meta.env.VITE_DEFAULT_SURVEY_ID || '8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10';
-const USER_STATUS_OPTIONS = ['active', 'inactive', 'leave'];
-const APP_ROLE_OPTIONS = ['user', 'registrar', 'manager', 'admin'];
-const TEAM_STATUS_OPTIONS = ['active', 'inactive', 'archived'];
-const PRE_USER_STATUS_OPTIONS = ['draft', 'staged'];
-const PUBLIC_INTAKE_STATUS_LABELS = {
-    issued: '발급됨',
-    opened: '열람됨',
-    submitted: '제출완료',
-    expired: '만료',
-    revoked: '회수됨',
-};
-const MATRIX_DISPLAY_OPTIONS = [
-    { value: 'self_only', label: 'Self only' },
-    { value: 'weighted_mix', label: 'Weighted mix' },
-    { value: 'manager_only', label: 'Manager only' },
-];
-const TEAM_SYNERGY_WARNING_SEVERITY_LABELS = {
-    high: '높음',
-    medium: '중간',
-};
-const TEAM_SYNERGY_FEEDBACK_CATEGORIES = [
-    { value: 'threshold_adjustment', label: '임계값 조정 필요' },
-    { value: 'message_clarity', label: '문구 개선 필요' },
-    { value: 'false_positive', label: '경고 과탐지' },
-    { value: 'false_negative', label: '경고 미탐지' },
-    { value: 'good_signal', label: '경고 품질 양호' },
-];
-const TEAM_SYNERGY_FEEDBACK_LOG_STORAGE_KEY = 'synergylab.team_synergy_feedback_log.v1';
-const TEAM_SYNERGY_TUNING_LOOKBACK_COUNT = 30;
-const TEAM_SYNERGY_TUNING_MIN_SAMPLES = 8;
-const DASHBOARD_TEAM_DRAFT_DEFAULT = { name: '', purpose: '', status: 'active' };
-const DASHBOARD_TEAM_SOURCE_DEFAULT = { kind: 'simulation', teamId: '', teamName: '' };
 const FDE_PROJECT_AXIS_LABELS = {
     requirementVolatility: '요구사항 변동성',
     customerTouchFrequency: '고객/현업 접점',
@@ -171,132 +145,6 @@ const FDE_PROJECT_AXIS_DEFAULTS = {
     aiAutomationPotential: 'Medium',
     deliveryPressure: 'Medium',
 };
-const DASHBOARD_QUADRANT_META = [
-    { key: 'q1', label: '개척자', tone: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-100' },
-    { key: 'q2', label: '루키', tone: 'border-amber-500/40 bg-amber-500/10 text-amber-100' },
-    { key: 'q3', label: '수호자', tone: 'border-slate-500/40 bg-slate-500/10 text-slate-100' },
-    { key: 'q4', label: '전략가', tone: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100' },
-];
-
-const formatMetricValue = (value) => {
-    if (value === null || value === undefined) return '-';
-    const numeric = Number(value);
-    if (Number.isNaN(numeric)) return String(value);
-    return Number.isInteger(numeric) ? `${numeric}` : numeric.toFixed(2);
-};
-
-const formatDateTime = (value) => {
-    if (!value) return '-';
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('ko-KR');
-};
-
-const getWarningMetricValue = (report, metricKey) => {
-    if (!report || !metricKey) return null;
-    const scoreValue = report?.score?.[metricKey];
-    if (scoreValue !== undefined && scoreValue !== null) {
-        return scoreValue;
-    }
-    const statValue = report?.stats?.[metricKey];
-    if (statValue !== undefined && statValue !== null) {
-        return statValue;
-    }
-    return null;
-};
-
-const buildSurveyButterflyData = (questions, surveyValues) => {
-    if (!surveyValues || !Array.isArray(questions)) return [];
-    return questions.map((question, index) => {
-        const selectedValue = Number(surveyValues?.[question.id] ?? NEUTRAL_SURVEY_VALUE);
-        const leftValue = selectedValue < 3 ? (3 - selectedValue) * 50 : 0;
-        const rightValue = selectedValue > 3 ? (selectedValue - 3) * 50 : 0;
-        const tendencyLabel = selectedValue === 3
-            ? '중립'
-            : selectedValue < 3
-                ? `${question.left} 쪽`
-                : `${question.right} 쪽`;
-
-        return {
-            key: question.id,
-            title: `${index + 1}. ${question.text}`,
-            leftLabel: question.left,
-            rightLabel: question.right,
-            leftValue,
-            rightValue,
-            leftTone: 'bg-gradient-to-l from-sky-500 to-cyan-400',
-            rightTone: 'bg-gradient-to-r from-fuchsia-500 to-violet-400',
-            helper: `선택값 ${selectedValue}/5 · 현재 방향: ${tendencyLabel}`,
-        };
-    });
-};
-
-const ButterflyTraitRow = ({ item }) => {
-    const leftValue = Math.max(0, Math.min(100, Number(item?.leftValue ?? 0)));
-    const rightValue = Math.max(0, Math.min(100, Number(item?.rightValue ?? 0)));
-
-    return (
-        <div className="rounded-xl border border-slate-700 bg-slate-900/80 p-3">
-            {item.title && (
-                <p className="mb-3 text-sm font-semibold text-slate-100">{item.title}</p>
-            )}
-            <div className="flex items-center justify-between gap-3 text-xs">
-                <div>
-                    <p className="text-sky-200">{item.leftLabel}</p>
-                    <p className="mt-1 text-lg font-semibold text-white">{formatMetricValue(leftValue)}</p>
-                </div>
-                <div className="text-right">
-                    <p className="text-amber-200">{item.rightLabel}</p>
-                    <p className="mt-1 text-lg font-semibold text-white">{formatMetricValue(rightValue)}</p>
-                </div>
-            </div>
-
-            <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                <div className="h-3 rounded-full bg-slate-950 overflow-hidden flex justify-end">
-                    <div
-                        className={`h-full rounded-full ${item.leftTone}`}
-                        style={{ width: `${leftValue}%` }}
-                    />
-                </div>
-                <div className="flex flex-col items-center gap-1">
-                    <div className="h-3 w-px bg-slate-500" />
-                    <div className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] uppercase tracking-[0.22em] text-slate-400">
-                        Neutral
-                    </div>
-                    <div className="h-3 w-px bg-slate-500" />
-                </div>
-                <div className="h-3 rounded-full bg-slate-950 overflow-hidden">
-                    <div
-                        className={`h-full rounded-full ${item.rightTone}`}
-                        style={{ width: `${rightValue}%` }}
-                    />
-                </div>
-            </div>
-
-            <p className="mt-3 text-[11px] leading-5 text-slate-500">{item.helper}</p>
-        </div>
-    );
-};
-
-// --- 2. Helper Components ---
-
-// 툴팁 컴포넌트
-const CustomTooltip = ({ active, payload }) => {
-    if (active && payload && payload.length) {
-        const data = payload[0].payload;
-        return (
-            <div className="bg-slate-800 border border-slate-600 p-3 rounded shadow-xl text-white">
-                <p className="font-bold flex items-center gap-2 text-lg">{data.avatar} {data.name}</p>
-                <p className="text-sm text-slate-300">{data.role}</p>
-                <div className="mt-2 text-xs grid grid-cols-2 gap-x-4">
-                    <span className="text-indigo-400">직무 역량(X): {data.x}</span>
-                    <span className="text-emerald-400">성향 지수(Y): {data.y}</span>
-                </div>
-            </div>
-        );
-    }
-    return null;
-};
-
 // 메인 앱 컴포넌트
 export default function SynergyLabDashboard() {
     const [viewMode, setViewMode] = useState(
@@ -389,7 +237,6 @@ export default function SynergyLabDashboard() {
     const [adminAuditLogs, setAdminAuditLogs] = useState([]);
     const [adminAuditLoading, setAdminAuditLoading] = useState(false);
     const [adminAuditError, setAdminAuditError] = useState(null);
-    const [adminAuditQuery, setAdminAuditQuery] = useState('');
     const [adminPreUsers, setAdminPreUsers] = useState([]);
     const [adminPreUsersLoading, setAdminPreUsersLoading] = useState(false);
     const [adminPreUsersError, setAdminPreUsersError] = useState(null);
@@ -526,7 +373,7 @@ export default function SynergyLabDashboard() {
             if (!raw) return;
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-                setAdminTeamSynergyFeedbackLog(parsed.slice(0, 100));
+                setAdminTeamSynergyFeedbackLog(parsed.slice(0, TEAM_SYNERGY_FEEDBACK_LOG_LIMIT));
             }
         } catch {
             setAdminTeamSynergyFeedbackLog([]);
@@ -605,108 +452,20 @@ export default function SynergyLabDashboard() {
         return people.find((p) => p.id === selectedUser.id) ?? selectedUser;
     }, [people, selectedUser]);
 
-    const normalizeRows = (res) => {
-        if (Array.isArray(res?.data)) return res.data;
-        return Array.isArray(res) ? res : [];
-    };
-    const normalizeSingleRow = (res) => {
-        if (Array.isArray(res?.data)) return res.data[0] ?? null;
-        if (Array.isArray(res)) return res[0] ?? null;
-        return res && typeof res === 'object' ? res : null;
-    };
+    const buildDashboardTeamFromMembers = (rows) => buildTeamFromMemberRows(rows, people);
 
-    const buildAdminUserDraft = (row) => ({
-        name: row?.name ?? '',
-        role: row?.role ?? '',
-        team: row?.team ?? '',
-        job_family: row?.job_family ?? '',
-        level: row?.level ?? '',
-        status: USER_STATUS_OPTIONS.includes(row?.status) ? row.status : 'active',
-        app_role: APP_ROLE_OPTIONS.includes(row?.app_role) ? row.app_role : 'user',
-    });
-
-    const buildAdminTeamDraft = (row) => ({
-        name: row?.name ?? '',
-        purpose: row?.purpose ?? '',
-        status: TEAM_STATUS_OPTIONS.includes(row?.status) ? row.status : 'active',
-    });
-
-    const buildDashboardTeamFromMembers = (rows) => normalizeRows(rows).map((row) => {
-        const sourceId = row.user_id ?? row.id;
-        const matched = people.find((person) => person.id === sourceId);
-        if (matched) {
-            return matched;
-        }
-        return normalizeUser({
-            id: sourceId,
-            name: row.profiles?.name ?? row.name ?? 'Unknown',
-            role: row.profiles?.role ?? row.role ?? 'Unknown',
-            x: row.x ?? row.x_score ?? 0,
-            y: row.y ?? row.y_score ?? 0,
-            avatar: row.avatar ?? '👤',
-        });
-    });
-
-    const buildAdminPreUserDraft = (row) => ({
-        display_name: row?.display_name ?? '',
-        email: row?.email ?? '',
-        phone: row?.phone ?? '',
-        external_ref: row?.external_ref ?? '',
-        organization: row?.organization ?? '',
-        status: PRE_USER_STATUS_OPTIONS.includes(row?.status) ? row.status : 'staged',
-    });
-
-    const filteredAdminUsers = useMemo(() => {
-        const query = adminUserQuery.trim().toLowerCase();
-        if (!query) return adminUsers;
-        return adminUsers.filter((row) => {
-            const haystacks = [
-                row.name,
-                row.role,
-                row.team,
-                row.app_role,
-                row.id,
-            ]
-                .filter(Boolean)
-                .map((value) => String(value).toLowerCase());
-            return haystacks.some((value) => value.includes(query));
-        });
-    }, [adminUsers, adminUserQuery]);
-
-    const filteredAdminTeams = useMemo(() => {
-        const query = adminTeamQuery.trim().toLowerCase();
-        if (!query) return adminTeams;
-        return adminTeams.filter((row) => {
-            const haystacks = [
-                row.name,
-                row.status,
-                row.purpose,
-                row.id,
-            ]
-                .filter(Boolean)
-                .map((value) => String(value).toLowerCase());
-            return haystacks.some((value) => value.includes(query));
-        });
-    }, [adminTeams, adminTeamQuery]);
-
-    const filteredAdminPreUsers = useMemo(() => {
-        const query = adminPreUserQuery.trim().toLowerCase();
-        if (!query) return adminPreUsers;
-        return adminPreUsers.filter((row) => {
-            const haystacks = [
-                row.display_name,
-                row.email,
-                row.phone,
-                row.external_ref,
-                row.organization,
-                row.status,
-                row.id,
-            ]
-                .filter(Boolean)
-                .map((value) => String(value).toLowerCase());
-            return haystacks.some((value) => value.includes(query));
-        });
-    }, [adminPreUsers, adminPreUserQuery]);
+    const filteredAdminUsers = useMemo(
+        () => filterRowsByQuery(adminUsers, adminUserQuery, ADMIN_SEARCH_FIELDS.users),
+        [adminUsers, adminUserQuery]
+    );
+    const filteredAdminTeams = useMemo(
+        () => filterRowsByQuery(adminTeams, adminTeamQuery, ADMIN_SEARCH_FIELDS.teams),
+        [adminTeams, adminTeamQuery]
+    );
+    const filteredAdminPreUsers = useMemo(
+        () => filterRowsByQuery(adminPreUsers, adminPreUserQuery, ADMIN_SEARCH_FIELDS.preUsers),
+        [adminPreUsers, adminPreUserQuery]
+    );
 
     const selectedAdminTeam = useMemo(
         () => adminTeams.find((row) => row.id === adminSelectedTeamId) ?? null,
@@ -731,29 +490,10 @@ export default function SynergyLabDashboard() {
     const activeIssuedInvite = useMemo(() => (
         adminPreUserIssuedInvite?.preUserId === adminSelectedPreUserId ? adminPreUserIssuedInvite : null
     ), [adminPreUserIssuedInvite, adminSelectedPreUserId]);
-    const dashboardTeamSourceMessage = useMemo(() => {
-        if (dashboardTeamSource.kind === 'operations' && dashboardTeamSource.teamName) {
-            return `운영 팀 "${dashboardTeamSource.teamName}"에서 불러온 복사본입니다. 저장 전까지 실제 팀은 바뀌지 않습니다.`;
-        }
-        return '현재 조합은 대시보드 임시 시뮬레이션입니다. 저장 전까지 실제 운영 팀은 바뀌지 않습니다.';
-    }, [dashboardTeamSource]);
-
-    const filteredAdminAuditLogs = useMemo(() => {
-        const query = adminAuditQuery.trim().toLowerCase();
-        if (!query) return adminAuditLogs;
-        return adminAuditLogs.filter((log) => {
-            const haystacks = [
-                log.action,
-                log.target_type,
-                log.target_id,
-                log.reason,
-                log.actor_id,
-            ]
-                .filter(Boolean)
-                .map((value) => String(value).toLowerCase());
-            return haystacks.some((value) => value.includes(query));
-        });
-    }, [adminAuditLogs, adminAuditQuery]);
+    const dashboardTeamSourceMessage = useMemo(
+        () => describeDashboardTeamSource(dashboardTeamSource),
+        [dashboardTeamSource]
+    );
 
     const loadAdminUsers = async () => {
         if (!isAdmin) return;
@@ -1271,7 +1011,7 @@ export default function SynergyLabDashboard() {
 
     const appendAdminTeamSynergyFeedbackLog = (entry) => {
         if (!entry || typeof entry !== 'object') return;
-        setAdminTeamSynergyFeedbackLog((prev) => [entry, ...prev].slice(0, 100));
+        setAdminTeamSynergyFeedbackLog((prev) => prependFeedbackLogEntry(prev, entry));
     };
 
     const recomputeAdminTeamSynergy = async () => {
@@ -1313,78 +1053,20 @@ export default function SynergyLabDashboard() {
             setAdminTeamSynergyStatus({ type: 'error', message: '내보낼 팀 시너지 리포트가 없습니다.' });
             return;
         }
-        const warnings = Array.isArray(adminTeamSynergyReport?.warnings)
-            ? adminTeamSynergyReport.warnings
-            : [];
-        const warningSummary = warnings.reduce(
-            (acc, warning) => {
-                if (warning?.severity === 'high') acc.high += 1;
-                if (warning?.severity === 'medium') acc.medium += 1;
-                return acc;
-            },
-            { high: 0, medium: 0 }
-        );
-        const feedbackNote = adminTeamSynergyFeedbackNote.trim();
-        const feedbackCategory = TEAM_SYNERGY_FEEDBACK_CATEGORIES.some((item) => item.value === adminTeamSynergyFeedbackCategory)
-            ? adminTeamSynergyFeedbackCategory
-            : 'threshold_adjustment';
-        const nowIso = new Date().toISOString();
-        const reportVersionToken = String(adminTeamSynergyReport?.report_version || 'v1')
-            .replace(/[^0-9a-zA-Z._-]/g, '_');
-        const exportPayload = {
-            export_version: 'team_synergy_export_v1',
-            exported_at: nowIso,
-            team: {
-                team_id: selectedAdminTeam?.id ?? adminSelectedTeamId ?? null,
-                team_name: selectedAdminTeam?.name ?? null,
-                member_count: adminTeamSynergyReport?.team?.member_count ?? null,
-            },
-            summary: {
-                score_total: adminTeamSynergyReport?.score?.score_total ?? null,
-                warning_total: warnings.length,
-                warning_high: warningSummary.high,
-                warning_medium: warningSummary.medium,
-            },
-            operator_feedback: {
-                category: feedbackCategory,
-                note: feedbackNote || null,
-                recorded_at: nowIso,
-                recorded_by: authUser?.id ?? null,
-            },
+        const { payload, logEntry, fileName, warningTotal } = buildTeamSynergyExport({
             report: adminTeamSynergyReport,
-        };
-        appendAdminTeamSynergyFeedbackLog({
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-            recorded_at: nowIso,
-            team_id: selectedAdminTeam?.id ?? adminSelectedTeamId ?? null,
-            team_name: selectedAdminTeam?.name ?? null,
-            report_version: adminTeamSynergyReport?.report_version ?? 'v1',
-            score_total: adminTeamSynergyReport?.score?.score_total ?? null,
-            warning_total: warnings.length,
-            warning_high: warningSummary.high,
-            warning_medium: warningSummary.medium,
-            category: feedbackCategory,
-            note: feedbackNote || null,
-            actor_id: authUser?.id ?? null,
+            teamId: selectedAdminTeam?.id ?? adminSelectedTeamId ?? null,
+            teamName: selectedAdminTeam?.name ?? null,
+            category: adminTeamSynergyFeedbackCategory,
+            note: adminTeamSynergyFeedbackNote,
+            actorId: authUser?.id ?? null,
+            entryId: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         });
-        const reportJson = JSON.stringify(exportPayload, null, 2);
-        const blob = new Blob([reportJson], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        const dateToken = new Date().toISOString().slice(0, 10);
-        const rawTeamToken = selectedAdminTeam?.name
-            ? selectedAdminTeam.name.replace(/\s+/g, '-').toLowerCase()
-            : (adminSelectedTeamId || 'team');
-        const teamToken = rawTeamToken.replace(/[^a-z0-9-_]/g, '') || 'team';
-        anchor.href = url;
-        anchor.download = `team-synergy-report-${reportVersionToken}-${teamToken}-${dateToken}.json`;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        URL.revokeObjectURL(url);
+        appendAdminTeamSynergyFeedbackLog(logEntry);
+        downloadJson(fileName, payload);
         setAdminTeamSynergyStatus({
             type: 'success',
-            message: `팀 시너지 리포트 JSON(v1 export)을 내보냈습니다. (경고 ${warnings.length}건)`,
+            message: `팀 시너지 리포트 JSON(v1 export)을 내보냈습니다. (경고 ${warningTotal}건)`,
         });
     };
 
@@ -1394,22 +1076,8 @@ export default function SynergyLabDashboard() {
             setAdminTeamSynergyStatus({ type: 'error', message: '내보낼 운영 피드백 로그가 없습니다.' });
             return;
         }
-        const payload = {
-            export_version: 'team_synergy_feedback_log_v1',
-            exported_at: new Date().toISOString(),
-            count: adminTeamSynergyFeedbackLog.length,
-            feedback_log: adminTeamSynergyFeedbackLog,
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        const dateToken = new Date().toISOString().slice(0, 10);
-        anchor.href = url;
-        anchor.download = `team-synergy-feedback-log-${dateToken}.json`;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        URL.revokeObjectURL(url);
+        const { payload, fileName } = buildFeedbackLogExport(adminTeamSynergyFeedbackLog);
+        downloadJson(fileName, payload);
         setAdminTeamSynergyStatus({ type: 'success', message: '운영 피드백 로그 JSON을 내보냈습니다.' });
     };
 
@@ -1717,11 +1385,7 @@ export default function SynergyLabDashboard() {
         count: team.length,
     };
 
-    const synergyTone = teamSynergy.scoreTotal >= 70
-        ? 'text-emerald-400'
-        : teamSynergy.scoreTotal >= 40
-            ? 'text-amber-400'
-            : 'text-rose-400';
+    const synergyTone = synergyScoreTone(teamSynergy.scoreTotal);
     const dashboardQuadrantCards = useMemo(
         () => DASHBOARD_QUADRANT_META.map((item) => ({
             ...item,
@@ -1733,98 +1397,21 @@ export default function SynergyLabDashboard() {
     const adminTeamReportScore = adminTeamSynergyReport?.score ?? {};
     const adminTeamReportQuadrant = adminTeamSynergyReport?.quadrant_distribution ?? {};
     const adminTeamReportWarnings = useMemo(
-        () => (Array.isArray(adminTeamSynergyReport?.warnings) ? adminTeamSynergyReport.warnings : []),
+        () => reportWarnings(adminTeamSynergyReport),
         [adminTeamSynergyReport]
     );
     const adminTeamWarningSummary = useMemo(
-        () => adminTeamReportWarnings.reduce(
-            (acc, warning) => {
-                if (warning?.severity === 'high') acc.high += 1;
-                if (warning?.severity === 'medium') acc.medium += 1;
-                return acc;
-            },
-            { high: 0, medium: 0 }
-        ),
+        () => summarizeWarnings(adminTeamReportWarnings),
         [adminTeamReportWarnings]
     );
-    const adminTeamFeedbackSummary = useMemo(() => {
-        const recent = Array.isArray(adminTeamSynergyFeedbackLog)
-            ? adminTeamSynergyFeedbackLog.slice(0, TEAM_SYNERGY_TUNING_LOOKBACK_COUNT)
-            : [];
-        const counts = TEAM_SYNERGY_FEEDBACK_CATEGORIES.reduce(
-            (acc, item) => ({ ...acc, [item.value]: 0 }),
-            {}
-        );
-        let scoreTotalSum = 0;
-        let scoreTotalCount = 0;
-        recent.forEach((entry) => {
-            const category = entry?.category;
-            if (category && Object.prototype.hasOwnProperty.call(counts, category)) {
-                counts[category] += 1;
-            }
-            const numericScore = Number(entry?.score_total);
-            if (!Number.isNaN(numericScore)) {
-                scoreTotalSum += numericScore;
-                scoreTotalCount += 1;
-            }
-        });
-        return {
-            recentCount: recent.length,
-            counts,
-            avgScoreTotal: scoreTotalCount > 0 ? Number((scoreTotalSum / scoreTotalCount).toFixed(1)) : null,
-        };
-    }, [adminTeamSynergyFeedbackLog]);
-    const adminTeamTuningRecommendations = useMemo(() => {
-        const recentCount = adminTeamFeedbackSummary.recentCount;
-        const counts = adminTeamFeedbackSummary.counts;
-        const avgScore = adminTeamFeedbackSummary.avgScoreTotal;
-        if (recentCount < TEAM_SYNERGY_TUNING_MIN_SAMPLES) {
-            return [
-                {
-                    level: 'info',
-                    message: `표본이 ${recentCount}건입니다. ${TEAM_SYNERGY_TUNING_MIN_SAMPLES}건 이상 누적 후 임계값 조정을 검토하세요.`,
-                },
-            ];
-        }
-
-        const ratio = (value) => value / recentCount;
-        const recommendations = [];
-
-        if (ratio(counts.threshold_adjustment) >= 0.35) {
-            recommendations.push({
-                level: 'high',
-                message: '임계값 조정 요청이 높습니다(35%+). W_BALANCE_LOW/W_SCORE_TOTAL_LOW 기준 상향 또는 하향을 v1.2 후보로 등록하세요.',
-            });
-        }
-        if (ratio(counts.message_clarity) >= 0.25) {
-            recommendations.push({
-                level: 'medium',
-                message: '문구 개선 요청이 누적되었습니다(25%+). 경고 메시지와 suggested_action 문구를 우선 정제하세요.',
-            });
-        }
-        if (counts.false_positive >= 3 && avgScore !== null && avgScore >= 60) {
-            recommendations.push({
-                level: 'medium',
-                message: '고득점 팀에서 과탐지 피드백이 반복됩니다. 경고 임계값 완화 후보를 검토하세요.',
-            });
-        }
-        if (counts.false_negative >= 3 && avgScore !== null && avgScore <= 50) {
-            recommendations.push({
-                level: 'medium',
-                message: '저득점 팀에서 미탐지 피드백이 반복됩니다. 경고 임계값 강화 후보를 검토하세요.',
-            });
-        }
-
-        if (recommendations.length === 0) {
-            return [
-                {
-                    level: 'good',
-                    message: '최근 피드백 기준으로 즉시 조정 필요 신호는 크지 않습니다. 현재 기준을 유지하고 로그를 계속 누적하세요.',
-                },
-            ];
-        }
-        return recommendations;
-    }, [adminTeamFeedbackSummary]);
+    const adminTeamFeedbackSummary = useMemo(
+        () => summarizeFeedbackLog(adminTeamSynergyFeedbackLog),
+        [adminTeamSynergyFeedbackLog]
+    );
+    const adminTeamTuningRecommendations = useMemo(
+        () => buildTuningRecommendations(adminTeamFeedbackSummary),
+        [adminTeamFeedbackSummary]
+    );
     const adminTeamReportGeneratedAt = adminTeamSynergyReport?.generated_at
         ? new Date(adminTeamSynergyReport.generated_at).toLocaleString('ko-KR')
         : '-';
@@ -1834,12 +1421,7 @@ export default function SynergyLabDashboard() {
         [surveyQuestions, surveyValues]
     );
 
-    const skillScore = useMemo(() => {
-        if (skillItems.length === 0) return 0;
-        const avg = skillItems.reduce((acc, cur) => acc + Number(cur.proficiency || 0), 0) / skillItems.length;
-        const normalized = ((avg - 1) / 9) * 100;
-        return Math.round(Math.min(100, Math.max(0, normalized)));
-    }, [skillItems]);
+    const skillScore = useMemo(() => computeSkillScore(skillItems), [skillItems]);
 
     const handleSignIn = async () => {
         if (!supabase) return;
@@ -2069,14 +1651,7 @@ export default function SynergyLabDashboard() {
     );
     const hasSubmittedSelfResult = Boolean(submittedSurveyResult || submittedSkillResult);
 
-    const radarData = activeSelectedUser ? [
-        { subject: '기술력', A: activeSelectedUser.stats.tech, fullMark: 100 },
-        { subject: '속도', A: activeSelectedUser.stats.speed, fullMark: 100 },
-        { subject: '소통', A: activeSelectedUser.stats.comm, fullMark: 100 },
-        { subject: '문서화', A: activeSelectedUser.stats.docs, fullMark: 100 },
-        { subject: '안정성', A: activeSelectedUser.stats.stability, fullMark: 100 },
-        { subject: '혁신성', A: activeSelectedUser.stats.innovation, fullMark: 100 },
-    ] : [];
+    const radarData = buildRadarData(activeSelectedUser);
 
     if (!isConfigured) {
         return (
@@ -2215,7 +1790,7 @@ VITE_SUPABASE_ANON_KEY=
                                     tickLine={false}
                                     label={{ value: 'Guardian ──── Work Trait ──── Explorer', angle: -90, position: 'left', fill: '#94a3b8' }}
                                 />
-                                <Tooltip content={<CustomTooltip />} cursor={{ strokeDasharray: '3 3' }} />
+                                <Tooltip content={<MatrixTooltip />} cursor={{ strokeDasharray: '3 3' }} />
 
                                 {/* Quadrant Backgrounds */}
                                 <ReferenceArea x1={50} x2={100} y1={50} y2={100} fill="#6366f1" fillOpacity={0.1} stroke="none" />
@@ -3997,74 +3572,12 @@ VITE_SUPABASE_ANON_KEY=
                                 </div>
                             </section>
 
-                            <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                                <div className="flex items-center justify-between mb-4">
-                                    <h2 className="font-bold text-lg flex items-center gap-2">
-                                        <ClipboardList className="w-5 h-5 text-indigo-300" /> 감사 로그
-                                    </h2>
-                                    <button
-                                        onClick={loadAdminAudit}
-                                        disabled={adminAuditLoading}
-                                        className="px-3 py-1.5 text-xs rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
-                                    >
-                                        <RefreshCcw size={14} /> 새로고침
-                                    </button>
-                                </div>
-                                {adminAuditError && (
-                                    <p className="text-xs text-rose-300 mb-3">감사 로그 조회 실패: {adminAuditError}</p>
-                                )}
-                                <label className="block mb-3">
-                                    <input
-                                        value={adminAuditQuery}
-                                        onChange={(e) => setAdminAuditQuery(e.target.value)}
-                                        className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs"
-                                        placeholder="감사 로그 검색 (action/target/reason/actor)"
-                                    />
-                                </label>
-                                <div className="overflow-x-auto border border-slate-700 rounded-lg">
-                                    <table className="w-full text-xs">
-                                        <thead className="bg-slate-900 text-slate-300">
-                                            <tr>
-                                                <th className="text-left px-3 py-2">시각</th>
-                                                <th className="text-left px-3 py-2">액션</th>
-                                                <th className="text-left px-3 py-2">대상</th>
-                                                <th className="text-left px-3 py-2">사유</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {adminAuditLoading ? (
-                                                <tr>
-                                                    <td colSpan="4" className="px-3 py-3 text-slate-400">불러오는 중...</td>
-                                                </tr>
-                                            ) : adminAuditLogs.length === 0 ? (
-                                                <tr>
-                                                    <td colSpan="4" className="px-3 py-3 text-slate-400">로그가 없습니다.</td>
-                                                </tr>
-                                            ) : filteredAdminAuditLogs.length === 0 ? (
-                                                <tr>
-                                                    <td colSpan="4" className="px-3 py-3 text-slate-400">검색 결과가 없습니다.</td>
-                                                </tr>
-                                            ) : (
-                                                filteredAdminAuditLogs.map((log) => (
-                                                    <tr key={log.id} className="border-t border-slate-700">
-                                                        <td className="px-3 py-2 text-slate-300">
-                                                            {new Date(log.created_at).toLocaleString('ko-KR')}
-                                                        </td>
-                                                        <td className="px-3 py-2">
-                                                            <span className="px-2 py-0.5 rounded bg-slate-700 text-slate-100">{log.action}</span>
-                                                        </td>
-                                                        <td className="px-3 py-2 text-slate-300">
-                                                            {log.target_type}:{' '}
-                                                            <span className="text-slate-400">{log.target_id}</span>
-                                                        </td>
-                                                        <td className="px-3 py-2 text-slate-300">{log.reason || '-'}</td>
-                                                    </tr>
-                                                ))
-                                            )}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </section>
+                            <AuditLogPanel
+                                logs={adminAuditLogs}
+                                loading={adminAuditLoading}
+                                error={adminAuditError}
+                                onReload={loadAdminAudit}
+                            />
                         </>
                     )}
                 </main>
