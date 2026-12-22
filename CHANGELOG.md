@@ -8,7 +8,7 @@
     - `teamSynergyFeedback.js`: warning summary, operator feedback log, v1.2 tuning hints, and the report/feedback-log JSON export payloads and file names.
   - The browser download is now `lib/downloadJson.js`.
   - `ButterflyTraitRow`, `MatrixTooltip` and `AuditLogPanel` (which now owns its own search state) moved to `demo/src/components/`.
-  - Unit tests: 85 (24 new).
+  - Unit tests: 90 (24 new).
 - Verified on a local stack with `local:seed-demo` data, signed in as the local admin:
   - **Input tab:** survey and skill submit, butterfly rows, skill score.
   - **Dashboard:** matrix tooltip, radar axes, loading a sample team (source message, score 56 in amber, quadrant warning).
