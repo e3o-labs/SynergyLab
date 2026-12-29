@@ -5,7 +5,7 @@ import { normalizeRows, normalizeUser } from '../lib/dashboardModel.js';
 import { applyScores, upsertPerson } from '../lib/teamSimulator.js';
 
 // People on the synergy matrix: loading, display mode and the selected person.
-export function useMatrix({ isConfigured, authRole }) {
+export function useMatrix({ isConfigured, authRole, userId }) {
     const [people, setPeople] = useState([]);
     const [selected, setSelected] = useState(null);
     const [status, setStatus] = useState({ error: null, loading: false });
@@ -13,6 +13,15 @@ export function useMatrix({ isConfigured, authRole }) {
     // mix. normalizeMatrixDisplayMode keeps every other role on self_only.
     const [requestedMode, setDisplayMode] = useState(null);
     const displayMode = normalizeMatrixDisplayMode(requestedMode ?? 'weighted_mix', authRole ?? 'user');
+
+    // Another account (or nobody) must not see what the last one had on screen.
+    const [ownerId, setOwnerId] = useState(userId);
+    if (ownerId !== userId) {
+        setOwnerId(userId);
+        setPeople([]);
+        setSelected(null);
+        setDisplayMode(null);
+    }
 
     useEffect(() => {
         if (!isConfigured) return;
@@ -37,7 +46,7 @@ export function useMatrix({ isConfigured, authRole }) {
         return () => {
             cancelled = true;
         };
-    }, [authRole, displayMode, isConfigured]);
+    }, [authRole, displayMode, isConfigured, userId]);
 
     // Prefer the live matrix row so score changes show in the detail panel.
     const selectedPerson = useMemo(() => {

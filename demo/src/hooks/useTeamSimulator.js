@@ -26,7 +26,7 @@ import {
 // The dashboard's team sandbox. Adding, removing and loading only change local
 // state; `saveTeam` is the one call that writes to a real team (admins only,
 // and RLS enforces the same on the server).
-export function useTeamSimulator({ isAdmin, people, teams, onSelectPerson, onTeamSaved }) {
+export function useTeamSimulator({ userId, isAdmin, people, teams, onSelectPerson, onTeamSaved }) {
     const [team, setTeam] = useState([]);
     const [selectedTeamId, setSelectedTeamId] = useState('');
     const [draft, setDraft] = useState({ ...DASHBOARD_TEAM_DRAFT_DEFAULT });
@@ -44,6 +44,13 @@ export function useTeamSimulator({ isAdmin, people, teams, onSelectPerson, onTea
         setSource({ ...DASHBOARD_TEAM_SOURCE_DEFAULT });
         setStatus(null);
     };
+
+    // Another account (or nobody) must not see the last one's composition.
+    const [ownerId, setOwnerId] = useState(userId);
+    if (ownerId !== userId) {
+        setOwnerId(userId);
+        reset();
+    }
 
     const selectTeam = (teamId) => {
         const teamRow = findTeam(teamId);

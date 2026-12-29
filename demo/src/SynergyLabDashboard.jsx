@@ -379,7 +379,7 @@ export default function SynergyLabDashboard() {
         savePerson,
         updatePersonProfile,
         updatePersonScores,
-    } = useMatrix({ isConfigured, authRole });
+    } = useMatrix({ isConfigured, authRole, userId: authUser?.id });
 
     const filteredAdminUsers = useMemo(
         () => filterRowsByQuery(adminUsers, adminUserQuery, ADMIN_SEARCH_FIELDS.users),
@@ -1141,6 +1141,7 @@ export default function SynergyLabDashboard() {
     };
 
     const simulator = useTeamSimulator({
+        userId: authUser?.id,
         isAdmin,
         people,
         teams: adminTeams,
