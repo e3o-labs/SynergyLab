@@ -15,7 +15,7 @@
     "test:trait-questions": "node --test src/lib/traitSurveyQuestions.test.mjs",
     "test:account-access": "node --test src/lib/accountAccess.test.mjs",
     "test:tuning-compare": "node --test ../scripts/ops/compare-team-synergy-tuning-windows.test.mjs",
-    "test:unit": "node --test src/lib/dashboardModel.test.mjs src/lib/adminConsoleModel.test.mjs src/lib/teamSynergyFeedback.test.mjs src/lib/fdeRoleAdvisory.test.mjs src/lib/teamSynergyMetrics.test.mjs src/lib/traitSurveyQuestions.test.mjs src/lib/accountAccess.test.mjs ../scripts/ops/summarize-fde-review-gate.test.mjs ../scripts/ops/compare-team-synergy-tuning-windows.test.mjs ../scripts/ops/simulate-team-synergy-thresholds.test.mjs ../scripts/ops/aggregate-ai-prereview.test.mjs ../scripts/ops/local-setup.test.mjs ../scripts/ops/seed-local-demo.test.mjs",
+    "test:unit": "node --test src/lib/dashboardModel.test.mjs src/lib/adminConsoleModel.test.mjs src/lib/teamSynergyFeedback.test.mjs src/lib/teamSimulator.test.mjs src/lib/fdeRoleAdvisory.test.mjs src/lib/teamSynergyMetrics.test.mjs src/lib/traitSurveyQuestions.test.mjs src/lib/accountAccess.test.mjs ../scripts/ops/summarize-fde-review-gate.test.mjs ../scripts/ops/compare-team-synergy-tuning-windows.test.mjs ../scripts/ops/simulate-team-synergy-thresholds.test.mjs ../scripts/ops/aggregate-ai-prereview.test.mjs ../scripts/ops/local-setup.test.mjs ../scripts/ops/seed-local-demo.test.mjs",
     "qa:fast": "npm run test:unit && npm run check:migrations && npm run lint && npm run build",
     "qa:ensure-db": "node ../scripts/smoke/ensure-pre-user-schema.mjs",
     "qa:ensure-preuser": "npm run qa:ensure-db",

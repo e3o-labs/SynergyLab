@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 2026-12-22 (dashboard split, part 2)
+- Moved the dashboard tab out of `demo/src/SynergyLabDashboard.jsx` (3,587 → ~2,960 lines):
+  - **Components** (`demo/src/components/`): `MatrixPanel`, `PersonDetailPanel`, `TeamSimulatorPanel` and `TeamSynergySummary`. The markup is unchanged.
+  - **Hooks** (new `demo/src/hooks/`): `useMatrix` owns the people list, display mode and selected person. `useTeamSimulator` owns the team sandbox and its load/save calls.
+  - **Pure logic** (`demo/src/lib/teamSimulator.js`): score updates, save validation, and the plan of which members a save adds, keeps or deactivates. Unit tests: 97 (7 new).
+- Fixed: signing out, or signing in as someone else in the same tab, now clears the simulated team, the selected person, the people list and the chosen display mode. Before, the next person to sign in still saw the previous user's team members by name.
+- Verified in the browser on a local stack with `local:seed-demo` data:
+  - **As admin:** the three display modes, picking people on the matrix, loading a sample team (56), adding/removing members, the save validation messages, creating and updating a real team (checked in the database: the removed member was deactivated), a score override, a skill submit, and a profile edit showing up in the detail panel.
+  - **As a regular user:** self-only mode and no team management.
+  - **Account change:** nothing left on screen after sign-out, after signing in as a regular user, or after switching from admin to manager without signing out.
+  - No console errors; `qa:rls`/`qa:admin` pass.
+
 ## 2026-12-16 (dashboard split, part 1)
 - First step in breaking up `demo/src/SynergyLabDashboard.jsx` (4,074 → ~3,590 lines). No behavior change is intended.
   - The pure logic moved to `demo/src/lib/` with unit tests:
