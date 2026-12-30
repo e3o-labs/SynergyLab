@@ -107,6 +107,9 @@
 - `docs/reviews/fde-project-classification-review-v1-2026-05-18.csv`
 - `docs/reviews/fde-project-classification-summary-v1-2026-05-18.md`
 
+## Status (2026-12-30, 대시보드 분해 3차)
+- OSS/코드 구조: 입력 탭과 로그인 상태를 컴포넌트 5개와 훅 3개(`useAuthSession`, `useSelfAssessment`, `useMatrixReview`)로 분리했다. `SynergyLabDashboard.jsx`는 약 2,320줄이다. 로그아웃·계정 전환 시 입력 탭의 이전 사용자 입력과 제출 결과도 비운다. 다음은 운영 콘솔 패널이다.
+
 ## Status (2026-12-22, 대시보드 분해 2차)
 - OSS/코드 구조: 대시보드 탭(매트릭스, 상세, 팀 시뮬레이터)을 컴포넌트 4개와 훅 2개(`useMatrix`, `useTeamSimulator`)로 분리했다. `SynergyLabDashboard.jsx`는 3,587줄에서 약 2,960줄로 줄었다. 로그아웃·계정 전환 시 이전 사용자의 팀 구성이 화면에 남던 문제도 고쳤다. 다음은 입력 탭, 그다음 운영 콘솔 패널이다.
 

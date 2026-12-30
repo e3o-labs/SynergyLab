@@ -8,18 +8,9 @@ import {
     Link2,
     Copy,
 } from 'lucide-react';
-import { AccountAccessRequestCard, SetPasswordPanel, SignupAllowlistPanel } from './AccountAccess.jsx';
-import { INITIAL_AUTH_LINK, INITIAL_PENDING_PASSWORD_SETUP, authLinkStorage } from './lib/authLinkCapture.js';
-import { clearPendingPasswordSetup } from './lib/accountAccess.js';
+import { SignupAllowlistPanel } from './AccountAccess.jsx';
+import { INITIAL_AUTH_LINK, INITIAL_PENDING_PASSWORD_SETUP } from './lib/authLinkCapture.js';
 import {
-    getTraitSurveyQuestions,
-    postSurveyResponses,
-    postSkills,
-    getMatrixScore,
-    upsertMatrixScores,
-    getProfile,
-    postMatrixOverride,
-    postMatrixApprove,
     getProfiles,
     updateProfile,
     getTeams,
@@ -42,7 +33,6 @@ import {
     getPreUserPublicSubmissionDetail,
     buildPublicIntakeUrl,
 } from './api/apiClient.js';
-import { supabase } from './api/supabaseClient.js';
 import {
     AXIS_LEVELS,
     FDE_ROLE_DEFINITIONS,
@@ -50,13 +40,10 @@ import {
 } from './lib/fdeRoleAdvisory.js';
 import { TEAM_SYNERGY_METRIC_LABELS } from './lib/teamSynergyMetrics.js';
 import {
-    buildSurveyButterflyData,
-    computeSkillScore,
     formatDateTime,
     formatMetricValue,
     normalizeRows,
     normalizeSingleRow,
-    normalizeUser,
 } from './lib/dashboardModel.js';
 import {
     ADMIN_SEARCH_FIELDS,
@@ -86,23 +73,20 @@ import {
 } from './lib/teamSynergyFeedback.js';
 import { downloadJson } from './lib/downloadJson.js';
 import AuditLogPanel from './components/AuditLogPanel.jsx';
-import ButterflyTraitRow from './components/ButterflyTraitRow.jsx';
 import MatrixPanel from './components/MatrixPanel.jsx';
+import MatrixReviewPanel from './components/MatrixReviewPanel.jsx';
 import PersonDetailPanel from './components/PersonDetailPanel.jsx';
+import SessionPanel from './components/SessionPanel.jsx';
+import SkillForm from './components/SkillForm.jsx';
+import SubmittedTrendPanel from './components/SubmittedTrendPanel.jsx';
+import SurveyForm from './components/SurveyForm.jsx';
 import TeamSimulatorPanel from './components/TeamSimulatorPanel.jsx';
+import { useAuthSession } from './hooks/useAuthSession.js';
 import { useMatrix } from './hooks/useMatrix.js';
+import { useMatrixReview } from './hooks/useMatrixReview.js';
+import { useSelfAssessment } from './hooks/useSelfAssessment.js';
 import { useTeamSimulator } from './hooks/useTeamSimulator.js';
-import {
-    NEUTRAL_SURVEY_VALUE,
-    normalizeTraitQuestions,
-    buildInitialSurveyValues,
-    buildSurveyResponses,
-    computeSurveyScore,
-} from './lib/traitSurveyQuestions.js';
 
-// 기본 성향 설문 id. 마이그레이션 20260129000000_trait_survey_seed가 이 id로 설문을 만든다.
-// 다른 설문을 쓰는 설치본은 VITE_DEFAULT_SURVEY_ID로 바꾼다.
-const DEFAULT_SURVEY_ID = import.meta.env.VITE_DEFAULT_SURVEY_ID || '8c2a2d7e-6c8b-4f4a-9e68-3f3c0d2b7a10';
 const FDE_PROJECT_AXIS_LABELS = {
     requirementVolatility: '요구사항 변동성',
     customerTouchFrequency: '고객/현업 접점',
@@ -132,33 +116,8 @@ export default function SynergyLabDashboard() {
     const [viewMode, setViewMode] = useState(
         INITIAL_PENDING_PASSWORD_SETUP || INITIAL_AUTH_LINK.hasError ? 'input' : 'dashboard'
     );
-    // 인증 메일 링크로 들어와 아직 비밀번호를 저장하지 않은 상태(새로고침해도 유지, 로그아웃/저장 시 해제)
-    const [passwordSetupPending, setPasswordSetupPending] = useState(INITIAL_PENDING_PASSWORD_SETUP);
-    const [surveyId, setSurveyId] = useState(DEFAULT_SURVEY_ID);
-    const [userId, setUserId] = useState('');
-    const [surveyQuestions, setSurveyQuestions] = useState([]);
-    const [surveyQuestionsLoading, setSurveyQuestionsLoading] = useState(false);
-    const [surveyQuestionsError, setSurveyQuestionsError] = useState(null);
-    const [surveyValues, setSurveyValues] = useState({});
-    const [surveyStatus, setSurveyStatus] = useState(null);
-    const [submittedSurveyResult, setSubmittedSurveyResult] = useState(null);
-    const [skillItems, setSkillItems] = useState([
-        { tag: 'React', proficiency: 7 },
-        { tag: 'Node.js', proficiency: 6 },
-        { tag: 'SQL', proficiency: 5 },
-    ]);
-    const [skillStatus, setSkillStatus] = useState(null);
-    const [submittedSkillResult, setSubmittedSkillResult] = useState(null);
-    const [adminTargetId, setAdminTargetId] = useState('');
-    const [adminXScore, setAdminXScore] = useState('');
-    const [adminYScore, setAdminYScore] = useState('');
-    const [adminReason, setAdminReason] = useState('');
-    const [adminStatus, setAdminStatus] = useState(null);
-    const [authEmail, setAuthEmail] = useState('');
-    const [authPassword, setAuthPassword] = useState('');
-    const [authUser, setAuthUser] = useState(null);
-    const [authRole, setAuthRole] = useState(null);
-    const [authStatus, setAuthStatus] = useState(null);
+    const session = useAuthSession();
+    const { user: authUser, role: authRole } = session;
     const [adminUsers, setAdminUsers] = useState([]);
     const [adminUsersLoading, setAdminUsersLoading] = useState(false);
     const [adminUsersError, setAdminUsersError] = useState(null);
@@ -244,98 +203,6 @@ export default function SynergyLabDashboard() {
     const hasSupabaseUrl = Boolean(import.meta.env.VITE_SUPABASE_URL);
     const hasSupabaseAnon = Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY);
     const isConfigured = hasSupabaseUrl && hasSupabaseAnon;
-
-    useEffect(() => {
-        if (!supabase) return () => {};
-        let active = true;
-        const syncSession = async () => {
-            const { data } = await supabase.auth.getSession();
-            if (!active) return;
-            const session = data?.session ?? null;
-            setAuthUser(session?.user ?? null);
-            if (session?.user?.id) {
-                setUserId(session.user.id);
-                setAdminTargetId(session.user.id);
-            }
-        };
-        syncSession();
-        const { data } = supabase.auth.onAuthStateChange((event, session) => {
-            if (event === 'SIGNED_OUT') {
-                clearPendingPasswordSetup(authLinkStorage);
-                setPasswordSetupPending(false);
-            }
-            setAuthUser(session?.user ?? null);
-            if (session?.user?.id) {
-                setUserId(session.user.id);
-                setAdminTargetId(session.user.id);
-            }
-        });
-        return () => {
-            active = false;
-            data?.subscription?.unsubscribe();
-        };
-    }, []);
-
-    useEffect(() => {
-        let cancelled = false;
-        const loadRole = async () => {
-            if (!authUser?.id) {
-                setAuthRole(null);
-                return;
-            }
-            try {
-                const profile = await getProfile(authUser.id);
-                if (!cancelled) {
-                    setAuthRole(profile?.app_role ?? 'user');
-                }
-            } catch {
-                if (!cancelled) {
-                    setAuthRole('user');
-                }
-            }
-        };
-        loadRole();
-        return () => {
-            cancelled = true;
-        };
-    }, [authUser?.id]);
-
-    // 성향 설문 문항은 하드코딩하지 않고 DB(`trait_questions`)에서 조회한다.
-    // 공개 참여 설문(`PublicIntakePage`)과 같은 원본을 쓰므로 문항이 바뀌면 두 화면이 함께 갱신된다.
-    useEffect(() => {
-        let cancelled = false;
-        const loadSurveyQuestions = async () => {
-            if (!isConfigured || !authUser?.id || !surveyId) {
-                setSurveyQuestions([]);
-                setSurveyValues({});
-                setSurveyQuestionsError(null);
-                setSurveyQuestionsLoading(false);
-                return;
-            }
-            setSurveyQuestionsLoading(true);
-            setSurveyQuestionsError(null);
-            try {
-                const rows = await getTraitSurveyQuestions(surveyId);
-                if (cancelled) return;
-                const normalized = normalizeTraitQuestions(rows);
-                setSurveyQuestions(normalized);
-                setSurveyValues(buildInitialSurveyValues(normalized));
-            } catch (err) {
-                if (cancelled) return;
-                setSurveyQuestions([]);
-                setSurveyValues({});
-                setSurveyQuestionsError(err.message);
-            } finally {
-                if (!cancelled) {
-                    setSurveyQuestionsLoading(false);
-                }
-            }
-        };
-        loadSurveyQuestions();
-        return () => {
-            cancelled = true;
-        };
-    }, [isConfigured, authUser?.id, surveyId]);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -1174,213 +1041,15 @@ export default function SynergyLabDashboard() {
         ? new Date(adminTeamSynergyReport.generated_at).toLocaleString('ko-KR')
         : '-';
 
-    const surveyScore = useMemo(
-        () => computeSurveyScore(surveyQuestions, surveyValues),
-        [surveyQuestions, surveyValues]
-    );
-
-    const skillScore = useMemo(() => computeSkillScore(skillItems), [skillItems]);
-
-    const handleSignIn = async () => {
-        if (!supabase) return;
-        setAuthStatus(null);
-        const { error } = await supabase.auth.signInWithPassword({
-            email: authEmail.trim(),
-            password: authPassword,
-        });
-        if (error) {
-            setAuthStatus({ type: 'error', message: error.message });
-            return;
-        }
-        // 비밀번호로 직접 로그인했다면 이전 인증 메일의 "비밀번호 설정 대기"는 더 이상 유효하지 않다.
-        clearPendingPasswordSetup(authLinkStorage);
-        setPasswordSetupPending(false);
-        setAuthStatus({ type: 'success', message: '로그인 완료' });
-    };
-
-    const handleSignOut = async () => {
-        if (!supabase) return;
-        setAuthStatus(null);
-        const { error } = await supabase.auth.signOut();
-        if (error) {
-            setAuthStatus({ type: 'error', message: error.message });
-            return;
-        }
-        setAuthStatus({ type: 'success', message: '로그아웃 완료' });
-    };
-
-    const handleSurveyChange = (questionId, value) => {
-        setSurveyValues({ ...surveyValues, [questionId]: value });
-    };
-
-    const addSkillItem = () => {
-        setSkillItems([...skillItems, { tag: '', proficiency: 5 }]);
-    };
-
-    const updateSkillItem = (index, next) => {
-        setSkillItems(skillItems.map((item, i) => (i === index ? { ...item, ...next } : item)));
-    };
-
-    const removeSkillItem = (index) => {
-        setSkillItems(skillItems.filter((_, i) => i !== index));
-    };
-
-    const submitSurvey = async () => {
-        setSurveyStatus(null);
-        if (!authUser) {
-            setSurveyStatus({ type: 'error', message: '로그인이 필요합니다.' });
-            return;
-        }
-        if (!userId) {
-            setSurveyStatus({ type: 'error', message: '사용자 ID를 입력하세요.' });
-            return;
-        }
-        if (surveyQuestions.length === 0) {
-            setSurveyStatus({ type: 'error', message: '설문 문항을 불러오지 못했습니다. 설문 템플릿 ID를 확인하세요.' });
-            return;
-        }
-        const responses = buildSurveyResponses(surveyQuestions, surveyValues);
-        const hasInvalid = responses.some((r) => r.value < 1 || r.value > 5);
-        if (hasInvalid) {
-            setSurveyStatus({ type: 'error', message: '모든 문항을 1~5 범위로 입력하세요.' });
-            return;
-        }
-        try {
-            await postSurveyResponses({ userId, responses });
-            const existing = await getMatrixScore(userId);
-            const xScore = existing?.x_score ?? 0;
-            await upsertMatrixScores({ userId, xScore, yScore: surveyScore });
-            const profile = await getProfile(userId);
-            savePerson(normalizeUser({ ...profile, user_id: userId, x_score: xScore, y_score: surveyScore }));
-            setSubmittedSurveyResult({
-                values: { ...surveyValues },
-                score: surveyScore,
-                submittedAt: new Date().toISOString(),
-            });
-            setSurveyStatus({ type: 'success', message: '설문 제출 완료. 검토용 응답 경향 카드에서 확인하세요.' });
-        } catch (err) {
-            setSurveyStatus({ type: 'error', message: `제출 실패: ${err.message}` });
-        }
-    };
-
-    const submitSkills = async () => {
-        setSkillStatus(null);
-        if (!authUser) {
-            setSkillStatus({ type: 'error', message: '로그인이 필요합니다.' });
-            return;
-        }
-        if (!userId) {
-            setSkillStatus({ type: 'error', message: '사용자 ID를 입력하세요.' });
-            return;
-        }
-        const trimmedItems = skillItems
-            .map((item) => ({ ...item, tag: item.tag.trim() }))
-            .filter((item) => item.tag.length > 0);
-        if (trimmedItems.length < 3) {
-            setSkillStatus({ type: 'error', message: '스킬 태그를 3개 이상 입력하세요.' });
-            return;
-        }
-        const hasInvalid = trimmedItems.some((item) => item.proficiency < 1 || item.proficiency > 10);
-        if (hasInvalid) {
-            setSkillStatus({ type: 'error', message: '숙련도는 1~10 범위로 입력하세요.' });
-            return;
-        }
-        try {
-            await postSkills({ userId, source: 'self', items: trimmedItems });
-            const existing = await getMatrixScore(userId);
-            const yScore = existing?.y_score ?? 0;
-            await upsertMatrixScores({ userId, xScore: skillScore, yScore });
-            const profile = await getProfile(userId);
-            savePerson(normalizeUser({ ...profile, user_id: userId, x_score: skillScore, y_score: yScore }));
-            setSubmittedSkillResult({
-                items: trimmedItems,
-                score: skillScore,
-                submittedAt: new Date().toISOString(),
-            });
-            setSkillStatus({ type: 'success', message: '스킬 제출 완료. 검토용 응답 경향 카드에서 확인하세요.' });
-        } catch (err) {
-            setSkillStatus({ type: 'error', message: `제출 실패: ${err.message}` });
-        }
-    };
-
-    const applyLocalMatrixUpdate = (targetId, xScore, yScore) => {
-        updatePersonScores(targetId, xScore, yScore);
-        simulator.updateMemberScores(targetId, xScore, yScore);
-    };
-
-    const submitAdminOverride = async () => {
-        setAdminStatus(null);
-        if (!canUseAdminActions) {
-            setAdminStatus({ type: 'error', message: '관리자 권한이 필요합니다.' });
-            return;
-        }
-        if (!authUser) {
-            setAdminStatus({ type: 'error', message: '로그인이 필요합니다.' });
-            return;
-        }
-        if (!adminTargetId) {
-            setAdminStatus({ type: 'error', message: '대상 사용자 ID를 입력하세요.' });
-            return;
-        }
-        if (adminXScore === '' || adminYScore === '') {
-            setAdminStatus({ type: 'error', message: 'X/Y 점수를 입력하세요.' });
-            return;
-        }
-        const xScore = Number(adminXScore);
-        const yScore = Number(adminYScore);
-        if (Number.isNaN(xScore) || Number.isNaN(yScore) || xScore < 0 || xScore > 100 || yScore < 0 || yScore > 100) {
-            setAdminStatus({ type: 'error', message: 'X/Y 점수는 0~100 범위로 입력하세요.' });
-            return;
-        }
-        if (!adminReason.trim()) {
-            setAdminStatus({ type: 'error', message: '보정 사유를 입력하세요.' });
-            return;
-        }
-        try {
-            await postMatrixOverride({
-                userId: adminTargetId,
-                xScore,
-                yScore,
-                reason: adminReason.trim(),
-            });
-            applyLocalMatrixUpdate(adminTargetId, xScore, yScore);
-            setAdminStatus({ type: 'success', message: '보정 완료. 감사 로그가 기록되었습니다.' });
-        } catch (err) {
-            setAdminStatus({ type: 'error', message: `보정 실패: ${err.message}` });
-        }
-    };
-
-    const submitAdminApprove = async () => {
-        setAdminStatus(null);
-        if (!canUseAdminActions) {
-            setAdminStatus({ type: 'error', message: '관리자 권한이 필요합니다.' });
-            return;
-        }
-        if (!authUser) {
-            setAdminStatus({ type: 'error', message: '로그인이 필요합니다.' });
-            return;
-        }
-        if (!adminTargetId) {
-            setAdminStatus({ type: 'error', message: '대상 사용자 ID를 입력하세요.' });
-            return;
-        }
-        try {
-            await postMatrixApprove({
-                userId: adminTargetId,
-                reason: adminReason.trim() || null,
-            });
-            setAdminStatus({ type: 'success', message: '승인 로그가 기록되었습니다.' });
-        } catch (err) {
-            setAdminStatus({ type: 'error', message: `승인 실패: ${err.message}` });
-        }
-    };
-
-    const submittedSurveyButterflyData = useMemo(
-        () => buildSurveyButterflyData(surveyQuestions, submittedSurveyResult?.values),
-        [surveyQuestions, submittedSurveyResult]
-    );
-    const hasSubmittedSelfResult = Boolean(submittedSurveyResult || submittedSkillResult);
-
+    const assessment = useSelfAssessment({ isConfigured, userId: authUser?.id, onPersonSaved: savePerson });
+    const review = useMatrixReview({
+        userId: authUser?.id,
+        canReview: canUseAdminActions,
+        onScoresOverridden: (targetId, xScore, yScore) => {
+            updatePersonScores(targetId, xScore, yScore);
+            simulator.updateMemberScores(targetId, xScore, yScore);
+        },
+    });
 
     if (!isConfigured) {
         return (
@@ -1482,321 +1151,17 @@ VITE_SUPABASE_ANON_KEY=
 
             {viewMode === 'input' && (
                 <main className="flex-1 flex flex-col gap-6">
-                    <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                        <h2 className="font-bold text-lg mb-2 flex items-center gap-2">
-                            <Users className="w-5 h-5 text-emerald-400" /> 입력 세션 설정
-                        </h2>
-                        <p className="text-xs text-slate-400 mb-4">
-                            본 설문은 팀 시너지 분석을 위한 참고 지표입니다. 개인 평가 목적이 아닙니다.
-                        </p>
-                        <div className="bg-slate-900/60 border border-slate-700 rounded-lg p-4 mb-4">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-                                <label className="text-sm">
-                                    로그인 이메일
-                                    <input
-                                        value={authEmail}
-                                        onChange={(e) => setAuthEmail(e.target.value)}
-                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                        placeholder="you@example.com"
-                                        type="email"
-                                        autoComplete="email"
-                                    />
-                                </label>
-                                <label className="text-sm">
-                                    비밀번호
-                                    <input
-                                        value={authPassword}
-                                        onChange={(e) => setAuthPassword(e.target.value)}
-                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                        placeholder="••••••••"
-                                        type="password"
-                                        autoComplete="current-password"
-                                    />
-                                </label>
-                                <div className="flex gap-2">
-                                    <button
-                                        onClick={handleSignIn}
-                                        className="px-3 py-2 bg-indigo-500 hover:bg-indigo-600 rounded text-sm font-semibold"
-                                    >
-                                        로그인
-                                    </button>
-                                    <button
-                                        onClick={handleSignOut}
-                                        className="px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold"
-                                    >
-                                        로그아웃
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="mt-3 text-xs text-slate-400">
-                                {authUser
-                                    ? `로그인됨: ${authUser.email} / ${authUser.id} / role=${authRole ?? 'loading'}`
-                                    : '로그인 필요: 허용된 이메일 계정으로 로그인하세요.'}
-                            </div>
-                            {authStatus && (
-                                <p className={`mt-2 text-xs ${authStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
-                                    {authStatus.message}
-                                </p>
-                            )}
-                        </div>
-                        {passwordSetupPending && authUser && (
-                            <SetPasswordPanel onDone={() => clearPendingPasswordSetup(authLinkStorage)} />
-                        )}
-                        {!authUser && <AccountAccessRequestCard />}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <label className="text-sm">
-                                설문 템플릿 ID
-                                <input
-                                    value={surveyId}
-                                    onChange={(e) => setSurveyId(e.target.value)}
-                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                    placeholder="예: 1e2b..."
-                                />
-                            </label>
-                            <label className="text-sm">
-                                사용자 ID
-                                <input
-                                    value={userId}
-                                    onChange={(e) => setUserId(e.target.value)}
-                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                    placeholder="예: 9f73..."
-                                />
-                            </label>
-                        </div>
-                    </section>
-
+                    <SessionPanel session={session} assessment={assessment} />
                     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                        <h3 className="font-bold text-lg mb-4">성향 설문</h3>
-                            <p className="text-xs text-slate-400 mb-2">
-                                {surveyQuestionsLoading
-                                    ? '문항 불러오는 중...'
-                                    : `진행률: ${surveyQuestions.length}/${surveyQuestions.length}`}
-                            </p>
-                            {surveyQuestionsError && (
-                                <p className="mb-2 text-xs text-red-400">문항 조회 실패: {surveyQuestionsError}</p>
-                            )}
-                            {!surveyQuestionsLoading && !surveyQuestionsError && surveyQuestions.length === 0 && (
-                                <p className="mb-2 text-xs text-slate-400">
-                                    {authUser
-                                        ? '해당 설문 템플릿 ID로 활성 문항을 찾지 못했습니다.'
-                                        : '로그인 후 설문 문항이 표시됩니다.'}
-                                </p>
-                            )}
-                            <div className="space-y-4">
-                                {surveyQuestions.map((q, idx) => (
-                                    <div key={q.id} className="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
-                                        <p className="text-sm font-semibold mb-2">{idx + 1}. {q.text}</p>
-                                        <div className="flex items-center gap-3 text-xs text-slate-400">
-                                            <span className="w-28">{q.left}</span>
-                                            <input
-                                                type="range"
-                                                min="1"
-                                                max="5"
-                                                value={surveyValues[q.id] ?? NEUTRAL_SURVEY_VALUE}
-                                                onChange={(e) => handleSurveyChange(q.id, Number(e.target.value))}
-                                                className="flex-1"
-                                            />
-                                            <span className="w-28 text-right">{q.right}</span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="mt-4 flex items-center justify-between gap-3">
-                                <span className="text-sm text-slate-500">응답 경향은 제출 후 검토용 카드에서 확인됩니다.</span>
-                                <button
-                                    onClick={submitSurvey}
-                                    disabled={surveyQuestionsLoading || surveyQuestions.length === 0}
-                                    className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 rounded text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    설문 제출
-                                </button>
-                            </div>
-                            {surveyStatus && (
-                                <p className={`mt-3 text-sm ${surveyStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
-                                    {surveyStatus.message}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                            <h3 className="font-bold text-lg mb-4">스킬 입력</h3>
-                            <div className="space-y-3">
-                                {skillItems.map((item, idx) => (
-                                    <div key={`${item.tag}-${idx}`} className="flex items-center gap-2">
-                                        <input
-                                            value={item.tag}
-                                            onChange={(e) => updateSkillItem(idx, { tag: e.target.value })}
-                                            className="flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                            placeholder="예: React"
-                                        />
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            max="10"
-                                            value={item.proficiency}
-                                            onChange={(e) => updateSkillItem(idx, { proficiency: Number(e.target.value) })}
-                                            className="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-2 text-sm"
-                                        />
-                                        <button
-                                            onClick={() => removeSkillItem(idx)}
-                                            className="text-slate-400 hover:text-red-400"
-                                        >
-                                            <X size={18} />
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                            <button
-                                onClick={addSkillItem}
-                                className="mt-3 text-sm text-indigo-300 hover:text-indigo-200"
-                            >
-                                + 스킬 추가
-                            </button>
-                            <div className="mt-4 flex items-center justify-between gap-3">
-                                <span className="text-sm text-slate-500">응답 경향은 제출 후 검토용 카드에서 확인됩니다.</span>
-                                <button
-                                    onClick={submitSkills}
-                                    className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded text-sm font-semibold"
-                                >
-                                    스킬 제출
-                                </button>
-                            </div>
-                            {skillStatus && (
-                                <p className={`mt-3 text-sm ${skillStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
-                                    {skillStatus.message}
-                                </p>
-                            )}
-                        </div>
+                        <SurveyForm assessment={assessment} signedIn={Boolean(authUser)} />
+                        <SkillForm assessment={assessment} />
                     </section>
-
-                    {hasSubmittedSelfResult && (
-                    <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                        <div className="flex flex-col gap-2 mb-4">
-                            <h3 className="font-bold text-lg text-slate-100">제출 완료 응답 경향</h3>
-                            <p className="text-xs text-slate-400">
-                                아래 값은 현재 입력값이 아니라 마지막으로 제출된 검토용 preview입니다. 운영 점수나 적합도 판정이 아니며, 왼쪽/오른쪽은 서로 다른 성향 방향일 뿐 좋고 나쁨을 뜻하지 않습니다.
-                            </p>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
-                            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3">
-                                <p className="text-[11px] uppercase tracking-[0.24em] text-emerald-200/80">Y Response Trend</p>
-                                <p className="mt-2 text-2xl font-bold text-emerald-300">
-                                    {submittedSurveyResult ? `${submittedSurveyResult.score}/100` : '미제출'}
-                                </p>
-                                <p className="mt-1 text-xs text-slate-400">
-                                    {submittedSurveyResult ? `설문 제출: ${formatDateTime(submittedSurveyResult.submittedAt)}` : '설문 제출 후 표시'}
-                                </p>
-                            </div>
-                            <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3">
-                                <p className="text-[11px] uppercase tracking-[0.24em] text-indigo-200/80">X Skill Preview</p>
-                                <p className="mt-2 text-2xl font-bold text-indigo-300">
-                                    {submittedSkillResult ? `${submittedSkillResult.score}/100` : '미제출'}
-                                </p>
-                                <p className="mt-1 text-xs text-slate-400">
-                                    {submittedSkillResult ? `스킬 제출: ${formatDateTime(submittedSkillResult.submittedAt)}` : '스킬 제출 후 표시'}
-                                </p>
-                            </div>
-                        </div>
-
-                        {submittedSurveyButterflyData.length > 0 && (
-                            <div className="space-y-3">
-                                {submittedSurveyButterflyData.map((item) => (
-                                    <ButterflyTraitRow key={item.key} item={item} />
-                                ))}
-                            </div>
-                        )}
-
-                        {submittedSkillResult?.items?.length > 0 && (
-                            <div className="mt-5 rounded-xl border border-slate-700 bg-slate-900/70 p-4">
-                                <p className="text-sm font-semibold text-slate-100">제출된 스킬</p>
-                                <div className="mt-3 flex flex-wrap gap-2">
-                                    {submittedSkillResult.items.map((item) => (
-                                        <span
-                                            key={`${item.tag}-${item.proficiency}`}
-                                            className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs text-indigo-100"
-                                        >
-                                            {item.tag} · {item.proficiency}/10
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </section>
-                    )}
-
-                    {canUseAdminActions && (
-                        <section className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                            <h3 className="font-bold text-lg mb-2">관리자 보정/승인</h3>
-                            <p className="text-xs text-slate-400 mb-4">
-                                manager/admin 계정만 보정/승인이 가능합니다. 보정은 사유 필수입니다.
-                            </p>
-                            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-                                <label className="text-sm md:col-span-2">
-                                    대상 사용자 ID
-                                    <input
-                                        value={adminTargetId}
-                                        onChange={(e) => setAdminTargetId(e.target.value)}
-                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                        placeholder="예: 9f73..."
-                                    />
-                                </label>
-                                <label className="text-sm">
-                                    X 점수
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        max="100"
-                                        value={adminXScore}
-                                        onChange={(e) => setAdminXScore(e.target.value)}
-                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                        placeholder="0-100"
-                                    />
-                                </label>
-                                <label className="text-sm">
-                                    Y 점수
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        max="100"
-                                        value={adminYScore}
-                                        onChange={(e) => setAdminYScore(e.target.value)}
-                                        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                        placeholder="0-100"
-                                    />
-                                </label>
-                            </div>
-                            <label className="text-sm block mt-3">
-                                보정/승인 사유 (보정 필수)
-                                <input
-                                    value={adminReason}
-                                    onChange={(e) => setAdminReason(e.target.value)}
-                                    className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-                                    placeholder="예: 입력 오류 수정"
-                                />
-                            </label>
-                            <div className="mt-4 flex flex-wrap gap-2">
-                                <button
-                                    onClick={submitAdminOverride}
-                                    className="px-4 py-2 bg-rose-500 hover:bg-rose-600 rounded text-sm font-semibold"
-                                >
-                                    보정 적용
-                                </button>
-                                <button
-                                    onClick={submitAdminApprove}
-                                    className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold"
-                                >
-                                    승인 기록
-                                </button>
-                            </div>
-                            {adminStatus && (
-                                <p className={`mt-3 text-sm ${adminStatus.type === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
-                                    {adminStatus.message}
-                                </p>
-                            )}
-                        </section>
-                    )}
+                    <SubmittedTrendPanel
+                        questions={assessment.questions}
+                        survey={assessment.submittedSurvey}
+                        skills={assessment.submittedSkills}
+                    />
+                    {canUseAdminActions && <MatrixReviewPanel review={review} />}
                 </main>
             )}
 
