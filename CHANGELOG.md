@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-30
+- Updated the transitive dependency `es-toolkit` from 1.44.0 to 1.54.0 in `demo/package-lock.json` to resolve Dependabot alert 51 (high: code injection in `compat/template`, fixed in 1.53.1). It comes in through `recharts@3.7.0`, whose `^1.39.3` range already allows the new version, so no `overrides` entry was needed and no other package changed. recharts does not import `template`, so real exposure was low. `qa:fast` passes (97 tests), and the matrix scatter (points, tooltip, display-mode switch) and the radar chart render correctly on a local stack with `local:seed-demo` data.
+
 ## 2026-12-22 (dashboard split, part 2)
 - Moved the dashboard tab out of `demo/src/SynergyLabDashboard.jsx` (3,587 → ~2,960 lines):
   - **Components** (`demo/src/components/`): `MatrixPanel`, `PersonDetailPanel`, `TeamSimulatorPanel` and `TeamSynergySummary`. The markup is unchanged.
