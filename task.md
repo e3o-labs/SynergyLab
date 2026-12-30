@@ -1,5 +1,10 @@
 # task
 
+## now (2026-12-30 기준, 의존성 보안)
+- [보안/P1] **Dependabot 경고 51번 해소(브랜치 `fix/es-toolkit-alert-51-2026-12-30`)** — `recharts@3.7.0`의 간접 의존성 `es-toolkit`을 1.44.0 → 1.54.0으로 올림(최초 패치 1.53.1). recharts의 semver 범위(`^1.39.3`) 안이라 `overrides` 없이 lockfile만 변경, 다른 패키지는 그대로
+  - 검증: `qa:fast` 90 tests PASS, 로컬 스택 + 샘플 데이터로 매트릭스 산점도(점, 툴팁, 표시 모드 전환)와 레이더 차트 브라우저 확인
+  - 경고는 `main`에 머지된 뒤 닫힘
+
 ## now (2026-12-16 기준, 대시보드 분해)
 - [OSS/P1] **대시보드 분해 1차(브랜치 `refactor/dashboard-split-1-2026-12-16`)** — 동작 변경 없이 순수 로직을 `demo/src/lib/`(`dashboardModel`, `adminConsoleModel`, `teamSynergyFeedback`, `downloadJson`)로, 작은 화면 조각(`ButterflyTraitRow`, `MatrixTooltip`, `AuditLogPanel`)을 `demo/src/components/`로 옮김. 4,074 → 약 3,590줄
   - 검증: `qa:fast` 90 tests(신규 24), 로컬 스택 + 샘플 데이터로 입력·대시보드·운영 탭 브라우저 확인, 콘솔 오류 없음, `qa:rls`/`qa:admin` PASS
