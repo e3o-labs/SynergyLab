@@ -1,12 +1,19 @@
 # task
 
+## now (2026-12-30 기준, 대시보드 분해 3차)
+- [OSS/P1] **대시보드 분해 3차(브랜치 `refactor/dashboard-split-3-2026-12-30`)** — 입력 탭을 `SessionPanel`/`SurveyForm`/`SkillForm`/`SubmittedTrendPanel`/`MatrixReviewPanel`과 `useAuthSession`/`useSelfAssessment`/`useMatrixReview` 훅으로 분리. 제출 전 검증은 `demo/src/lib/selfAssessment.js`. 2,958 → 약 2,320줄
+  - 기존 문제 수정: 로그아웃·계정 전환 시 이메일·비밀번호 입력값, 설문·스킬 입력, 제출 결과 카드, 보정 초안을 비운다
+  - 검증: `qa:fast` 102 tests(신규 5), 로컬 스택에서 관리자·일반 사용자·매니저로 브라우저 확인, 콘솔 오류 없음, `qa:rls`/`qa:admin` PASS
+  - 후속(기존 버그): 스킬 태그 칸이 한 글자마다 포커스를 잃는다. 행 `key`에 태그 값이 들어 있어서다(`SkillForm.jsx`)
+  - 다음 단계: ④ 운영 콘솔 패널(사용자, pre-user, 팀/시너지)
+
 ## now (2026-12-30 기준, 의존성 보안)
 - [보안/P1] **Dependabot 경고 51번 해소(브랜치 `fix/es-toolkit-alert-51-2026-12-30`)** — `recharts@3.7.0`의 간접 의존성 `es-toolkit`을 1.44.0 → 1.54.0으로 올림(최초 패치 1.53.1). recharts의 semver 범위(`^1.39.3`) 안이라 `overrides` 없이 lockfile만 변경, 다른 패키지는 그대로
   - 검증: `qa:fast` 97 tests PASS, 로컬 스택 + 샘플 데이터로 매트릭스 산점도(점, 툴팁, 표시 모드 전환)와 레이더 차트 브라우저 확인
   - 경고는 `main`에 머지된 뒤 닫힘
 
 ## now (2026-12-22 기준, 대시보드 분해 2차)
-- [OSS/P1] **대시보드 분해 2차(브랜치 `refactor/dashboard-split-2-2026-12-22`)** — 대시보드 탭을 `MatrixPanel`/`PersonDetailPanel`/`TeamSimulatorPanel`/`TeamSynergySummary`와 `useMatrix`/`useTeamSimulator` 훅으로 분리. 저장 검증·멤버 동기화 계획은 `demo/src/lib/teamSimulator.js`. 3,587 → 약 2,960줄
+- [OSS/P1] **대시보드 분해 2차(PR #14, 2026-12-30 머지)** — 대시보드 탭을 `MatrixPanel`/`PersonDetailPanel`/`TeamSimulatorPanel`/`TeamSynergySummary`와 `useMatrix`/`useTeamSimulator` 훅으로 분리. 저장 검증·멤버 동기화 계획은 `demo/src/lib/teamSimulator.js`. 3,587 → 약 2,960줄
   - 검증: `qa:fast` 97 tests(신규 7), 로컬 스택 + 샘플 데이터로 관리자·일반 사용자 화면 확인(팀 생성·업데이트는 DB까지), 콘솔 오류 없음, `qa:rls`/`qa:admin` PASS
   - 기존 문제 수정: 로그아웃하거나 같은 탭에서 다른 계정으로 로그인하면 시뮬레이터 팀 구성, 선택한 사람, 인원 목록, 표시 모드를 비운다(이전 사용자의 팀원 이름이 남던 문제)
   - 후속: 입력 탭의 제출 결과 카드와 입력값도 로그아웃 시 비우는지 ③에서 함께 처리

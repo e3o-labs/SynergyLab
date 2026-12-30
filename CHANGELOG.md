@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 2026-12-30 (dashboard split, part 3)
+- Moved the input tab and the sign-in state out of `demo/src/SynergyLabDashboard.jsx` (2,958 → ~2,320 lines):
+  - **Components** (`demo/src/components/`): `SessionPanel`, `SurveyForm`, `SkillForm`, `SubmittedTrendPanel` and `MatrixReviewPanel`. The markup is unchanged.
+  - **Hooks** (`demo/src/hooks/`): `useAuthSession` (account, role, sign-in form), `useSelfAssessment` (survey and skill forms, submission) and `useMatrixReview` (score override and approval).
+  - **Pure logic** (`demo/src/lib/selfAssessment.js`): the checks that run before a submission. Unit tests: 102 (5 new).
+- Fixed: signing out, or signing in as someone else in the same tab, now also clears the input tab: e-mail and password fields, user id, survey answers, skill rows, the submitted-result card, and the override draft. The previous account's role is no longer used while the new one loads.
+- The e-mail and password fields are also cleared after a successful sign-in.
+- Verified in the browser on a local stack: failed and successful sign-in, survey and skill submit, validation messages, override and approval as admin, state kept across tab switches, and nothing left over after sign-out, signing in as a regular user, or switching to the manager account without signing out. No console errors; `qa:rls`/`qa:admin` pass.
+
 ## 2026-12-30
 - Updated the transitive dependency `es-toolkit` from 1.44.0 to 1.54.0 in `demo/package-lock.json` to resolve Dependabot alert 51 (high: code injection in `compat/template`, fixed in 1.53.1). It comes in through `recharts@3.7.0`, whose `^1.39.3` range already allows the new version, so no `overrides` entry was needed and no other package changed. recharts does not import `template`, so real exposure was low. `qa:fast` passes (97 tests), and the matrix scatter (points, tooltip, display-mode switch) and the radar chart render correctly on a local stack with `local:seed-demo` data.
 
